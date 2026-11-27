@@ -1,31 +1,36 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import gsap from 'gsap';
 import {
   ArrowLeft,
   Compass,
   Eye,
   Footprints,
   HelpCircle,
-  Layers,
-  MapPin,
+  Pause,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  Laptop,
+  Smartphone,
+  BookOpen,
   Monitor,
-  Send,
-  Sparkles,
-  User,
-  X,
-  ExternalLink,
-  Github,
-  Award,
   GraduationCap,
-  Briefcase,
-  CheckCircle2,
-  Mail,
-  Phone,
-  Linkedin
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Profile, Skill, Project, Education, Achievement } from '../../types';
-import { api } from '../../services/api';
+import { createSagarHumanoid, updateHumanoidPose } from './AvatarBuilder';
+import {
+  INTERACTION_ZONES,
+  OfficeInteractableId,
+  InteractiveZoneSpec,
+  findNearestZone,
+  resolveOfficeCollision,
+} from './interactionSystem';
+import { createOfficeInteractiveProps, InteractivePropsRig } from './officeProps';
+import { officeAudio } from './officeAudio';
+import { StationScreens } from './StationScreens';
 
 interface OfficeWorldViewProps {
   profile: Profile;
@@ -36,70 +41,13 @@ interface OfficeWorldViewProps {
   onBackToDashboard: () => void;
 }
 
-type StationId = 'reception' | 'skills' | 'projects' | 'academic' | 'contact' | null;
-
-interface StationZone {
-  id: NonNullable<StationId>;
-  title: string;
-  subtitle: string;
-  icon: any;
-  position: [number, number, number];
-  targetLook: [number, number, number];
-  radius: number;
-  accentColor: string;
-}
-
-const STATIONS: StationZone[] = [
-  {
-    id: 'reception',
-    title: 'Reception Monolith',
-    subtitle: 'Profile & Career Summary',
-    icon: User,
-    position: [0, 0, 4.8],
-    targetLook: [0, 1.5, 5.0],
-    radius: 3.2,
-    accentColor: '#f59e0b',
-  },
-  {
-    id: 'skills',
-    title: 'Analytics Workstation',
-    subtitle: 'BI, SQL & Python Stack',
-    icon: Monitor,
-    position: [-6.5, 0, -1.5],
-    targetLook: [-6.5, 1.3, -1.5],
-    radius: 3.5,
-    accentColor: '#38bdf8',
-  },
-  {
-    id: 'projects',
-    title: 'Project Exhibition Gallery',
-    subtitle: 'Interactive Case Studies',
-    icon: Layers,
-    position: [0, 0, -6.5],
-    targetLook: [0, 1.4, -6.5],
-    radius: 4.8,
-    accentColor: '#f43f5e',
-  },
-  {
-    id: 'academic',
-    title: 'Credentials & Honors Wall',
-    subtitle: 'BCA, Certifications & NCC',
-    icon: GraduationCap,
-    position: [6.5, 0, -1.5],
-    targetLook: [6.5, 1.6, -1.5],
-    radius: 3.5,
-    accentColor: '#eab308',
-  },
-  {
-    id: 'contact',
-    title: 'Comms & Contact Terminal',
-    subtitle: 'Inquiries & Collaboration',
-    icon: Send,
-    position: [6.0, 0, 4.5],
-    targetLook: [6.0, 1.3, 4.5],
-    radius: 3.2,
-    accentColor: '#06b6d4',
-  },
+const WAYPOINTS: { id: Exclude<OfficeInteractableId, 'lamp'>; label: string; icon: any }[] = [
+  { id: 'laptop', label: 'Laptop', icon: Laptop },
+  { id: 'phone', label: 'Phone', icon: Smartphone },
+  { id: 'resume', label: 'Resume Book', icon: BookOpen },
+  { id: 'monitors', label: 'Monitors', icon: Monitor },
+  { id: 'bookshelf', label: 'Bookshelf', icon: GraduationCap },
+  { id: 'photo', label: 'Photo Frame', icon: ImageIcon },
 ];
 
 export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
@@ -112,80 +60,248 @@ export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
 
-  // UI States
+  // Loading & Hardware State
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeStation, setActiveStation] = useState<StationId>(null);
-  const [nearbyStation, setNearbyStation] = useState<StationZone | null>(null);
-  const [cameraMode, setCameraMode] = useState<'walk' | 'fly'>('walk');
-  const [showHelp, setShowHelp] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0] || null);
-  const [skillCategory, setSkillCategory] = useState<string>('All');
-  const [contactStatus, setContactStatus] = useState<string>('');
-  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
-
-  // WebGL Fallback detection
   const [webGLSupported, setWebGLSupported] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Active refs for loop communication
-  const avatarPosRef = useRef(new THREE.Vector3(0, 0, 2.5));
-  const avatarRotYRef = useRef(0);
-  const teleportTargetRef = useRef<THREE.Vector3 | null>(null);
-  const cameraModeRef = useRef<'walk' | 'fly'>('walk');
+  // Interaction & UI State
+  const [nearbyZone, setNearbyZone] = useState<InteractiveZoneSpec | null>(null);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const [activeObject, setActiveObject] = useState<Exclude<OfficeInteractableId, 'lamp'> | null>(null);
+  const [bookSpread, setBookSpread] = useState(0);
+  const [lampOn, setLampOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
+  const [cameraMode, setCameraMode] = useState<'walk' | 'overview'>('walk');
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Refs synced inside requestAnimationFrame
+  const activeObjectRef = useRef<Exclude<OfficeInteractableId, 'lamp'> | null>(null);
+  activeObjectRef.current = activeObject;
+  const cameraModeRef = useRef<'walk' | 'overview'>('walk');
   cameraModeRef.current = cameraMode;
+  const isPausedRef = useRef(false);
+  isPausedRef.current = isPaused;
+  const lampOnRef = useRef(true);
+  lampOnRef.current = lampOn;
+  const reducedMotionRef = useRef(false);
+  reducedMotionRef.current = reducedMotion;
 
-  // Touch joystick state for mobile
+  const avatarPosRef = useRef(new THREE.Vector3(0, 0, 2.3));
+  const avatarYawRef = useRef(Math.PI); // Facing North (-Z) into the sunlit office desk
+  const cameraOrbitRef = useRef({ azimuth: 0, polar: 0.34 });
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const camLookAtRef = useRef(new THREE.Vector3(0, 1.35, -1.65));
+  const propsRigRef = useRef<InteractivePropsRig | null>(null);
+  const inFocusTransitionRef = useRef(false);
   const joystickDeltaRef = useRef({ x: 0, y: 0 });
-  const isInteractingRef = useRef(false);
+  const teleportTargetRef = useRef<THREE.Vector3 | null>(null);
 
-  // Categories for skills workstation
-  const skillCategories = useMemo(() => {
-    const set = new Set<string>();
-    skills.forEach(s => s.category && set.add(s.category));
-    return ['All', ...Array.from(set)];
-  }, [skills]);
+  // Latest portfolio data ref for dynamic book renders
+  const latestDataRef = useRef({ profile, skills, projects, education, achievements });
+  latestDataRef.current = { profile, skills, projects, education, achievements };
 
-  const filteredSkills = useMemo(() => {
-    if (skillCategory === 'All') return skills;
-    return skills.filter(s => s.category === skillCategory);
-  }, [skills, skillCategory]);
+  // Detect reduced motion preference
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq?.matches) setReducedMotion(true);
+  }, []);
 
-  // Teleport handler
-  const handleTeleport = (station: StationZone) => {
-    teleportTargetRef.current = new THREE.Vector3(
-      station.position[0],
-      station.position[1],
-      station.position[2] + 1.2
-    );
-  };
-
-  // Contact Form Submission
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactForm.name || !contactForm.email || !contactForm.message) return;
-    setContactStatus('Sending...');
-    try {
-      await api.submitContact(contactForm);
-      setContactStatus('Message sent successfully! I will respond promptly.');
-      setContactForm({ name: '', email: '', message: '' });
-      setTimeout(() => setContactStatus(''), 4000);
-    } catch (err: any) {
-      setContactStatus('Sent via direct link. Thank you!');
-      setTimeout(() => setContactStatus(''), 4000);
+  // Re-render open book textures automatically when admin data updates
+  useEffect(() => {
+    if (propsRigRef.current) {
+      propsRigRef.current.renderBookSpreadTextures(
+        bookSpread,
+        profile,
+        skills,
+        projects,
+        education,
+        achievements
+      );
     }
+  }, [bookSpread, profile, skills, projects, education, achievements]);
+
+  // Helper: Toggle Ambient Sound
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    officeAudio.setEnabled(next);
   };
 
-  // =========================================================================
-  // THREE.JS CANVAS & 3D WORLD LIFECYCLE
-  // =========================================================================
+  // Helper: Smoothly transition camera to inspect a physical office object (never opens multiple at once)
+  const openInteractable = useCallback((id: OfficeInteractableId) => {
+    const rig = propsRigRef.current;
+    if (id === 'lamp') {
+      const nextLamp = !lampOnRef.current;
+      setLampOn(nextLamp);
+      rig?.setLampOn(nextLamp);
+      officeAudio.playSwitchClick();
+      return;
+    }
+
+    // Strict guard: only 1 object interactive at a time
+    if (activeObjectRef.current !== null) return;
+
+    const spec = INTERACTION_ZONES.find((z) => z.id === id);
+    if (!spec) return;
+
+    setActiveObject(id);
+    inFocusTransitionRef.current = true;
+
+    // Trigger physical 3D animation + natural SFX per object
+    if (id === 'laptop') {
+      rig?.setLaptopOpen(true);
+      officeAudio.playLaptopOpen();
+    } else if (id === 'phone') {
+      rig?.setPhonePickedUp(true);
+      officeAudio.playPhoneWake();
+    } else if (id === 'resume') {
+      rig?.renderBookSpreadTextures(
+        0,
+        latestDataRef.current.profile,
+        latestDataRef.current.skills,
+        latestDataRef.current.projects,
+        latestDataRef.current.education,
+        latestDataRef.current.achievements
+      );
+      setBookSpread(0);
+      rig?.setBookOpen(true, 0);
+      officeAudio.playPageTurn();
+    } else if (id === 'monitors') {
+      rig?.setMonitorsAwake(true);
+      officeAudio.playLaptopOpen();
+    } else if (id === 'bookshelf') {
+      officeAudio.playPageTurn();
+    } else if (id === 'photo') {
+      officeAudio.playSwitchClick();
+    }
+
+    // Cinematic GSAP Camera Glide to object close-up
+    const cam = cameraRef.current;
+    if (cam) {
+      const dur = reducedMotionRef.current ? 0.01 : 0.8;
+      gsap.to(cam.position, {
+        x: spec.cameraPos.x,
+        y: spec.cameraPos.y,
+        z: spec.cameraPos.z,
+        duration: dur,
+        ease: 'power2.inOut',
+      });
+      gsap.to(camLookAtRef.current, {
+        x: spec.cameraLookAt.x,
+        y: spec.cameraLookAt.y,
+        z: spec.cameraLookAt.z,
+        duration: dur,
+        ease: 'power2.inOut',
+        onUpdate: () => cam.lookAt(camLookAtRef.current),
+      });
+    }
+  }, []);
+
+  // Close current interaction smoothly & return camera to normal third-person view
+  const closeInteractable = useCallback(() => {
+    const prev = activeObjectRef.current;
+    if (!prev) return;
+    const rig = propsRigRef.current;
+
+    if (prev === 'laptop') {
+      rig?.setLaptopOpen(false);
+    } else if (prev === 'phone') {
+      rig?.setPhonePickedUp(false);
+    } else if (prev === 'resume') {
+      rig?.setBookOpen(false, 0);
+    } else if (prev === 'monitors') {
+      rig?.setMonitorsAwake(false);
+    }
+
+    setActiveObject(null);
+    const cam = cameraRef.current;
+    if (cam) {
+      const p = avatarPosRef.current;
+      const orb = cameraOrbitRef.current;
+      const dist = 3.1;
+      const tx = p.x + Math.sin(orb.azimuth) * Math.cos(orb.polar) * dist;
+      const ty = 1.35 + Math.sin(orb.polar) * dist;
+      const tz = p.z + Math.cos(orb.azimuth) * Math.cos(orb.polar) * dist;
+      const dur = reducedMotionRef.current ? 0.01 : 0.65;
+
+      gsap.to(cam.position, {
+        x: tx,
+        y: ty,
+        z: tz,
+        duration: dur,
+        ease: 'power2.out',
+        onComplete: () => {
+          inFocusTransitionRef.current = false;
+        },
+      });
+    } else {
+      inFocusTransitionRef.current = false;
+    }
+  }, []);
+
+  // Book Page Turn Handler with curved animated leaf & sound
+  const handleFlipBook = useCallback(
+    (dir: 'next' | 'prev') => {
+      const nextSpread = dir === 'next' ? Math.min(1, bookSpread + 1) : Math.max(0, bookSpread - 1);
+      if (nextSpread === bookSpread) return;
+
+      officeAudio.playPageTurn();
+      const rig = propsRigRef.current;
+      if (rig) {
+        rig.animateBookPageFlip(dir, () => {
+          setBookSpread(nextSpread);
+          rig.renderBookSpreadTextures(
+            nextSpread,
+            latestDataRef.current.profile,
+            latestDataRef.current.skills,
+            latestDataRef.current.projects,
+            latestDataRef.current.education,
+            latestDataRef.current.achievements
+          );
+        });
+      } else {
+        setBookSpread(nextSpread);
+      }
+    },
+    [bookSpread]
+  );
+
+  // Teleport / Walk directly to a station waypoint
+  const handleJumpToStation = (id: Exclude<OfficeInteractableId, 'lamp'>) => {
+    const spec = INTERACTION_ZONES.find((z) => z.id === id);
+    if (!spec) return;
+    if (activeObjectRef.current) {
+      closeInteractable();
+    }
+    const resolved = resolveOfficeCollision(spec.zoneCenter.clone());
+    teleportTargetRef.current = resolved;
+    setTimeout(() => {
+      openInteractable(id);
+    }, 350);
+  };
+
+  const handleResetCamera = () => {
+    closeInteractable();
+    cameraOrbitRef.current = { azimuth: 0, polar: 0.34 };
+    avatarPosRef.current.set(0, 0, 2.3);
+    avatarYawRef.current = Math.PI;
+    setCameraMode('walk');
+  };
+
+  // ===========================================================================
+  // THREE.JS PHOTOREALISTIC PERSONAL OFFICE ENGINE
+  // ===========================================================================
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Check WebGL support
+    // WebGL check
     try {
-      const testCanvas = document.createElement('canvas');
-      const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+      const test = document.createElement('canvas');
+      const gl = test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl');
       if (!gl) {
         setWebGLSupported(false);
         setIsLoading(false);
@@ -200,16 +316,15 @@ export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
 
-    // Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x07080b);
-    scene.fog = new THREE.FogExp2(0x07080b, 0.022);
+    scene.background = new THREE.Color(0xdbe8f4);
+    scene.fog = new THREE.Fog(0xe2e8ee, 10, 26);
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 100);
-    camera.position.set(0, 4.0, 7.5);
+    const camera = new THREE.PerspectiveCamera(48, width / height, 0.08, 45);
+    camera.position.set(0, 2.15, 5.1);
+    cameraRef.current = camera;
 
-    // Renderer
+    // Capped DPR [1, 1.5] + selective shadows tuned for 60 FPS on Intel Iris Xe & 8 GB RAM
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
@@ -217,379 +332,335 @@ export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     // =========================================================================
-    // LIGHTING RIG (Cinematic Warm Key + Crimson/Cyan Accent Highlights)
+    // NATURAL DAYLIGHT STUDIO LIGHTING + WARM LAMP ACCENT
     // =========================================================================
-    const ambientLight = new THREE.AmbientLight(0xfff5ea, 0.9);
-    scene.add(ambientLight);
+    // Warm sunlit sky + warm oak floor bounce
+    const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x7c5b3e, 0.92);
+    scene.add(hemiLight);
 
-    const mainKeyLight = new THREE.DirectionalLight(0xfff7ee, 2.2);
-    mainKeyLight.position.set(6, 12, 8);
-    mainKeyLight.castShadow = true;
-    mainKeyLight.shadow.mapSize.width = 1024;
-    mainKeyLight.shadow.mapSize.height = 1024;
-    mainKeyLight.shadow.bias = -0.0002;
-    scene.add(mainKeyLight);
+    // Main Natural Sunlight streaming obliquely through the tall North Window (Z = -4.1)
+    const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.35);
+    sunLight.position.set(-2.5, 4.4, -7.2);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 1.0;
+    sunLight.shadow.camera.far = 20.0;
+    sunLight.shadow.camera.left = -5.5;
+    sunLight.shadow.camera.right = 5.5;
+    sunLight.shadow.camera.top = 5.0;
+    sunLight.shadow.camera.bottom = -4.0;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.radius = 2.8;
+    scene.add(sunLight);
 
-    const crimsonRim = new THREE.DirectionalLight(0xf43f5e, 2.4);
-    crimsonRim.position.set(-8, 6, -6);
-    scene.add(crimsonRim);
+    // Soft interior room fill so shaded backs of shelves/desks stay warm & legible
+    const interiorFill = new THREE.DirectionalLight(0xf4eee6, 0.72);
+    interiorFill.position.set(3.2, 3.0, 4.0);
+    scene.add(interiorFill);
 
-    const cyanRim = new THREE.DirectionalLight(0x06b6d4, 1.8);
-    cyanRim.position.set(8, 4, -4);
-    scene.add(cyanRim);
-
-    // Station glowing point lights
-    STATIONS.forEach(st => {
-      const pLight = new THREE.PointLight(new THREE.Color(st.accentColor), 2.5, 6.0);
-      pLight.position.set(st.position[0], st.position[1] + 1.8, st.position[2]);
-      scene.add(pLight);
-    });
-
-    // =========================================================================
-    // 3D RIGGED TECH AVATAR (Stylized Character Controller)
-    // =========================================================================
-    const avatarGroup = new THREE.Group();
-    avatarGroup.position.copy(avatarPosRef.current);
-    scene.add(avatarGroup);
-
-    // Materials for avatar
-    const matSuit = new THREE.MeshStandardMaterial({
-      color: 0x18181b,
-      roughness: 0.35,
-      metalness: 0.8,
-    });
-    const matGoldTrim = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      roughness: 0.2,
-      metalness: 0.9,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.6,
-    });
-    const matVisor = new THREE.MeshStandardMaterial({
-      color: 0xf43f5e,
-      roughness: 0.1,
-      metalness: 0.1,
-      emissive: 0xf43f5e,
-      emissiveIntensity: 1.8,
-    });
-
-    // Torso
-    const torsoGeo = new THREE.CylinderGeometry(0.24, 0.19, 0.65, 12);
-    const torsoMesh = new THREE.Mesh(torsoGeo, matSuit);
-    torsoMesh.position.y = 0.95;
-    torsoMesh.castShadow = true;
-    avatarGroup.add(torsoMesh);
-
-    // Torso glow badge
-    const badgeGeo = new THREE.BoxGeometry(0.1, 0.12, 0.05);
-    const badgeMesh = new THREE.Mesh(badgeGeo, matGoldTrim);
-    badgeMesh.position.set(0, 1.05, 0.22);
-    avatarGroup.add(badgeMesh);
-
-    // Head
-    const headGeo = new THREE.SphereGeometry(0.18, 16, 16);
-    const headMesh = new THREE.Mesh(headGeo, matSuit);
-    headMesh.position.y = 1.45;
-    headMesh.castShadow = true;
-    avatarGroup.add(headMesh);
-
-    // Visor
-    const visorGeo = new THREE.BoxGeometry(0.24, 0.09, 0.12);
-    const visorMesh = new THREE.Mesh(visorGeo, matVisor);
-    visorMesh.position.set(0, 1.46, 0.14);
-    avatarGroup.add(visorMesh);
-
-    // Limbs Hierarchy for procedural gait locomotion
-    const leftLegGroup = new THREE.Group();
-    leftLegGroup.position.set(-0.12, 0.65, 0);
-    const legGeo = new THREE.CylinderGeometry(0.07, 0.06, 0.65, 8);
-    const leftLeg = new THREE.Mesh(legGeo, matSuit);
-    leftLeg.position.y = -0.32;
-    leftLeg.castShadow = true;
-    leftLegGroup.add(leftLeg);
-    avatarGroup.add(leftLegGroup);
-
-    const rightLegGroup = new THREE.Group();
-    rightLegGroup.position.set(0.12, 0.65, 0);
-    const rightLeg = new THREE.Mesh(legGeo, matSuit);
-    rightLeg.position.y = -0.32;
-    rightLeg.castShadow = true;
-    rightLegGroup.add(rightLeg);
-    avatarGroup.add(rightLegGroup);
-
-    const leftArmGroup = new THREE.Group();
-    leftArmGroup.position.set(-0.3, 1.2, 0);
-    const armGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.55, 8);
-    const leftArm = new THREE.Mesh(armGeo, matSuit);
-    leftArm.position.y = -0.27;
-    leftArm.castShadow = true;
-    leftArmGroup.add(leftArm);
-    avatarGroup.add(leftArmGroup);
-
-    const rightArmGroup = new THREE.Group();
-    rightArmGroup.position.set(0.3, 1.2, 0);
-    const rightArm = new THREE.Mesh(armGeo, matSuit);
-    rightArm.position.y = -0.27;
-    rightArm.castShadow = true;
-    rightArmGroup.add(rightArm);
-    avatarGroup.add(rightArmGroup);
-
-    // Character Proximity Aura Ring
-    const auraGeo = new THREE.RingGeometry(0.45, 0.5, 32);
-    auraGeo.rotateX(-Math.PI / 2);
-    const auraMat = new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.6,
-    });
-    const auraMesh = new THREE.Mesh(auraGeo, auraMat);
-    auraMesh.position.y = 0.02;
-    avatarGroup.add(auraMesh);
+    // Subtle red accent light at South entrance doorway linking aesthetically to Red Portal
+    const portalThresholdGlow = new THREE.PointLight(0xe11d48, 0.85, 4.5, 1.8);
+    portalThresholdGlow.position.set(0, 1.4, 3.6);
+    scene.add(portalThresholdGlow);
 
     // =========================================================================
-    // LOAD 3D OFFICE ENVIRONMENT (From public/models/executive-office.glb)
+    // LOAD BLENDER PHOTOREALISTIC PERSONAL OFFICE (`personal-office.glb`)
     // =========================================================================
     const loadingManager = new THREE.LoadingManager();
-    loadingManager.onProgress = (_url, itemsLoaded, itemsTotal) => {
-      const progress = Math.min(100, Math.round((itemsLoaded / itemsTotal) * 100));
-      setLoadingProgress(progress);
+    loadingManager.onProgress = (_url, loaded, total) => {
+      setLoadingProgress(Math.min(100, Math.round((loaded / Math.max(1, total)) * 100)));
     };
     loadingManager.onLoad = () => {
-      setTimeout(() => setIsLoading(false), 300);
+      window.setTimeout(() => setIsLoading(false), 220);
     };
 
     const loader = new GLTFLoader(loadingManager);
     loader.load(
-      '/models/executive-office.glb',
-      gltf => {
+      '/models/personal-office.glb',
+      (gltf) => {
         const office = gltf.scene;
-        office.traverse(child => {
+        office.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
+            const n = mesh.name;
+            if (
+              n.includes('Floor') ||
+              n.includes('Rug') ||
+              n.includes('Wall') ||
+              n.includes('Desk_Top') ||
+              n.includes('WorkstationDesk_Top') ||
+              n.includes('Credenza')
+            ) {
+              mesh.receiveShadow = true;
+            }
+            // Selective shadow casting on hero furniture & window mullions (keeps Iris Xe at 60 FPS)
+            if (
+              n.includes('Mullion') ||
+              n.includes('MainDesk') ||
+              n.includes('Chair') ||
+              n.includes('Plant') ||
+              n.includes('Mug') ||
+              n.includes('Lamp') ||
+              n.includes('Bookshelf_Side') ||
+              n.includes('OutTree')
+            ) {
+              mesh.castShadow = true;
+            }
           }
         });
         scene.add(office);
       },
       undefined,
-      err => {
-        console.warn('Could not load executive-office.glb, using procedural fallback grid:', err);
+      () => {
         setIsLoading(false);
       }
     );
 
     // =========================================================================
-    // LOCOMOTION & CONTROLLER INPUTS
+    // MOUNT ARTICULATED DESK & OFFICE INTERACTIVE PROPS
+    // =========================================================================
+    const propsRig = createOfficeInteractiveProps(
+      latestDataRef.current.profile,
+      latestDataRef.current.skills,
+      latestDataRef.current.projects,
+      latestDataRef.current.education,
+      latestDataRef.current.achievements
+    );
+    propsRigRef.current = propsRig;
+    scene.add(propsRig.group);
+
+    // =========================================================================
+    // REUSE BLENDER HUMAN AVATAR CONTROLLER
+    // =========================================================================
+    const avatarRig = createSagarHumanoid(loader, { castShadow: true, silhouetteRim: false });
+    avatarRig.root.position.copy(avatarPosRef.current);
+    avatarRig.root.rotation.y = avatarYawRef.current;
+    scene.add(avatarRig.root);
+
+    // =========================================================================
+    // KEYBOARD, POINTER DRAG & RAYCAST INTERACTION HANDLERS
     // =========================================================================
     const keysPressed: Record<string, boolean> = {};
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const hitArray = Array.from(propsRig.hitMeshes.keys());
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    let isDraggingCamera = false;
+    let dragDistance = 0;
+    let prevPointerX = 0;
+    let prevPointerY = 0;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       keysPressed[e.code] = true;
+
       if (e.code === 'KeyE') {
-        isInteractingRef.current = true;
-      }
-      if (e.code === 'Escape') {
-        setActiveStation(null);
-        setShowHelp(false);
+        if (activeObjectRef.current) return;
+        const near = findNearestZone(avatarPosRef.current);
+        if (near) {
+          openInteractable(near.id);
+        }
+      } else if (e.code === 'Escape') {
+        if (activeObjectRef.current) {
+          closeInteractable();
+        } else {
+          setIsPaused((p) => !p);
+        }
       }
     };
 
-    const handleKeyUp = (e: KeyboardEvent) => {
+    const onKeyUp = (e: KeyboardEvent) => {
       keysPressed[e.code] = false;
-      if (e.code === 'KeyE') {
-        isInteractingRef.current = false;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target !== renderer.domElement) return;
+      isDraggingCamera = true;
+      dragDistance = 0;
+      prevPointerX = e.clientX;
+      prevPointerY = e.clientY;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (isDraggingCamera && activeObjectRef.current === null && !isPausedRef.current) {
+        const dx = e.clientX - prevPointerX;
+        const dy = e.clientY - prevPointerY;
+        dragDistance += Math.abs(dx) + Math.abs(dy);
+        prevPointerX = e.clientX;
+        prevPointerY = e.clientY;
+
+        cameraOrbitRef.current.azimuth -= dx * 0.0055;
+        cameraOrbitRef.current.polar = Math.max(
+          0.12,
+          Math.min(1.05, cameraOrbitRef.current.polar + dy * 0.0045)
+        );
+        return;
+      }
+
+      // Hover cursor hint via raycast on interactive office props
+      if (activeObjectRef.current === null && e.target === renderer.domElement) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(hitArray, false);
+        if (hits.length > 0 && hits[0].distance < 10) {
+          const hitId = propsRig.hitMeshes.get(hits[0].object);
+          const spec = INTERACTION_ZONES.find((z) => z.id === hitId);
+          setHoveredLabel(spec ? `[${spec.objectLabel}] Click to interact` : null);
+          renderer.domElement.style.cursor = 'pointer';
+        } else {
+          setHoveredLabel(null);
+          renderer.domElement.style.cursor = isDraggingCamera ? 'grabbing' : 'grab';
+        }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-
-    // Mouse Drag Camera Orbit
-    let isMouseDown = false;
-    let prevMouseX = 0;
-    let prevMouseY = 0;
-    let orbitAzimuth = 0;
-    let orbitPolar = 0.35;
-
-    const handleMouseDown = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).tagName === 'CANVAS') {
-        isMouseDown = true;
-        prevMouseX = e.clientX;
-        prevMouseY = e.clientY;
+    const onPointerUp = (e: PointerEvent) => {
+      const wasClick = isDraggingCamera && dragDistance < 6;
+      isDraggingCamera = false;
+      if (wasClick && e.target === renderer.domElement && activeObjectRef.current === null && !isPausedRef.current) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(hitArray, false);
+        if (hits.length > 0 && hits[0].distance < 10) {
+          const hitId = propsRig.hitMeshes.get(hits[0].object);
+          if (hitId) {
+            openInteractable(hitId);
+          }
+        }
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isMouseDown) return;
-      const dx = e.clientX - prevMouseX;
-      const dy = e.clientY - prevMouseY;
-      prevMouseX = e.clientX;
-      prevMouseY = e.clientY;
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
 
-      orbitAzimuth -= dx * 0.006;
-      orbitPolar = Math.max(0.1, Math.min(1.2, orbitPolar + dy * 0.005));
-    };
-
-    const handleMouseUp = () => {
-      isMouseDown = false;
-    };
-
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-
-    // Resize handler
-    const handleResize = () => {
+    const onResize = () => {
       if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      width = container.clientWidth || window.innerWidth;
+      height = container.clientHeight || window.innerHeight;
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(width, height);
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', onResize);
 
     // =========================================================================
-    // RENDER ANIMATION LOOP
+    // MAIN 60 FPS GAMEPLAY, PHYSICS & CAMERA LOOP
     // =========================================================================
-    let animationFrameId: number;
-    let clock = new THREE.Clock();
-    let walkCycle = 0;
+    const clock = new THREE.Clock();
+    let animId = 0;
+    let currentSpeed = 0;
 
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.1);
+      animId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Station proximity rings subtle hover rotation
-      auraMesh.rotation.z = elapsed * 0.8;
-
-      // Handle Teleportation smoothing
-      if (teleportTargetRef.current) {
-        avatarPosRef.current.lerp(teleportTargetRef.current, 0.12);
-        if (avatarPosRef.current.distanceTo(teleportTargetRef.current) < 0.1) {
-          teleportTargetRef.current = null;
-        }
-      }
-
-      // Check Movement Inputs (Keyboard + Virtual Joystick)
-      let moveX = 0;
-      let moveZ = 0;
-
-      if (keysPressed['KeyW'] || keysPressed['ArrowUp']) moveZ -= 1;
-      if (keysPressed['KeyS'] || keysPressed['ArrowDown']) moveZ += 1;
-      if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) moveX -= 1;
-      if (keysPressed['KeyD'] || keysPressed['ArrowRight']) moveX += 1;
-
-      // Add touch joystick input
-      if (joystickDeltaRef.current.x !== 0 || joystickDeltaRef.current.y !== 0) {
-        moveX += joystickDeltaRef.current.x;
-        moveZ += joystickDeltaRef.current.y;
-      }
-
-      const isMoving = Math.abs(moveX) > 0.05 || Math.abs(moveZ) > 0.05;
-      const isSprinting = keysPressed['ShiftLeft'] || keysPressed['ShiftRight'];
-      const moveSpeed = (isSprinting ? 6.2 : 3.8) * delta;
-
-      if (isMoving && !teleportTargetRef.current && activeStation === null) {
-        const inputVec = new THREE.Vector2(moveX, moveZ).normalize();
-
-        // Calculate move vector relative to camera azimuth
-        const forward = new THREE.Vector3(-Math.sin(orbitAzimuth), 0, -Math.cos(orbitAzimuth));
-        const right = new THREE.Vector3(Math.cos(orbitAzimuth), 0, -Math.sin(orbitAzimuth));
-
-        const moveDir = new THREE.Vector3()
-          .addScaledVector(forward, -inputVec.y)
-          .addScaledVector(right, inputVec.x)
-          .normalize();
-
-        avatarPosRef.current.x += moveDir.x * moveSpeed;
-        avatarPosRef.current.z += moveDir.z * moveSpeed;
-
-        // Clamp inside office boundary (12m radius)
-        const distFromCenter = Math.sqrt(avatarPosRef.current.x ** 2 + avatarPosRef.current.z ** 2);
-        if (distFromCenter > 11.5) {
-          avatarPosRef.current.x = (avatarPosRef.current.x / distFromCenter) * 11.5;
-          avatarPosRef.current.z = (avatarPosRef.current.z / distFromCenter) * 11.5;
+      if (!isPausedRef.current && activeObjectRef.current === null) {
+        // Optional click-to-waypoint teleport smooth glide
+        if (teleportTargetRef.current) {
+          avatarPosRef.current.lerp(teleportTargetRef.current, 0.14);
+          if (avatarPosRef.current.distanceTo(teleportTargetRef.current) < 0.08) {
+            teleportTargetRef.current = null;
+          }
         }
 
-        // Rotate avatar toward movement direction
-        const targetRot = Math.atan2(moveDir.x, moveDir.z);
-        let diff = targetRot - avatarRotYRef.current;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        avatarRotYRef.current += diff * 0.18;
+        let inX = 0;
+        let inZ = 0;
+        if (keysPressed['KeyW'] || keysPressed['ArrowUp']) inZ -= 1;
+        if (keysPressed['KeyS'] || keysPressed['ArrowDown']) inZ += 1;
+        if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) inX -= 1;
+        if (keysPressed['KeyD'] || keysPressed['ArrowRight']) inX += 1;
 
-        // Procedural walking limb swings
-        walkCycle += delta * (isSprinting ? 14 : 9);
-        const legSwing = Math.sin(walkCycle) * 0.55;
-        const armSwing = Math.sin(walkCycle) * 0.45;
+        if (Math.abs(joystickDeltaRef.current.x) > 0.08 || Math.abs(joystickDeltaRef.current.y) > 0.08) {
+          inX += joystickDeltaRef.current.x;
+          inZ += joystickDeltaRef.current.y;
+        }
 
-        leftLegGroup.rotation.x = legSwing;
-        rightLegGroup.rotation.x = -legSwing;
-        leftArmGroup.rotation.x = -armSwing;
-        rightArmGroup.rotation.x = armSwing;
-        torsoMesh.position.y = 0.95 + Math.abs(Math.sin(walkCycle * 2)) * 0.04;
+        const hasInput = Math.hypot(inX, inZ) > 0.05;
+        const isSprinting = Boolean(keysPressed['ShiftLeft'] || keysPressed['ShiftRight']);
+        const targetSpeed = hasInput ? (isSprinting ? 3.9 : 2.1) : 0;
+
+        // Natural ease acceleration & deceleration (not stiff arcade snapping)
+        currentSpeed = THREE.MathUtils.lerp(currentSpeed, targetSpeed, 1 - Math.exp(-10 * dt));
+
+        if (hasInput && !teleportTargetRef.current) {
+          const norm = new THREE.Vector2(inX, inZ).normalize();
+          const az = cameraOrbitRef.current.azimuth;
+          const camForward = new THREE.Vector3(-Math.sin(az), 0, -Math.cos(az));
+          const camRight = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+
+          const moveDir = new THREE.Vector3()
+            .addScaledVector(camForward, -norm.y)
+            .addScaledVector(camRight, norm.x)
+            .normalize();
+
+          const candidate = avatarPosRef.current.clone().addScaledVector(moveDir, currentSpeed * dt);
+          const resolved = resolveOfficeCollision(candidate, 0.34);
+          avatarPosRef.current.copy(resolved);
+
+          // Smooth natural turning toward movement vector
+          const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+          let deltaYaw = targetYaw - avatarYawRef.current;
+          while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2;
+          while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
+          avatarYawRef.current += deltaYaw * Math.min(1, 10 * dt);
+        }
+
+        avatarRig.root.position.copy(avatarPosRef.current);
+        avatarRig.root.rotation.y = avatarYawRef.current;
+
+        const speedNorm = Math.min(1, currentSpeed / 3.9);
+        updateHumanoidPose(avatarRig, elapsed, speedNorm, isSprinting);
+
+        // Proximity Check
+        const near = findNearestZone(avatarPosRef.current);
+        setNearbyZone(near);
       } else {
-        // Idle breathing motion
-        leftLegGroup.rotation.x *= 0.85;
-        rightLegGroup.rotation.x *= 0.85;
-        leftArmGroup.rotation.x *= 0.85;
-        rightArmGroup.rotation.x *= 0.85;
-        torsoMesh.position.y = 0.95 + Math.sin(elapsed * 2.5) * 0.02;
-        headMesh.position.y = 1.45 + Math.sin(elapsed * 2.5) * 0.02;
+        updateHumanoidPose(avatarRig, elapsed, 0, false);
       }
 
-      // Update Avatar Group in Scene
-      avatarGroup.position.copy(avatarPosRef.current);
-      avatarGroup.rotation.y = avatarRotYRef.current;
+      // Smooth Camera Tracking (unless inspecting an object in GSAP close-up)
+      if (!inFocusTransitionRef.current && activeObjectRef.current === null) {
+        const orb = cameraOrbitRef.current;
+        if (cameraModeRef.current === 'walk') {
+          const dist = 3.05;
+          const targetCamX = avatarPosRef.current.x + Math.sin(orb.azimuth) * Math.cos(orb.polar) * dist;
+          const targetCamY = 1.42 + Math.sin(orb.polar) * dist;
+          const targetCamZ = avatarPosRef.current.z + Math.cos(orb.azimuth) * Math.cos(orb.polar) * dist;
 
-      // =========================================================================
-      // CAMERA TRACKING CONTROLLER
-      // =========================================================================
-      if (cameraModeRef.current === 'walk') {
-        const camDistance = 4.2;
-        const targetCamX = avatarPosRef.current.x + Math.sin(orbitAzimuth) * Math.cos(orbitPolar) * camDistance;
-        const targetCamY = avatarPosRef.current.y + Math.sin(orbitPolar) * camDistance + 1.2;
-        const targetCamZ = avatarPosRef.current.z + Math.cos(orbitAzimuth) * Math.cos(orbitPolar) * camDistance;
-
-        camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.12);
-        camera.lookAt(avatarPosRef.current.x, avatarPosRef.current.y + 1.2, avatarPosRef.current.z);
-      } else {
-        // Fly / Overview Orbit Mode
-        camera.position.lerp(new THREE.Vector3(0, 16.0, 14.0), 0.06);
-        camera.lookAt(0, 0, 0);
-      }
-
-      // =========================================================================
-      // STATION PROXIMITY DETECTION
-      // =========================================================================
-      let foundStation: StationZone | null = null;
-      for (const st of STATIONS) {
-        const dist = Math.hypot(
-          avatarPosRef.current.x - st.position[0],
-          avatarPosRef.current.z - st.position[2]
-        );
-        if (dist <= st.radius) {
-          foundStation = st;
-          break;
+          // Keep camera safely inside room walls
+          const clampedCam = new THREE.Vector3(
+            Math.max(-4.1, Math.min(4.1, targetCamX)),
+            Math.max(0.85, Math.min(3.2, targetCamY)),
+            Math.max(-3.7, Math.min(3.7, targetCamZ))
+          );
+          camera.position.lerp(clampedCam, 0.12);
+          camLookAtRef.current.lerp(
+            new THREE.Vector3(avatarPosRef.current.x, 1.32, avatarPosRef.current.z),
+            0.14
+          );
+          camera.lookAt(camLookAtRef.current);
+        } else {
+          // Comfortable Daylight Overview Angle for mouse clicking directly on objects
+          const ovX = Math.sin(orb.azimuth) * 4.2;
+          const ovZ = Math.cos(orb.azimuth) * 4.2;
+          camera.position.lerp(new THREE.Vector3(ovX, 3.15, ovZ), 0.08);
+          camLookAtRef.current.lerp(new THREE.Vector3(0, 0.9, -0.4), 0.08);
+          camera.lookAt(camLookAtRef.current);
         }
-      }
-
-      setNearbyStation(foundStation);
-
-      // Trigger interaction if 'E' or Clicked
-      if (foundStation && isInteractingRef.current && activeStation === null) {
-        setActiveStation(foundStation.id);
-        isInteractingRef.current = false;
       }
 
       renderer.render(scene, camera);
@@ -598,609 +669,301 @@ export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
     animate();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('resize', handleResize);
-      if (container && renderer.domElement) {
+      cancelAnimationFrame(animId);
+      officeAudio.stopAmbience();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('resize', onResize);
+      propsRig.dispose();
+      avatarRig.dispose();
+      renderer.dispose();
+      if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
-      renderer.dispose();
     };
-  }, []);
+  }, [openInteractable, closeInteractable]);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#07080b] select-none text-stone-100 font-sans">
-      {/* 3D WebGL Canvas */}
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+    <div className="relative w-screen h-screen overflow-hidden bg-[#dbe8f4] select-none font-sans">
+      {/* Three.js Canvas Mount */}
+      <div ref={mountRef} className="w-full h-full" />
 
       {/* ===================================================================== */}
-      {/* LOADING OVERLAY */}
+      {/* LOADING SCREEN */}
       {/* ===================================================================== */}
       {isLoading && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#07080b] text-white">
-          <div className="w-16 h-16 rounded-full border-2 border-rose-500 border-t-transparent animate-spin mb-6" />
-          <h2 className="text-xl font-bold tracking-tight text-white mb-2">
-            INITIALIZING 3D EXECUTIVE OFFICE
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#090b10] text-white">
+          <div className="w-12 h-12 rounded-full border-2 border-rose-500 border-t-transparent animate-spin mb-5" />
+          <h2 className="text-base sm:text-lg font-bold tracking-tight mb-1">
+            Opening Personal Office...
           </h2>
-          <p className="text-xs font-mono text-stone-400 mb-6">
-            Loading PBR Studio Geometry, Shaders & Station Displays...
+          <p className="text-xs font-mono text-stone-400 mb-5">
+            Preparing sunlit workspace & interactive portfolio items
           </p>
-          <div className="w-64 h-1.5 bg-stone-800 rounded-full overflow-hidden">
+          <div className="w-56 h-1.5 bg-stone-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-rose-500 transition-all duration-300"
-              style={{ width: `${loadingProgress}%` }}
+              className="h-full bg-rose-500 transition-all duration-200"
+              style={{ width: `${Math.max(10, loadingProgress)}%` }}
             />
           </div>
-          <span className="text-xs font-mono text-stone-500 mt-2">{loadingProgress}%</span>
         </div>
       )}
 
       {/* ===================================================================== */}
-      {/* TOP HUD BAR */}
+      {/* MINIMAL TOP HUD BAR */}
       {/* ===================================================================== */}
-      <header className="absolute top-0 left-0 right-0 p-4 sm:p-6 z-20 flex items-center justify-between pointer-events-none">
-        {/* Back to Dashboard Button */}
+      <header className="absolute top-0 left-0 right-0 p-3 sm:p-5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        {/* Back to Dashboard */}
         <button
           onClick={onBackToDashboard}
-          className="pointer-events-auto flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900/80 hover:bg-stone-800/90 border border-white/10 hover:border-rose-500/50 backdrop-blur-md text-stone-200 hover:text-white text-xs font-mono font-semibold transition-all shadow-lg hover:shadow-rose-500/10 cursor-pointer"
+          className="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-900/85 hover:bg-stone-900 text-white border border-white/15 backdrop-blur-md text-xs font-mono font-semibold shadow-lg transition-all cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-rose-500" />
+          <ArrowLeft className="w-4 h-4 text-rose-400" />
           <span>Back to Dashboard</span>
         </button>
 
-        {/* Center Zone Teleport Menu */}
-        <nav className="hidden lg:flex items-center gap-1.5 p-1 rounded-full bg-stone-900/80 border border-white/10 backdrop-blur-md shadow-lg pointer-events-auto">
-          {STATIONS.map(st => {
-            const Icon = st.icon;
-            const isNear = nearbyStation?.id === st.id;
+        {/* Quick Waypoint Bar for Non-Gamers */}
+        <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-stone-900/80 border border-white/15 backdrop-blur-md shadow-lg pointer-events-auto">
+          {WAYPOINTS.map((wp) => {
+            const Icon = wp.icon;
+            const active = nearbyZone?.id === wp.id || activeObject === wp.id;
             return (
               <button
-                key={st.id}
-                onClick={() => handleTeleport(st)}
+                key={wp.id}
+                onClick={() => handleJumpToStation(wp.id)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
-                  isNear
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm'
-                    : 'text-stone-300 hover:text-white hover:bg-white/5 border border-transparent'
+                  active
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'text-stone-200 hover:text-white hover:bg-white/10'
                 }`}
-                title={`Jump to ${st.title}`}
+                title={`Go to ${wp.label}`}
               >
-                <Icon className="w-3.5 h-3.5" style={{ color: st.accentColor }} />
-                <span>{st.title.split(' ')[0]}</span>
+                <Icon className="w-3.5 h-3.5" />
+                <span>{wp.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Right Controls Bar */}
-        <div className="flex items-center gap-2 pointer-events-auto">
-          {/* Camera Mode Toggle */}
+        {/* Minimal Utility Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
           <button
-            onClick={() => setCameraMode(m => (m === 'walk' ? 'fly' : 'walk'))}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900/80 hover:bg-stone-800 border border-white/10 backdrop-blur-md text-xs font-medium text-stone-300 hover:text-white transition-all cursor-pointer"
-            title="Toggle Camera View (Third-Person Walk vs Overhead Overview)"
+            onClick={handleToggleSound}
+            title={soundOn ? 'Mute Office Audio' : 'Enable Subtle Office Audio'}
+            className="p-2 rounded-xl bg-stone-900/85 hover:bg-stone-900 text-stone-200 border border-white/15 backdrop-blur-md shadow-lg cursor-pointer"
+          >
+            {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-stone-400" />}
+          </button>
+
+          <button
+            onClick={() => setCameraMode((m) => (m === 'walk' ? 'overview' : 'walk'))}
+            title="Switch between Walking View and Overview Click Mode"
+            className="px-3 py-2 rounded-xl bg-stone-900/85 hover:bg-stone-900 text-stone-200 border border-white/15 backdrop-blur-md shadow-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
             {cameraMode === 'walk' ? (
               <>
                 <Footprints className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Walk Mode</span>
+                <span className="hidden sm:inline">Walk</span>
               </>
             ) : (
               <>
-                <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                <Eye className="w-3.5 h-3.5 text-sky-400" />
                 <span className="hidden sm:inline">Overview</span>
               </>
             )}
           </button>
 
-          {/* Help Button */}
           <button
-            onClick={() => setShowHelp(true)}
-            className="p-2 rounded-xl bg-stone-900/80 hover:bg-stone-800 border border-white/10 backdrop-blur-md text-stone-300 hover:text-white transition-all cursor-pointer"
-            title="Controls & Instructions"
+            onClick={handleResetCamera}
+            title="Reset Position & Camera"
+            className="p-2 rounded-xl bg-stone-900/85 hover:bg-stone-900 text-stone-200 border border-white/15 backdrop-blur-md shadow-lg cursor-pointer"
           >
-            <HelpCircle className="w-4 h-4 text-stone-400" />
+            <RotateCcw className="w-4 h-4 text-stone-300" />
+          </button>
+
+          <button
+            onClick={() => setIsPaused(true)}
+            title="Controls & Pause [ESC]"
+            className="p-2 rounded-xl bg-stone-900/85 hover:bg-stone-900 text-stone-200 border border-white/15 backdrop-blur-md shadow-lg cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 text-stone-300" />
           </button>
         </div>
       </header>
 
       {/* ===================================================================== */}
-      {/* PROXIMITY INTERACTION PROMPT */}
+      {/* MINIMAL INTERACTION HINT NEAR OBJECT */}
       {/* ===================================================================== */}
-      {nearbyStation && activeStation === null && (
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-30 pointer-events-auto animate-bounce">
+      {(nearbyZone || hoveredLabel) && activeObject === null && !isPaused && (
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
           <button
-            onClick={() => setActiveStation(nearbyStation.id)}
-            className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-stone-900/90 hover:bg-stone-800 border border-rose-500/50 shadow-2xl shadow-rose-500/20 backdrop-blur-xl cursor-pointer group transition-all"
+            onClick={() => nearbyZone && openInteractable(nearbyZone.id)}
+            className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-stone-950/90 hover:bg-stone-900 border border-white/20 backdrop-blur-md text-white shadow-xl text-xs font-mono cursor-pointer transition-all"
           >
-            <div className="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-mono font-bold text-rose-400 text-xs">
-              E
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-semibold text-white group-hover:text-rose-300 transition-colors">
-                Inspect {nearbyStation.title}
-              </p>
-              <p className="text-[10px] text-stone-400 font-mono">
-                Press [E] or Click to Explore
-              </p>
-            </div>
-            <Sparkles className="w-4 h-4 text-amber-400 ml-1" />
+            <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]">E</span>
+            <span>
+              {nearbyZone ? `[${nearbyZone.objectLabel}] ${nearbyZone.hintAction}` : hoveredLabel}
+            </span>
           </button>
         </div>
       )}
 
       {/* ===================================================================== */}
-      {/* STATION MODAL INSPECTION WINDOWS */}
+      {/* MOBILE / TOUCH ON-SCREEN D-PAD & INTERACT BUTTON */}
       {/* ===================================================================== */}
-      {activeStation && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md animate-fadeIn">
-          <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-stone-900/95 border border-white/10 shadow-2xl overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between p-5 sm:p-6 border-b border-white/10 bg-white/[0.02]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
-                  {activeStation === 'reception' && <User className="w-5 h-5" />}
-                  {activeStation === 'skills' && <Monitor className="w-5 h-5" />}
-                  {activeStation === 'projects' && <Layers className="w-5 h-5" />}
-                  {activeStation === 'academic' && <GraduationCap className="w-5 h-5" />}
-                  {activeStation === 'contact' && <Send className="w-5 h-5" />}
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white tracking-tight">
-                    {STATIONS.find(s => s.id === activeStation)?.title}
-                  </h3>
-                  <p className="text-xs text-stone-400 font-mono">
-                    {STATIONS.find(s => s.id === activeStation)?.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setActiveStation(null)}
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-stone-400 hover:text-white transition-all cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* 1. RECEPTION STATION */}
-              {activeStation === 'reception' && (
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start p-6 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <img
-                      src={profile.avatarUrl || '/profile2.png'}
-                      alt={profile.name}
-                      className="w-28 h-28 rounded-2xl object-cover border-2 border-rose-500/40 shadow-xl"
-                    />
-                    <div className="space-y-2 text-center sm:text-left">
-                      <h4 className="text-2xl font-black text-white">{profile.name}</h4>
-                      <p className="text-sm font-semibold text-rose-400">{profile.designation}</p>
-                      <p className="text-xs text-stone-300 leading-relaxed max-w-xl">
-                        {profile.aboutBio || profile.intro}
-                      </p>
-                      <div className="flex flex-wrap justify-center sm:justify-start gap-2 pt-2">
-                        {profile.linkedinUrl && (
-                          <a
-                            href={profile.linkedinUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs flex items-center gap-1.5 transition-all"
-                          >
-                            <Linkedin className="w-3.5 h-3.5" />
-                            <span>LinkedIn</span>
-                          </a>
-                        )}
-                        {profile.githubUrl && (
-                          <a
-                            href={profile.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-white/10 text-stone-200 text-xs flex items-center gap-1.5 transition-all"
-                          >
-                            <Github className="w-3.5 h-3.5" />
-                            <span>GitHub</span>
-                          </a>
-                        )}
-                        {profile.email && (
-                          <a
-                            href={`mailto:${profile.email}`}
-                            className="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-1.5 transition-all"
-                          >
-                            <Mail className="w-3.5 h-3.5" />
-                            <span>Email</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Core Metrics */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                      <span className="block text-xl font-bold text-amber-400">
-                        {profile.stats?.rowsProcessed || '150K+'}
-                      </span>
-                      <span className="text-[11px] text-stone-400 font-mono">Rows Processed</span>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                      <span className="block text-xl font-bold text-rose-400">
-                        {profile.stats?.dashboardsDelivered || '6+'}
-                      </span>
-                      <span className="text-[11px] text-stone-400 font-mono">BI Dashboards</span>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                      <span className="block text-xl font-bold text-cyan-400">
-                        {profile.stats?.forecastAccuracy || '98.5%'}
-                      </span>
-                      <span className="text-[11px] text-stone-400 font-mono">Query Accuracy</span>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-                      <span className="block text-xl font-bold text-emerald-400">
-                        {profile.stats?.yearsExperience || '1+'}
-                      </span>
-                      <span className="text-[11px] text-stone-400 font-mono">Years Experience</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* 2. ANALYTICS WORKSTATION (SKILLS) */}
-              {activeStation === 'skills' && (
-                <div className="space-y-5">
-                  {/* Category Pills */}
-                  <div className="flex flex-wrap gap-2">
-                    {skillCategories.map(cat => (
-                      <button
-                        key={cat}
-                        onClick={() => setSkillCategory(cat)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
-                          skillCategory === cat
-                            ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
-                            : 'bg-white/5 text-stone-400 hover:text-white border border-white/5'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Skills Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {filteredSkills.map(skill => (
-                      <div
-                        key={skill.id}
-                        className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-cyan-500/30 transition-all space-y-2"
-                      >
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                            {skill.name}
-                          </h4>
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                            {skill.proficiencyLevel}
-                          </span>
-                        </div>
-                        <p className="text-xs text-stone-300 leading-relaxed">
-                          {skill.description}
-                        </p>
-                        {skill.toolsUsed && skill.toolsUsed.length > 0 && (
-                          <div className="flex flex-wrap gap-1 pt-1">
-                            {skill.toolsUsed.map(tool => (
-                              <span
-                                key={tool}
-                                className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-stone-400"
-                              >
-                                {tool}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 3. PROJECT EXHIBITION GALLERY */}
-              {activeStation === 'projects' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Project Selector List */}
-                  <div className="space-y-2 lg:col-span-1 max-h-[60vh] overflow-y-auto pr-1">
-                    {projects.map(proj => (
-                      <div
-                        key={proj.id}
-                        onClick={() => setSelectedProject(proj)}
-                        className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                          selectedProject?.id === proj.id
-                            ? 'bg-rose-500/10 border-rose-500 text-white shadow-lg shadow-rose-500/10'
-                            : 'bg-white/[0.02] border-white/5 text-stone-400 hover:text-white hover:bg-white/[0.05]'
-                        }`}
-                      >
-                        <h4 className="text-xs font-bold truncate">{proj.title}</h4>
-                        <p className="text-[11px] text-stone-500 line-clamp-1">{proj.category}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Active Project Details Card */}
-                  {selectedProject && (
-                    <div className="lg:col-span-2 space-y-4 p-5 rounded-3xl bg-white/[0.02] border border-white/10">
-                      {selectedProject.imageUrl && (
-                        <div className="w-full h-44 rounded-2xl overflow-hidden border border-white/10 bg-black/40">
-                          <img
-                            src={selectedProject.imageUrl}
-                            alt={selectedProject.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
-                      <div>
-                        <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                          {selectedProject.category}
-                        </span>
-                        <h3 className="text-xl font-bold text-white mt-2">
-                          {selectedProject.title}
-                        </h3>
-                        <p className="text-xs text-stone-300 leading-relaxed mt-2">
-                          {selectedProject.description}
-                        </p>
-                      </div>
-
-                      {selectedProject.toolsUsed && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {selectedProject.toolsUsed.map(t => (
-                            <span
-                              key={t}
-                              className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-stone-800 text-stone-300 border border-white/5"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex gap-3 pt-3 border-t border-white/10">
-                        {selectedProject.githubUrl && (
-                          <a
-                            href={selectedProject.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-white/10 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all"
-                          >
-                            <Github className="w-4 h-4" />
-                            <span>View Source Code</span>
-                          </a>
-                        )}
-                        {selectedProject.liveDemoUrl && (
-                          <a
-                            href={selectedProject.liveDemoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-rose-500/20"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            <span>Live Demo</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* 4. ACADEMIC & ACHIEVEMENTS STATION */}
-              {activeStation === 'academic' && (
-                <div className="space-y-6">
-                  {/* Education */}
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4" />
-                      Academic Credentials
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {education.map(edu => (
-                        <div
-                          key={edu.id}
-                          className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1.5"
-                        >
-                          <div className="flex justify-between items-start">
-                            <h5 className="text-sm font-bold text-white">{edu.degree}</h5>
-                            <span className="text-[11px] font-mono text-amber-400">{edu.period}</span>
-                          </div>
-                          <p className="text-xs text-stone-400">{edu.institution}</p>
-                          <p className="text-xs text-stone-300 leading-relaxed">{edu.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Achievements */}
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
-                      <Award className="w-4 h-4" />
-                      Honors & Certifications
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {achievements.map(ach => (
-                        <div
-                          key={ach.id}
-                          className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1"
-                        >
-                          <div className="flex justify-between items-start">
-                            <h5 className="text-sm font-bold text-white">{ach.title}</h5>
-                            <span className="text-[11px] font-mono text-stone-500">{ach.year}</span>
-                          </div>
-                          <p className="text-xs text-rose-400/80 font-mono">{ach.issuer}</p>
-                          <p className="text-xs text-stone-300 leading-relaxed">{ach.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* 5. COMMS & CONTACT TERMINAL */}
-              {activeStation === 'contact' && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Left Info */}
-                  <div className="space-y-4 p-5 rounded-2xl bg-white/[0.02] border border-white/5">
-                    <h4 className="text-lg font-bold text-white">Let's Connect & Collaborate</h4>
-                    <p className="text-xs text-stone-300 leading-relaxed">
-                      I am actively available for Data Analyst, Business Intelligence, and Entry-Level
-                      Tech roles. Reach out directly or dispatch a transmission via this console.
-                    </p>
-                    <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3 text-xs text-stone-300">
-                        <Mail className="w-4 h-4 text-cyan-400" />
-                        <span>{profile.email}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-stone-300">
-                        <Phone className="w-4 h-4 text-emerald-400" />
-                        <span>{profile.phone}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-stone-300">
-                        <MapPin className="w-4 h-4 text-rose-400" />
-                        <span>{profile.location}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Form */}
-                  <form onSubmit={handleContactSubmit} className="space-y-3">
-                    <div>
-                      <label className="block text-[11px] font-mono text-stone-400 mb-1">
-                        Your Name
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={contactForm.name}
-                        onChange={e => setContactForm({ ...contactForm, name: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl bg-stone-800 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-500"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-mono text-stone-400 mb-1">
-                        Your Email
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={contactForm.email}
-                        onChange={e => setContactForm({ ...contactForm, email: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl bg-stone-800 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-500"
-                        placeholder="john@example.com"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-mono text-stone-400 mb-1">
-                        Message
-                      </label>
-                      <textarea
-                        required
-                        rows={3}
-                        value={contactForm.message}
-                        onChange={e => setContactForm({ ...contactForm, message: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl bg-stone-800 border border-white/10 text-white text-xs focus:outline-none focus:border-cyan-500 resize-none"
-                        placeholder="Inquiry or collaboration proposal..."
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-cyan-600/20"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>Transmit Message</span>
-                    </button>
-
-                    {contactStatus && (
-                      <p className="text-xs font-mono text-center text-cyan-300 pt-1">
-                        {contactStatus}
-                      </p>
-                    )}
-                  </form>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================== */}
-      {/* CONTROLS & HELP MODAL */}
-      {/* ===================================================================== */}
-      {showHelp && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="relative w-full max-w-md p-6 rounded-3xl bg-stone-900 border border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Compass className="w-5 h-5 text-rose-500" />
-                Office Navigation Controls
-              </h3>
-              <button
-                onClick={() => setShowHelp(false)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-stone-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs text-stone-300">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02]">
-                <span className="font-mono text-stone-400">WASD / Arrow Keys</span>
-                <span className="text-white font-semibold">Move Avatar</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02]">
-                <span className="font-mono text-stone-400">Hold Shift</span>
-                <span className="text-white font-semibold">Sprint / Run</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02]">
-                <span className="font-mono text-stone-400">Mouse Drag</span>
-                <span className="text-white font-semibold">Orbit Follow Camera</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02]">
-                <span className="font-mono text-stone-400">Press [E] or Click</span>
-                <span className="text-white font-semibold">Inspect Proximity Station</span>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02]">
-                <span className="font-mono text-stone-400">Top Navigation Bar</span>
-                <span className="text-white font-semibold">Instant Teleport to Exhibit</span>
-              </div>
-            </div>
-
+      {activeObject === null && !isPaused && (
+        <div className="md:hidden absolute bottom-6 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+          {/* Compact Touch Directional Pad */}
+          <div className="pointer-events-auto grid grid-cols-3 gap-1 w-28 bg-stone-950/75 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md">
+            <div />
             <button
-              onClick={() => setShowHelp(false)}
-              className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-all cursor-pointer font-mono"
+              onTouchStart={() => (joystickDeltaRef.current = { x: 0, y: -1 })}
+              onTouchEnd={() => (joystickDeltaRef.current = { x: 0, y: 0 })}
+              className="h-8 rounded-lg bg-white/10 active:bg-rose-600 text-white text-xs font-bold"
             >
-              Resume Exploration
+              ▲
             </button>
+            <div />
+            <button
+              onTouchStart={() => (joystickDeltaRef.current = { x: -1, y: 0 })}
+              onTouchEnd={() => (joystickDeltaRef.current = { x: 0, y: 0 })}
+              className="h-8 rounded-lg bg-white/10 active:bg-rose-600 text-white text-xs font-bold"
+            >
+              ◀
+            </button>
+            <div className="h-8 rounded-lg bg-white/5" />
+            <button
+              onTouchStart={() => (joystickDeltaRef.current = { x: 1, y: 0 })}
+              onTouchEnd={() => (joystickDeltaRef.current = { x: 0, y: 0 })}
+              className="h-8 rounded-lg bg-white/10 active:bg-rose-600 text-white text-xs font-bold"
+            >
+              ▶
+            </button>
+            <div />
+            <button
+              onTouchStart={() => (joystickDeltaRef.current = { x: 0, y: 1 })}
+              onTouchEnd={() => (joystickDeltaRef.current = { x: 0, y: 0 })}
+              className="h-8 rounded-lg bg-white/10 active:bg-rose-600 text-white text-xs font-bold"
+            >
+              ▼
+            </button>
+            <div />
+          </div>
+
+          {nearbyZone && (
+            <button
+              onClick={() => openInteractable(nearbyZone.id)}
+              className="pointer-events-auto px-4 py-3 rounded-2xl bg-rose-600 text-white font-bold text-xs shadow-xl"
+            >
+              Inspect {nearbyZone.objectLabel}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Compact Desktop Bottom-Left Navigation Whisper */}
+      {activeObject === null && !isPaused && (
+        <div className="hidden md:flex items-center gap-3 absolute bottom-4 left-5 z-20 px-3 py-1.5 rounded-xl bg-stone-950/75 border border-white/10 backdrop-blur-md text-[11px] font-mono text-stone-300 pointer-events-none">
+          <span>WASD Move</span>
+          <span className="text-stone-600">·</span>
+          <span>Shift Run</span>
+          <span className="text-stone-600">·</span>
+          <span>Drag Look</span>
+          <span className="text-stone-600">·</span>
+          <span>E / Click Object</span>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* ACTIVE PHYSICAL OBJECT SCREEN / INTERFACE OVERLAY */}
+      {/* ===================================================================== */}
+      <StationScreens
+        activeObject={activeObject}
+        profile={profile}
+        skills={skills}
+        projects={projects}
+        education={education}
+        achievements={achievements}
+        bookSpread={bookSpread}
+        onFlipBook={handleFlipBook}
+        onClose={closeInteractable}
+      />
+
+      {/* ===================================================================== */}
+      {/* PAUSE & CONTROLS OVERLAY ([ESC]) */}
+      {/* ===================================================================== */}
+      {isPaused && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+          <div className="w-full max-w-md p-6 rounded-3xl bg-stone-900 border border-white/15 shadow-2xl text-stone-100 space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Pause className="w-4 h-4 text-rose-400" />
+                <h3 className="text-base font-bold">Office Guide & Controls</h3>
+              </div>
+              <button
+                onClick={() => setIsPaused(false)}
+                className="text-xs font-mono text-stone-400 hover:text-white cursor-pointer"
+              >
+                Resume [ESC]
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between p-2 rounded-xl bg-white/[0.03]">
+                <span className="font-mono text-stone-400">W A S D / Arrows</span>
+                <span className="font-semibold">Walk around office</span>
+              </div>
+              <div className="flex justify-between p-2 rounded-xl bg-white/[0.03]">
+                <span className="font-mono text-stone-400">Hold Shift</span>
+                <span className="font-semibold">Walk faster / Run</span>
+              </div>
+              <div className="flex justify-between p-2 rounded-xl bg-white/[0.03]">
+                <span className="font-mono text-stone-400">Mouse Drag</span>
+                <span className="font-semibold">Rotate camera</span>
+              </div>
+              <div className="flex justify-between p-2 rounded-xl bg-white/[0.03]">
+                <span className="font-mono text-stone-400">E or Click Object</span>
+                <span className="font-semibold">Open Laptop, Phone, Book...</span>
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                onClick={() => setIsPaused(false)}
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+              >
+                Continue Exploring
+              </button>
+              <button
+                onClick={onBackToDashboard}
+                className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-stone-300 text-xs font-mono cursor-pointer"
+              >
+                Return to Standard Dashboard
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* ===================================================================== */}
-      {/* WEBGL FALLBACK ALERT */}
+      {/* WEBGL FALLBACK */}
       {/* ===================================================================== */}
       {!webGLSupported && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-6 bg-black/90">
+        <div className="absolute inset-0 z-50 flex items-center justify-center p-6 bg-stone-950 text-white">
           <div className="max-w-md p-6 rounded-2xl bg-stone-900 border border-rose-500/40 text-center space-y-4">
-            <h3 className="text-lg font-bold text-rose-400">WebGL Hardware Required</h3>
+            <Compass className="w-8 h-8 text-rose-400 mx-auto" />
+            <h3 className="text-lg font-bold">3D Office Requires Hardware Acceleration</h3>
             <p className="text-xs text-stone-300">
-              Your current browser or device has hardware acceleration turned off. The standard
-              high-performance portfolio dashboard is ready for you.
+              Your current browser does not have WebGL active. Return to the standard portfolio dashboard for instant access to all projects, resume, and analytics case studies.
             </p>
             <button
               onClick={onBackToDashboard}
               className="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-mono font-bold cursor-pointer"
             >
-              Return to Dashboard
+              Back to Dashboard
             </button>
           </div>
         </div>
@@ -1208,4 +971,5 @@ export const OfficeWorldView: React.FC<OfficeWorldViewProps> = ({
     </div>
   );
 };
+
 export default OfficeWorldView;

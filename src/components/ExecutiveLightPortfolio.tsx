@@ -48,12 +48,29 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   // Selected Project for Case Study Modal
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<Project | null>(null);
 
-  // Stack Matrix Filter Tab
-  const [activeStackTab, setActiveStackTab] = useState<'ALL' | 'BI & Analytics' | 'Databases' | 'Programming'>('ALL');
+  // Stack Matrix Filter Tab (persisted across 3D exploration)
+  const [activeStackTab, setActiveStackTab] = useState<'ALL' | 'BI & Analytics' | 'Databases' | 'Programming'>(() => {
+    if (typeof window === 'undefined') return 'ALL';
+    return (sessionStorage.getItem('light_stack_tab') as any) || 'ALL';
+  });
 
   // Project Category Filter & Flow Carousel State
-  const [activeProjectFilter, setActiveProjectFilter] = useState<'ALL' | 'BI Dashboards' | 'Python ETL'>('ALL');
-  const [projectViewMode, setProjectViewMode] = useState<'flow' | 'grid'>('flow');
+  const [activeProjectFilter, setActiveProjectFilter] = useState<'ALL' | 'BI Dashboards' | 'Python ETL'>(() => {
+    if (typeof window === 'undefined') return 'ALL';
+    return (sessionStorage.getItem('light_proj_filter') as any) || 'ALL';
+  });
+  const [projectViewMode, setProjectViewMode] = useState<'flow' | 'grid'>(() => {
+    if (typeof window === 'undefined') return 'flow';
+    return (sessionStorage.getItem('light_proj_mode') as any) || 'flow';
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('light_stack_tab', activeStackTab);
+      sessionStorage.setItem('light_proj_filter', activeProjectFilter);
+      sessionStorage.setItem('light_proj_mode', projectViewMode);
+    } catch {}
+  }, [activeStackTab, activeProjectFilter, projectViewMode]);
   const [isProjectsHovered, setIsProjectsHovered] = useState(false);
   const scrollProjectsRef = useRef<HTMLDivElement>(null);
   const isDraggingProjectsRef = useRef(false);
@@ -346,10 +363,10 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                   <button
                     onClick={onExplore3D}
                     onMouseEnter={() => {
-                      if (typeof window !== 'undefined') {
+                      if (typeof window !== 'undefined' && !document.querySelector('link[href="/models/personal-office.glb"]')) {
                         const link = document.createElement('link');
                         link.rel = 'prefetch';
-                        link.href = '/models/executive-office.glb';
+                        link.href = '/models/personal-office.glb';
                         link.as = 'fetch';
                         link.crossOrigin = 'anonymous';
                         document.head.appendChild(link);

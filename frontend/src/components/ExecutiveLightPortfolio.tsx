@@ -5,7 +5,7 @@ import {
   Volume2, VolumeX,
   TrendingUp, Database, Code2, Send,
   AlertCircle, Moon, FileText, Table,
-  Phone, Sparkles, Layers, Play,
+  Phone, Sparkles, Layers, Play, Box,
   BarChart3, Activity, Cpu, ExternalLink, ArrowRight,
   GraduationCap, Award, Building2, Binary, Home, FolderGit2
 } from 'lucide-react';
@@ -25,6 +25,7 @@ interface ExecutiveLightPortfolioProps {
   education: Education[];
   achievements: Achievement[];
   onDownloadResume: () => void;
+  onExplore3D?: () => void;
 }
 
 export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = ({
@@ -34,6 +35,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   education,
   achievements,
   onDownloadResume,
+  onExplore3D,
 }) => {
   const { toggleTheme } = useTheme();
 
@@ -46,12 +48,29 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   // Selected Project for Case Study Modal
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<Project | null>(null);
 
-  // Stack Matrix Filter Tab
-  const [activeStackTab, setActiveStackTab] = useState<'ALL' | 'BI & Analytics' | 'Databases' | 'Programming'>('ALL');
+  // Stack Matrix Filter Tab (persisted across 3D exploration)
+  const [activeStackTab, setActiveStackTab] = useState<'ALL' | 'BI & Analytics' | 'Databases' | 'Programming'>(() => {
+    if (typeof window === 'undefined') return 'ALL';
+    return (sessionStorage.getItem('light_stack_tab') as any) || 'ALL';
+  });
 
   // Project Category Filter & Flow Carousel State
-  const [activeProjectFilter, setActiveProjectFilter] = useState<'ALL' | 'BI Dashboards' | 'Python ETL'>('ALL');
-  const [projectViewMode, setProjectViewMode] = useState<'flow' | 'grid'>('flow');
+  const [activeProjectFilter, setActiveProjectFilter] = useState<'ALL' | 'BI Dashboards' | 'Python ETL'>(() => {
+    if (typeof window === 'undefined') return 'ALL';
+    return (sessionStorage.getItem('light_proj_filter') as any) || 'ALL';
+  });
+  const [projectViewMode, setProjectViewMode] = useState<'flow' | 'grid'>(() => {
+    if (typeof window === 'undefined') return 'flow';
+    return (sessionStorage.getItem('light_proj_mode') as any) || 'flow';
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('light_stack_tab', activeStackTab);
+      sessionStorage.setItem('light_proj_filter', activeProjectFilter);
+      sessionStorage.setItem('light_proj_mode', projectViewMode);
+    } catch {}
+  }, [activeStackTab, activeProjectFilter, projectViewMode]);
   const [isProjectsHovered, setIsProjectsHovered] = useState(false);
   const scrollProjectsRef = useRef<HTMLDivElement>(null);
   const isDraggingProjectsRef = useRef(false);
@@ -339,6 +358,31 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
 
               {/* CTA Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
+                {/* 3D Office CTA */}
+                {onExplore3D && (
+                  <button
+                    onClick={onExplore3D}
+                    onMouseEnter={() => {
+                      if (typeof window !== 'undefined' && !document.querySelector('link[href="/models/personal-office.glb"]')) {
+                        const link = document.createElement('link');
+                        link.rel = 'prefetch';
+                        link.href = '/models/personal-office.glb';
+                        link.as = 'fetch';
+                        link.crossOrigin = 'anonymous';
+                        document.head.appendChild(link);
+                      }
+                    }}
+                    className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-stone-900/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95 border border-stone-800"
+                    title="Step into the Interactive 3D Executive Office"
+                  >
+                    <Box className="w-4 h-4 text-amber-400" />
+                    <span>3D PORTFOLIO</span>
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase bg-rose-500 text-white">
+                      3D
+                    </span>
+                  </button>
+                )}
+
                 <a
                   href="#projects"
                   className="px-6 py-3 rounded-full bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-rose-500/25 transition-all flex items-center gap-2 cursor-pointer active:scale-95"

@@ -80,9 +80,26 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
   const isLight = theme === 'light';
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTypeTab, setSelectedTypeTab] = useState<'All' | 'Major' | 'Minor' | 'Micro/Mini'>('All');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [viewMode, setViewMode] = useState<'grid' | 'flow'>('grid');
+  const [selectedTypeTab, setSelectedTypeTab] = useState<'All' | 'Major' | 'Minor' | 'Micro/Mini'>(() => {
+    if (typeof window === 'undefined') return 'All';
+    return (sessionStorage.getItem('dark_proj_type') as any) || 'All';
+  });
+  const [selectedCategory, setSelectedCategory] = useState(() => {
+    if (typeof window === 'undefined') return 'All';
+    return sessionStorage.getItem('dark_proj_cat') || 'All';
+  });
+  const [viewMode, setViewMode] = useState<'grid' | 'flow'>(() => {
+    if (typeof window === 'undefined') return 'grid';
+    return (sessionStorage.getItem('dark_proj_mode') as any) || 'grid';
+  });
+
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem('dark_proj_type', selectedTypeTab);
+      sessionStorage.setItem('dark_proj_cat', selectedCategory);
+      sessionStorage.setItem('dark_proj_mode', viewMode);
+    } catch {}
+  }, [selectedTypeTab, selectedCategory, viewMode]);
   const [isHovered, setIsHovered] = useState(false);
   const [isPausedByUser, setIsPausedByUser] = useState(false);
 

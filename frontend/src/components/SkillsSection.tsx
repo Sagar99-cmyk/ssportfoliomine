@@ -23,8 +23,21 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [viewMode, setViewMode] = useState<'cards' | 'solarsystem'>('cards');
+  const [selectedCategory, setSelectedCategory] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'All';
+    return sessionStorage.getItem('dark_skills_cat') || 'All';
+  });
+  const [viewMode, setViewMode] = useState<'cards' | 'solarsystem'>(() => {
+    if (typeof window === 'undefined') return 'cards';
+    return (sessionStorage.getItem('dark_skills_mode') as any) || 'cards';
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('dark_skills_cat', selectedCategory);
+      sessionStorage.setItem('dark_skills_mode', viewMode);
+    } catch {}
+  }, [selectedCategory, viewMode]);
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const activeTimerRef = useRef<NodeJS.Timeout | null>(null);
 

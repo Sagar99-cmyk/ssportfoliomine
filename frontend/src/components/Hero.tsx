@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, FolderGit2, Trophy, ShieldCheck } from 'lucide-react';
+import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, FolderGit2, Trophy, ShieldCheck, Sparkles, Box } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Profile, Skill, Project, Education } from '../types';
 import { ProfessionalPhotoAvatar } from './ProfessionalPhotoAvatar';
@@ -12,6 +12,7 @@ interface HeroProps {
   projects?: Project[];
   education?: Education[];
   onDownloadResume: () => void;
+  onExplore3D?: () => void;
 }
 
 const TYPING_ROLES = [
@@ -159,9 +160,20 @@ const StylishNameTitle: React.FC<{ name: string; isLight?: boolean }> = ({ name,
   );
 };
 
-export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [], education = [], onDownloadResume }) => {
+export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [], education = [], onDownloadResume, onExplore3D }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
+
+  const preload3DAssets = () => {
+    if (typeof window !== 'undefined' && !document.querySelector('link[href="/models/personal-office.glb"]')) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = '/models/personal-office.glb';
+      link.as = 'fetch';
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    }
+  };
   const typingRoles = useMemo(() => {
     return [
       'Data Analyst · Sales Dashboard & BI',
@@ -351,7 +363,24 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
             </div>
 
             {/* Action Buttons - Fully Responsive Mobile, Tablet & Desktop */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 w-full">
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full">
+              {/* Explore 3D Office CTA */}
+              {onExplore3D && (
+                <button
+                  onClick={onExplore3D}
+                  onMouseEnter={preload3DAssets}
+                  className="relative group px-5 sm:px-6 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 overflow-hidden transition-all duration-300 w-full sm:w-auto text-center shrink-0 cursor-pointer active:scale-95 shadow-xl border border-rose-500/50 bg-stone-900/90 text-white hover:border-rose-400 hover:shadow-rose-500/30"
+                  title="Step into the Interactive 3D Executive Office"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-r from-rose-500/25 via-amber-500/15 to-rose-500/25 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <Box className="w-4 h-4 text-rose-400 group-hover:rotate-12 transition-transform duration-300" />
+                  <span className="relative z-10 font-bold tracking-tight">Explore 3D Portfolio</span>
+                  <span className="relative z-10 px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase bg-rose-500/30 text-rose-300 border border-rose-500/40">
+                    3D
+                  </span>
+                </button>
+              )}
+
               <a
                 href="#projects"
                 onClick={(e) => {
