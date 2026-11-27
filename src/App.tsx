@@ -17,6 +17,8 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { StitchLightBackground } from './components/StitchLightBackground';
 import { ExecutiveLightPortfolio } from './components/ExecutiveLightPortfolio';
 import { api } from './services/api';
+
+const OfficeWorldView = React.lazy(() => import('./components/3d/OfficeWorldView'));
 import { Profile, Skill, Project, Education, Achievement } from './types';
 import {
   DEFAULT_PROFILE,
@@ -179,6 +181,57 @@ const PortfolioContent: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 3D Office Exploration Mode State
+  const [is3DView, setIs3DView] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.hash === '#3d' ||
+      window.location.pathname === '/3d' ||
+      window.location.pathname === '/portfolio/3d'
+    );
+  });
+
+  useEffect(() => {
+    const handleUrlChange = () => {
+      const active3D =
+        window.location.hash === '#3d' ||
+        window.location.pathname === '/3d' ||
+        window.location.pathname === '/portfolio/3d';
+      setIs3DView(active3D);
+    };
+    window.addEventListener('hashchange', handleUrlChange);
+    window.addEventListener('popstate', handleUrlChange);
+    return () => {
+      window.removeEventListener('hashchange', handleUrlChange);
+      window.removeEventListener('popstate', handleUrlChange);
+    };
+  }, []);
+
+  const handleEnter3DView = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('portfolio_scroll_pos', window.scrollY.toString());
+      window.location.hash = '#3d';
+    }
+    setIs3DView(true);
+  };
+
+  const handleBackToDashboard = () => {
+    if (typeof window !== 'undefined') {
+      if (window.location.hash === '#3d') {
+        history.pushState('', document.title, window.location.pathname + window.location.search);
+      }
+      setIs3DView(false);
+      const savedPos = sessionStorage.getItem('portfolio_scroll_pos');
+      if (savedPos) {
+        setTimeout(() => {
+          window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
+        }, 50);
+      }
+    } else {
+      setIs3DView(false);
+    }
+  };
+
   useEffect(() => {
     fetchPortfolioData();
 
@@ -291,6 +344,29 @@ const PortfolioContent: React.FC = () => {
     );
   }
 
+  // 3D Interactive Office Exploration View (Lazy-Loaded, zero impact on standard dashboard)
+  if (is3DView) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="w-screen h-screen flex flex-col items-center justify-center bg-[#07080b] text-white">
+            <div className="w-12 h-12 rounded-full border-2 border-rose-500 border-t-transparent animate-spin mb-4" />
+            <p className="font-mono text-xs text-stone-400">Loading 3D Executive Office...</p>
+          </div>
+        }
+      >
+        <OfficeWorldView
+          profile={profile || DEFAULT_PROFILE}
+          skills={skills.length > 0 ? skills : DEFAULT_SKILLS}
+          projects={projects.length > 0 ? projects : DEFAULT_PROJECTS}
+          education={education.length > 0 ? education : DEFAULT_EDUCATION}
+          achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
+          onBackToDashboard={handleBackToDashboard}
+        />
+      </React.Suspense>
+    );
+  }
+
   // When Light Mode is active, render the dedicated Stitch Light Portfolio matching screen c46cca94309749f090e872abba44ee83
   if (theme === 'light') {
     return (
@@ -308,6 +384,7 @@ const PortfolioContent: React.FC = () => {
           education={education.length > 0 ? education : DEFAULT_EDUCATION}
           achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
           onDownloadResume={handleDownloadResume}
+          onExplore3D={handleEnter3DView}
         />
       </motion.div>
     );
@@ -343,6 +420,7 @@ const PortfolioContent: React.FC = () => {
               projects={projects}
               education={education}
               onDownloadResume={handleDownloadResume}
+              onExplore3D={handleEnter3DView}
             />
           )}
           <SkillsSection skills={skills.length > 0 ? skills : DEFAULT_SKILLS} />

@@ -5,7 +5,7 @@ import {
   Volume2, VolumeX,
   TrendingUp, Database, Code2, Send,
   AlertCircle, Moon, FileText, Table,
-  Phone, Sparkles, Layers, Play,
+  Phone, Sparkles, Layers, Play, Box,
   BarChart3, Activity, Cpu, ExternalLink, ArrowRight,
   GraduationCap, Award, Building2, Binary, Home, FolderGit2
 } from 'lucide-react';
@@ -25,6 +25,7 @@ interface ExecutiveLightPortfolioProps {
   education: Education[];
   achievements: Achievement[];
   onDownloadResume: () => void;
+  onExplore3D?: () => void;
 }
 
 export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = ({
@@ -34,6 +35,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   education,
   achievements,
   onDownloadResume,
+  onExplore3D,
 }) => {
   const { toggleTheme } = useTheme();
 
@@ -339,6 +341,31 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
 
               {/* CTA Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
+                {/* 3D Office CTA */}
+                {onExplore3D && (
+                  <button
+                    onClick={onExplore3D}
+                    onMouseEnter={() => {
+                      if (typeof window !== 'undefined') {
+                        const link = document.createElement('link');
+                        link.rel = 'prefetch';
+                        link.href = '/models/executive-office.glb';
+                        link.as = 'fetch';
+                        link.crossOrigin = 'anonymous';
+                        document.head.appendChild(link);
+                      }
+                    }}
+                    className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-stone-900/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95 border border-stone-800"
+                    title="Step into the Interactive 3D Executive Office"
+                  >
+                    <Box className="w-4 h-4 text-amber-400" />
+                    <span>3D PORTFOLIO</span>
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase bg-rose-500 text-white">
+                      3D
+                    </span>
+                  </button>
+                )}
+
                 <a
                   href="#projects"
                   className="px-6 py-3 rounded-full bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-rose-500/25 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
