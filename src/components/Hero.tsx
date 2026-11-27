@@ -165,14 +165,17 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
   const isLight = theme === 'light';
 
   const preload3DAssets = () => {
-    if (typeof window !== 'undefined' && !document.querySelector('link[href="/models/personal-office.glb"]')) {
-      const link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = '/models/personal-office.glb';
-      link.as = 'fetch';
-      link.crossOrigin = 'anonymous';
-      document.head.appendChild(link);
-    }
+    if (typeof window === 'undefined') return;
+    ['/models/personal-office.glb', '/models/sagar-executive-avatar.glb'].forEach((href) => {
+      if (!document.querySelector(`link[href="${href}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = href;
+        link.as = 'fetch';
+        link.crossOrigin = 'anonymous';
+        document.head.appendChild(link);
+      }
+    });
   };
   const typingRoles = useMemo(() => {
     return [

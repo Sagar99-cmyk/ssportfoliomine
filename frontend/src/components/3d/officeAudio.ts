@@ -157,6 +157,14 @@ class OfficeSoundEngine {
     this.triggerTone(ctx, 420, 'square', 0.025, 0.035, ctx.currentTime);
   }
 
+  public playWoodDrop(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.triggerTone(ctx, 135, 'triangle', 0.065, 0.065, now);
+    this.triggerTone(ctx, 95, 'sine', 0.045, 0.09, now + 0.02);
+  }
+
   private triggerTone(
     ctx: AudioContext,
     freq: number,

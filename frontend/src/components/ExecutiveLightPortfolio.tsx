@@ -363,14 +363,17 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                   <button
                     onClick={onExplore3D}
                     onMouseEnter={() => {
-                      if (typeof window !== 'undefined' && !document.querySelector('link[href="/models/personal-office.glb"]')) {
-                        const link = document.createElement('link');
-                        link.rel = 'prefetch';
-                        link.href = '/models/personal-office.glb';
-                        link.as = 'fetch';
-                        link.crossOrigin = 'anonymous';
-                        document.head.appendChild(link);
-                      }
+                      if (typeof window === 'undefined') return;
+                      ['/models/personal-office.glb', '/models/sagar-executive-avatar.glb'].forEach((href) => {
+                        if (!document.querySelector(`link[href="${href}"]`)) {
+                          const link = document.createElement('link');
+                          link.rel = 'prefetch';
+                          link.href = href;
+                          link.as = 'fetch';
+                          link.crossOrigin = 'anonymous';
+                          document.head.appendChild(link);
+                        }
+                      });
                     }}
                     className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-stone-900/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95 border border-stone-800"
                     title="Step into the Interactive 3D Executive Office"

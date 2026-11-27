@@ -3,295 +3,228 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export interface SagarHumanoidRig {
   root: THREE.Group;
-  hips: THREE.Group;
-  torso: THREE.Group;
-  neck: THREE.Group;
-  head: THREE.Group;
-  leftShoulder: THREE.Group;
-  rightShoulder: THREE.Group;
-  leftHip: THREE.Group;
-  rightHip: THREE.Group;
+  pelvis: THREE.Object3D;
+  spine: THREE.Object3D;
+  neck: THREE.Object3D;
+  head: THREE.Object3D;
+  shoulderL: THREE.Object3D;
+  shoulderR: THREE.Object3D;
+  elbowL: THREE.Object3D;
+  elbowR: THREE.Object3D;
+  hipL: THREE.Object3D;
+  hipR: THREE.Object3D;
+  kneeL: THREE.Object3D;
+  kneeR: THREE.Object3D;
+  eyeMeshes: THREE.Object3D[];
+  materials: THREE.Material[];
+  setOpacity: (opacity: number) => void;
   dispose: () => void;
 }
 
 /**
- * Constructs a proportioned humanoid figure (1.76m tall) reusing the project's
- * `/models/sagar-avatar.glb` sculpted head mesh with tailored charcoal suit attire
- * and crimson tie, rigged with articulated joints for smooth Idle / Walk / Run / Interact motion.
+ * Loads Sagar's custom Blender-crafted `sagar-executive-avatar.glb`
+ * (charcoal suit, bright crimson silk tie, white shirt, thick black rectangular glasses,
+ * wristwatch, and articulated pelvis/spine/shoulders/elbows/hips/knees for walking & sitting).
  */
 export function createSagarHumanoid(
   loader?: GLTFLoader,
-  options: { castShadow?: boolean; silhouetteRim?: boolean } = {}
+  options: { castShadow?: boolean } = {}
 ): SagarHumanoidRig {
-  const { castShadow = true, silhouetteRim = false } = options;
+  const { castShadow = true } = options;
   const root = new THREE.Group();
-  root.name = 'SagarHumanoidAvatar';
+  root.name = 'SagarExecutiveAvatar';
 
-  const geometries: THREE.BufferGeometry[] = [];
-  const materials: THREE.Material[] = [];
+  const eyeMeshes: THREE.Object3D[] = [];
+  const allMaterials: THREE.Material[] = [];
 
-  const suitMat = new THREE.MeshStandardMaterial({
-    color: silhouetteRim ? 0x111216 : 0x181a22,
-    roughness: 0.72,
-    metalness: 0.14,
-  });
-  const trouserMat = new THREE.MeshStandardMaterial({
-    color: 0x12141a,
-    roughness: 0.78,
-    metalness: 0.08,
-  });
-  const shirtMat = new THREE.MeshStandardMaterial({
-    color: 0xf4f4f5,
-    roughness: 0.55,
-    metalness: 0.04,
-  });
-  const tieMat = new THREE.MeshStandardMaterial({
-    color: 0x9f1239,
-    roughness: 0.32,
-    metalness: 0.25,
-    emissive: silhouetteRim ? 0x4c0519 : 0x000000,
-    emissiveIntensity: silhouetteRim ? 0.35 : 0,
-  });
-  const skinMat = new THREE.MeshStandardMaterial({
-    color: 0xc89270,
-    roughness: 0.58,
-    metalness: 0.02,
-  });
-  const hairMat = new THREE.MeshStandardMaterial({
-    color: 0x151210,
-    roughness: 0.88,
-    metalness: 0.05,
-  });
-  const shoeMat = new THREE.MeshStandardMaterial({
-    color: 0x0d0d10,
-    roughness: 0.35,
-    metalness: 0.25,
-  });
+  // Create safe fallback placeholder skeleton references immediately so pose math never breaks before GLB finishes loading
+  const rig: SagarHumanoidRig = {
+    root,
+    pelvis: new THREE.Group(),
+    spine: new THREE.Group(),
+    neck: new THREE.Group(),
+    head: new THREE.Group(),
+    shoulderL: new THREE.Group(),
+    shoulderR: new THREE.Group(),
+    elbowL: new THREE.Group(),
+    elbowR: new THREE.Group(),
+    hipL: new THREE.Group(),
+    hipR: new THREE.Group(),
+    kneeL: new THREE.Group(),
+    kneeR: new THREE.Group(),
+    eyeMeshes,
+    materials: allMaterials,
+    setOpacity: (op: number) => {
+      allMaterials.forEach((m) => {
+        if ('transparent' in m) {
+          m.transparent = op < 0.99 || m.name === 'GlassesLens';
+          m.opacity = m.name === 'GlassesLens' ? Math.min(0.24, op) : op;
+        }
+      });
+    },
+    dispose: () => {
+      root.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) {
+          (c as THREE.Mesh).geometry?.dispose();
+        }
+      });
+      allMaterials.forEach((m) => m.dispose());
+    },
+  };
 
-  materials.push(suitMat, trouserMat, shirtMat, tieMat, skinMat, hairMat, shoeMat);
-
-  // Hips (approx 0.88m off floor)
-  const hips = new THREE.Group();
-  hips.position.set(0, 0.88, 0);
-  root.add(hips);
-
-  const pelvisGeo = new THREE.BoxGeometry(0.32, 0.14, 0.20);
-  geometries.push(pelvisGeo);
-  const pelvis = new THREE.Mesh(pelvisGeo, trouserMat);
-  pelvis.castShadow = castShadow;
-  hips.add(pelvis);
-
-  // Torso (waist -> shoulders: 0.50m)
-  const torso = new THREE.Group();
-  torso.position.set(0, 0.06, 0);
-  hips.add(torso);
-
-  const chestGeo = new THREE.CylinderGeometry(0.19, 0.155, 0.48, 16);
-  chestGeo.scale(1.18, 1.0, 0.72);
-  geometries.push(chestGeo);
-  const chest = new THREE.Mesh(chestGeo, suitMat);
-  chest.position.y = 0.25;
-  chest.castShadow = castShadow;
-  torso.add(chest);
-
-  // Shirt V-front + Crimson Tie
-  const shirtGeo = new THREE.BoxGeometry(0.11, 0.30, 0.025);
-  geometries.push(shirtGeo);
-  const shirt = new THREE.Mesh(shirtGeo, shirtMat);
-  shirt.position.set(0, 0.32, 0.13);
-  torso.add(shirt);
-
-  const tieGeo = new THREE.BoxGeometry(0.042, 0.26, 0.015);
-  geometries.push(tieGeo);
-  const tie = new THREE.Mesh(tieGeo, tieMat);
-  tie.position.set(0, 0.30, 0.145);
-  torso.add(tie);
-
-  // Neck & Head
-  const neck = new THREE.Group();
-  neck.position.set(0, 0.50, 0);
-  torso.add(neck);
-
-  const neckGeo = new THREE.CylinderGeometry(0.055, 0.065, 0.11, 12);
-  geometries.push(neckGeo);
-  const neckMesh = new THREE.Mesh(neckGeo, skinMat);
-  neckMesh.position.y = 0.04;
-  neckMesh.castShadow = castShadow;
-  neck.add(neckMesh);
-
-  const head = new THREE.Group();
-  head.position.set(0, 0.12, 0);
-  neck.add(head);
-
-  // Fallback low-poly sculpted head (replaced / augmented cleanly by sagar-avatar.glb when loaded)
-  const fallbackHeadGeo = new THREE.SphereGeometry(0.11, 20, 18);
-  fallbackHeadGeo.scale(0.88, 1.12, 0.96);
-  geometries.push(fallbackHeadGeo);
-  const fallbackHead = new THREE.Mesh(fallbackHeadGeo, skinMat);
-  fallbackHead.position.y = 0.11;
-  fallbackHead.castShadow = castShadow;
-  head.add(fallbackHead);
-
-  const hairCapGeo = new THREE.SphereGeometry(0.114, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56);
-  hairCapGeo.scale(0.90, 1.12, 0.98);
-  geometries.push(hairCapGeo);
-  const hairCap = new THREE.Mesh(hairCapGeo, hairMat);
-  hairCap.position.set(0, 0.125, -0.008);
-  hairCap.castShadow = castShadow;
-  head.add(hairCap);
-
-  // Reuse existing Blender avatar head mesh from public/models/sagar-avatar.glb
   if (loader) {
     loader.load(
-      '/models/sagar-avatar.glb',
+      '/models/sagar-executive-avatar.glb',
       (gltf) => {
-        const avatarScene = gltf.scene;
-        const box = new THREE.Box3().setFromObject(avatarScene);
-        const size = new THREE.Vector3();
-        box.getSize(size);
-        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        // Scale head geometry neatly to realistic 0.24m height
-        const normScale = 0.24 / maxDim;
-        avatarScene.scale.setScalar(normScale);
+        const model = gltf.scene;
+        model.traverse((child) => {
+          if (child.name === 'Joint_Pelvis') rig.pelvis = child;
+          if (child.name === 'Joint_Spine') rig.spine = child;
+          if (child.name === 'Joint_Neck') rig.neck = child;
+          if (child.name === 'Joint_Head') rig.head = child;
+          if (child.name === 'Joint_Shoulder_L') rig.shoulderL = child;
+          if (child.name === 'Joint_Shoulder_R') rig.shoulderR = child;
+          if (child.name === 'Joint_Elbow_L') rig.elbowL = child;
+          if (child.name === 'Joint_Elbow_R') rig.elbowR = child;
+          if (child.name === 'Joint_Hip_L') rig.hipL = child;
+          if (child.name === 'Joint_Hip_R') rig.hipR = child;
+          if (child.name === 'Joint_Knee_L') rig.kneeL = child;
+          if (child.name === 'Joint_Knee_R') rig.kneeR = child;
 
-        const center = new THREE.Vector3();
-        box.getCenter(center);
-        avatarScene.position.set(-center.x * normScale, 0.11 - center.y * normScale, -center.z * normScale);
+          if (child.name.startsWith('Mesh_EyeSclera') || child.name.startsWith('Mesh_EyePupil')) {
+            eyeMeshes.push(child);
+          }
 
-        avatarScene.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
             mesh.castShadow = castShadow;
-            mesh.material = skinMat;
+            mesh.receiveShadow = true;
+            if (Array.isArray(mesh.material)) {
+              allMaterials.push(...mesh.material);
+            } else if (mesh.material) {
+              allMaterials.push(mesh.material);
+            }
           }
         });
-        fallbackHead.visible = false;
-        head.add(avatarScene);
+
+        root.add(model);
       },
       undefined,
       () => {
-        // Keep clean sculpted fallback head quietly if fetch skipped
+        // Silent graceful fallback if GLB fetch is aborted during rapid unmount
       }
     );
   }
 
-  // Shoulders & Arms
-  const armGeo = new THREE.CylinderGeometry(0.048, 0.038, 0.54, 12);
-  geometries.push(armGeo);
-  const handGeo = new THREE.SphereGeometry(0.04, 10, 10);
-  geometries.push(handGeo);
+  return rig;
+}
 
-  const createArm = (side: -1 | 1) => {
-    const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.24, 0.45, 0);
-    torso.add(shoulder);
-
-    const sleeve = new THREE.Mesh(armGeo, suitMat);
-    sleeve.position.y = -0.25;
-    sleeve.castShadow = castShadow;
-    shoulder.add(sleeve);
-
-    const hand = new THREE.Mesh(handGeo, skinMat);
-    hand.position.y = -0.54;
-    hand.castShadow = castShadow;
-    shoulder.add(hand);
-
-    return shoulder;
-  };
-
-  const leftShoulder = createArm(-1);
-  const rightShoulder = createArm(1);
-
-  // Hips & Legs
-  const legGeo = new THREE.CylinderGeometry(0.072, 0.052, 0.80, 12);
-  geometries.push(legGeo);
-  const shoeGeo = new THREE.BoxGeometry(0.09, 0.065, 0.22);
-  geometries.push(shoeGeo);
-
-  const createLeg = (side: -1 | 1) => {
-    const hip = new THREE.Group();
-    hip.position.set(side * 0.10, -0.04, 0);
-    hips.add(hip);
-
-    const leg = new THREE.Mesh(legGeo, trouserMat);
-    leg.position.y = -0.40;
-    leg.castShadow = castShadow;
-    hip.add(leg);
-
-    const shoe = new THREE.Mesh(shoeGeo, shoeMat);
-    shoe.position.set(0, -0.81, 0.04);
-    shoe.castShadow = castShadow;
-    hip.add(shoe);
-
-    return hip;
-  };
-
-  const leftHip = createLeg(-1);
-  const rightHip = createLeg(1);
-
-  return {
-    root,
-    hips,
-    torso,
-    neck,
-    head,
-    leftShoulder,
-    rightShoulder,
-    leftHip,
-    rightHip,
-    dispose: () => {
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
-    },
-  };
+export interface AvatarPoseInput {
+  elapsed: number;
+  speedNorm: number; // 0 = idle, ~0.55 = walk, 1.0 = run
+  isRunning: boolean;
+  isSitting?: boolean;
+  headYawTarget?: number;
+  headPitchTarget?: number;
 }
 
 /**
- * Updates skeletal joint poses smoothly across Idle, Walk, Run, and subtle look/react states.
+ * Updates articulated joints smoothly for biological breathing, eye blinking,
+ * natural walk/run knee & elbow swing, and seated executive posture matching Sagar's photo.
  */
-export function updateHumanoidPose(
-  rig: SagarHumanoidRig,
-  elapsed: number,
-  speedNorm: number, // 0 = idle, ~0.55 = walk, 1.0 = run
-  isRunning: boolean,
-  headYawTarget = 0,
-  headPitchTarget = 0,
-  blend = 0.14
-) {
-  if (speedNorm > 0.04) {
-    const freq = isRunning ? 10.8 : 7.0;
+export function updateHumanoidPose(rig: SagarHumanoidRig, input: AvatarPoseInput) {
+  const {
+    elapsed,
+    speedNorm,
+    isRunning,
+    isSitting = false,
+    headYawTarget = 0,
+    headPitchTarget = 0,
+  } = input;
+
+  // Biological Eye Blink Cycle (~4.5s intervals)
+  const blinkMod = elapsed % 4.8;
+  const isBlinking = blinkMod > 4.66 && blinkMod < 4.79;
+  rig.eyeMeshes.forEach((eye) => {
+    eye.scale.z = THREE.MathUtils.lerp(eye.scale.z, isBlinking ? 0.08 : 0.85, 0.55);
+  });
+
+  // Calm Thoracic Biological Breathing
+  const breath = Math.sin(elapsed * 1.65);
+
+  if (isSitting) {
+    // Realistic Executive Seated Pose matching uploaded 3-panel photo:
+    // Thighs bent forward (-X rotation ~ -1.44 rad), Shins straight down (Knee +X ~ +1.44 rad),
+    // Torso relaxed slightly back, relaxed forearms & natural gentle gesture!
+    const b = 0.14;
+    rig.pelvis.position.y = THREE.MathUtils.lerp(rig.pelvis.position.y, 0.52, b);
+    rig.hipL.rotation.x = THREE.MathUtils.lerp(rig.hipL.rotation.x, -1.44, b);
+    rig.hipR.rotation.x = THREE.MathUtils.lerp(rig.hipR.rotation.x, -1.44, b);
+    rig.kneeL.rotation.x = THREE.MathUtils.lerp(rig.kneeL.rotation.x, 1.42, b);
+    rig.kneeR.rotation.x = THREE.MathUtils.lerp(rig.kneeR.rotation.x, 1.42, b);
+
+    rig.spine.rotation.x = THREE.MathUtils.lerp(rig.spine.rotation.x, -0.07 + breath * 0.012, b);
+
+    // Relaxed natural hand gestures like sitting conversation pose
+    const talkWave = Math.sin(elapsed * 1.15) * 0.06;
+    rig.shoulderL.rotation.x = THREE.MathUtils.lerp(rig.shoulderL.rotation.x, -0.25 + talkWave * 0.5, b);
+    rig.shoulderL.rotation.z = THREE.MathUtils.lerp(rig.shoulderL.rotation.z, 0.14, b);
+    rig.elbowL.rotation.x = THREE.MathUtils.lerp(rig.elbowL.rotation.x, -1.08 + talkWave, b);
+
+    rig.shoulderR.rotation.x = THREE.MathUtils.lerp(rig.shoulderR.rotation.x, -0.18, b);
+    rig.shoulderR.rotation.z = THREE.MathUtils.lerp(rig.shoulderR.rotation.z, -0.18, b);
+    rig.elbowR.rotation.x = THREE.MathUtils.lerp(rig.elbowR.rotation.x, -0.95 - talkWave * 0.4, b);
+  } else if (speedNorm > 0.05) {
+    // Natural Walk / Run Cycle with articulated Knee & Elbow flexion
+    const b = 0.16;
+    const freq = isRunning ? 10.6 : 7.0;
     const phase = elapsed * freq;
-    const stride = isRunning ? 0.68 : 0.44;
-    const armStride = isRunning ? 0.62 : 0.36;
+    const legAmp = (isRunning ? 0.65 : 0.42) * Math.min(1, speedNorm * 1.35);
+    const armAmp = (isRunning ? 0.58 : 0.34) * Math.min(1, speedNorm * 1.35);
 
-    const legAngle = Math.sin(phase) * stride * Math.min(1, speedNorm * 1.4);
-    const armAngle = Math.sin(phase) * armStride * Math.min(1, speedNorm * 1.4);
+    const hipAngleL = Math.sin(phase) * legAmp;
+    const hipAngleR = Math.sin(phase + Math.PI) * legAmp;
 
-    rig.leftHip.rotation.x = THREE.MathUtils.lerp(rig.leftHip.rotation.x, legAngle, blend);
-    rig.rightHip.rotation.x = THREE.MathUtils.lerp(rig.rightHip.rotation.x, -legAngle, blend);
-    rig.leftShoulder.rotation.x = THREE.MathUtils.lerp(rig.leftShoulder.rotation.x, -armAngle, blend);
-    rig.rightShoulder.rotation.x = THREE.MathUtils.lerp(rig.rightShoulder.rotation.x, armAngle, blend);
-    rig.leftShoulder.rotation.z = THREE.MathUtils.lerp(rig.leftShoulder.rotation.z, 0.06, blend);
-    rig.rightShoulder.rotation.z = THREE.MathUtils.lerp(rig.rightShoulder.rotation.z, -0.06, blend);
+    // Bend knee cleanly during forward swing phase
+    const kneeBendL = Math.max(0, Math.cos(phase)) * (isRunning ? 0.85 : 0.48);
+    const kneeBendR = Math.max(0, Math.cos(phase + Math.PI)) * (isRunning ? 0.85 : 0.48);
 
-    // Natural vertical gait bounce + forward lean when running
-    const bob = Math.abs(Math.sin(phase)) * (isRunning ? 0.045 : 0.025);
-    rig.hips.position.y = THREE.MathUtils.lerp(rig.hips.position.y, 0.88 + bob, blend);
-    rig.torso.rotation.x = THREE.MathUtils.lerp(rig.torso.rotation.x, isRunning ? 0.11 : 0.04, blend);
+    rig.hipL.rotation.x = THREE.MathUtils.lerp(rig.hipL.rotation.x, hipAngleL, b);
+    rig.hipR.rotation.x = THREE.MathUtils.lerp(rig.hipR.rotation.x, hipAngleR, b);
+    rig.kneeL.rotation.x = THREE.MathUtils.lerp(rig.kneeL.rotation.x, kneeBendL, b);
+    rig.kneeR.rotation.x = THREE.MathUtils.lerp(rig.kneeR.rotation.x, kneeBendR, b);
+
+    rig.shoulderL.rotation.x = THREE.MathUtils.lerp(rig.shoulderL.rotation.x, -hipAngleL * 0.82, b);
+    rig.shoulderR.rotation.x = THREE.MathUtils.lerp(rig.shoulderR.rotation.x, -hipAngleR * 0.82, b);
+    rig.shoulderL.rotation.z = THREE.MathUtils.lerp(rig.shoulderL.rotation.z, 0.06, b);
+    rig.shoulderR.rotation.z = THREE.MathUtils.lerp(rig.shoulderR.rotation.z, -0.06, b);
+
+    rig.elbowL.rotation.x = THREE.MathUtils.lerp(rig.elbowL.rotation.x, isRunning ? -0.95 : -0.32, b);
+    rig.elbowR.rotation.x = THREE.MathUtils.lerp(rig.elbowR.rotation.x, isRunning ? -0.95 : -0.32, b);
+
+    const gaitBob = Math.abs(Math.sin(phase)) * (isRunning ? 0.042 : 0.022);
+    rig.pelvis.position.y = THREE.MathUtils.lerp(rig.pelvis.position.y, 0.90 + gaitBob, b);
+    rig.spine.rotation.x = THREE.MathUtils.lerp(rig.spine.rotation.x, isRunning ? 0.12 : 0.04, b);
   } else {
-    // Calm natural idle breathing + slight weight shift
-    const breath = Math.sin(elapsed * 1.65);
-    rig.leftHip.rotation.x = THREE.MathUtils.lerp(rig.leftHip.rotation.x, 0.02 * breath, 0.1);
-    rig.rightHip.rotation.x = THREE.MathUtils.lerp(rig.rightHip.rotation.x, -0.02 * breath, 0.1);
-    rig.leftShoulder.rotation.x = THREE.MathUtils.lerp(rig.leftShoulder.rotation.x, -0.02 + breath * 0.015, 0.1);
-    rig.rightShoulder.rotation.x = THREE.MathUtils.lerp(rig.rightShoulder.rotation.x, 0.02 - breath * 0.015, 0.1);
-    rig.leftShoulder.rotation.z = THREE.MathUtils.lerp(rig.leftShoulder.rotation.z, 0.045, 0.1);
-    rig.rightShoulder.rotation.z = THREE.MathUtils.lerp(rig.rightShoulder.rotation.z, -0.045, 0.1);
-    rig.hips.position.y = THREE.MathUtils.lerp(rig.hips.position.y, 0.88 + breath * 0.008, 0.1);
-    rig.torso.rotation.x = THREE.MathUtils.lerp(rig.torso.rotation.x, breath * 0.01, 0.1);
+    // Calm Standing Idle Posture
+    const b = 0.12;
+    rig.pelvis.position.y = THREE.MathUtils.lerp(rig.pelvis.position.y, 0.90 + breath * 0.006, b);
+    rig.hipL.rotation.x = THREE.MathUtils.lerp(rig.hipL.rotation.x, 0.01 * breath, b);
+    rig.hipR.rotation.x = THREE.MathUtils.lerp(rig.hipR.rotation.x, -0.01 * breath, b);
+    rig.kneeL.rotation.x = THREE.MathUtils.lerp(rig.kneeL.rotation.x, 0.02, b);
+    rig.kneeR.rotation.x = THREE.MathUtils.lerp(rig.kneeR.rotation.x, 0.02, b);
+
+    rig.shoulderL.rotation.x = THREE.MathUtils.lerp(rig.shoulderL.rotation.x, 0.03 + breath * 0.012, b);
+    rig.shoulderR.rotation.x = THREE.MathUtils.lerp(rig.shoulderR.rotation.x, -0.03 - breath * 0.012, b);
+    rig.shoulderL.rotation.z = THREE.MathUtils.lerp(rig.shoulderL.rotation.z, 0.06, b);
+    rig.shoulderR.rotation.z = THREE.MathUtils.lerp(rig.shoulderR.rotation.z, -0.06, b);
+
+    rig.elbowL.rotation.x = THREE.MathUtils.lerp(rig.elbowL.rotation.x, -0.14, b);
+    rig.elbowR.rotation.x = THREE.MathUtils.lerp(rig.elbowR.rotation.x, -0.14, b);
+    rig.spine.rotation.x = THREE.MathUtils.lerp(rig.spine.rotation.x, breath * 0.012, b);
   }
 
-  // Smooth natural head turning / reaction
-  rig.head.rotation.y = THREE.MathUtils.lerp(rig.head.rotation.y, headYawTarget, 0.08);
-  rig.head.rotation.x = THREE.MathUtils.lerp(rig.head.rotation.x, headPitchTarget, 0.08);
+  // Natural Smooth Head Turn
+  rig.head.rotation.y = THREE.MathUtils.lerp(rig.head.rotation.y, headYawTarget, 0.09);
+  rig.head.rotation.x = THREE.MathUtils.lerp(rig.head.rotation.x, headPitchTarget, 0.09);
 }

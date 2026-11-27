@@ -106,7 +106,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
         }}
       />
 
-      {/* Portal White/Crimson Luminous Entrance Fade at Final Transition Beat */}
+      {/* Gentle Crimson Veil Transition as Avatar Enters the Portal (No Bright Flash) */}
       <AnimatePresence>
         {isEntering && (
           <motion.div
@@ -114,14 +114,14 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{
-              delay: useFallback || reducedMotion ? 0.15 : 0.72,
+              delay: useFallback || reducedMotion ? 0.15 : 1.15,
               duration: 0.45,
               ease: [0.16, 1, 0.3, 1],
             }}
             className="fixed inset-0 z-[120] pointer-events-none"
             style={{
               background:
-                'radial-gradient(circle at 50% 46%, rgba(255,220,210,0.96) 0%, rgba(225,29,72,0.55) 45%, rgba(9,9,11,0.98) 100%)',
+                'radial-gradient(circle at 50% 48%, rgba(159,18,57,0.85) 0%, rgba(12,6,10,0.96) 68%, rgba(9,9,11,1) 100%)',
             }}
           />
         )}

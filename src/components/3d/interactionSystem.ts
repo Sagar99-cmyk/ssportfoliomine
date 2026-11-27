@@ -7,7 +7,10 @@ export type OfficeInteractableId =
   | 'monitors'
   | 'bookshelf'
   | 'photo'
-  | 'lamp';
+  | 'lamp'
+  | 'chair';
+
+export type MovablePropId = 'laptop' | 'phone' | 'resume' | 'mug' | 'pencup' | 'deskplant';
 
 export interface InteractiveZoneSpec {
   id: OfficeInteractableId;
@@ -27,14 +30,14 @@ export interface ColliderAABB {
 }
 
 /**
- * Spatial interaction zones synced precisely with `personal-office.glb` Blender coordinates.
- * Conversion rule (glTF Y-up): Three(x, y, z) = Blender(X, Z, -Y)
+ * Spatial interaction zones aligned precisely with `personal-office.glb`.
+ * Note: Desk prop targets can dynamically track if the user rearranges props on the desk.
  */
 export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   {
     id: 'laptop',
     objectLabel: 'Laptop',
-    hintAction: 'Press E or Click to open Projects',
+    hintAction: 'Press E or Click to view Projects',
     zoneCenter: new THREE.Vector3(-0.35, 0.8, -1.45),
     radius: 1.55,
     cameraPos: new THREE.Vector3(-0.35, 1.15, -0.96),
@@ -43,7 +46,7 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   {
     id: 'phone',
     objectLabel: 'Phone',
-    hintAction: 'Press E or Click to view Contacts',
+    hintAction: 'Press E or Click for Contacts',
     zoneCenter: new THREE.Vector3(-0.82, 0.8, -1.32),
     radius: 1.35,
     cameraPos: new THREE.Vector3(-0.82, 1.08, -0.84),
@@ -59,9 +62,18 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
     cameraLookAt: new THREE.Vector3(0.18, 0.76, -1.44),
   },
   {
+    id: 'chair',
+    objectLabel: 'Executive Chair',
+    hintAction: 'Press F or Click to Sit at Desk',
+    zoneCenter: new THREE.Vector3(-0.35, 0.5, -2.55),
+    radius: 1.35,
+    cameraPos: new THREE.Vector3(0.55, 1.48, -0.85),
+    cameraLookAt: new THREE.Vector3(-0.35, 1.12, -2.35),
+  },
+  {
     id: 'lamp',
     objectLabel: 'Desk Lamp',
-    hintAction: 'Press E or Click to switch lamp',
+    hintAction: 'Press E or Click to toggle light',
     zoneCenter: new THREE.Vector3(-1.05, 0.8, -1.65),
     radius: 1.35,
     cameraPos: new THREE.Vector3(-1.05, 1.18, -1.15),
@@ -70,7 +82,7 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   {
     id: 'monitors',
     objectLabel: 'Analytics Monitors',
-    hintAction: 'Press E or Click to open Dashboards',
+    hintAction: 'Press E or Click for BI & SQL Screens',
     zoneCenter: new THREE.Vector3(3.30, 0.8, 1.55),
     radius: 1.85,
     cameraPos: new THREE.Vector3(2.82, 1.16, 1.55),
@@ -79,7 +91,7 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   {
     id: 'bookshelf',
     objectLabel: 'Bookshelf & Certificates',
-    hintAction: 'Press E or Click to inspect Education & NCC',
+    hintAction: 'Press E or Click for Education & NCC',
     zoneCenter: new THREE.Vector3(-3.30, 1.2, -0.40),
     radius: 2.15,
     cameraPos: new THREE.Vector3(-2.15, 1.52, -0.95),
@@ -88,7 +100,7 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   {
     id: 'photo',
     objectLabel: 'Photo Frame',
-    hintAction: 'Press E or Click to read About Me',
+    hintAction: 'Press E or Click for About Me',
     zoneCenter: new THREE.Vector3(3.45, 1.4, -1.35),
     radius: 1.85,
     cameraPos: new THREE.Vector3(3.05, 1.76, -1.35),
@@ -96,14 +108,21 @@ export const INTERACTION_ZONES: InteractiveZoneSpec[] = [
   },
 ];
 
+export const DESK_SURFACE_BOUNDS = {
+  minX: -1.24,
+  maxX: 0.54,
+  minZ: -2.02,
+  maxZ: -1.28,
+  surfaceY: 0.753,
+};
+
 /**
- * Lightweight AABB collision volumes keeping the avatar naturally out of desks, walls, shelves & chairs.
+ * Lightweight AABB colliders (leaves clean aisles around BOTH sides of the main desk so
+ * visitors can walk behind the desk to sit in the black leather executive chair).
  */
 export const OFFICE_COLLIDERS: ColliderAABB[] = [
-  // Primary Executive Desk (X: -1.33..+0.63, Z: -2.10..-1.20)
-  { minX: -1.42, maxX: 0.72, minZ: -2.18, maxZ: -1.12 },
-  // Swivel Chair behind desk
-  { minX: 0.50, maxX: 1.25, minZ: -2.75, maxZ: -2.05 },
+  // Main Executive Desk (X: -1.33..+0.63, Z: -2.10..-1.20)
+  { minX: -1.36, maxX: 0.66, minZ: -2.12, maxZ: -1.18 },
   // West Floor-to-Ceiling Bookshelf
   { minX: -4.48, maxX: -3.88, minZ: -1.48, maxZ: 1.48 },
   // East Dual-Monitor Workstation Desk & Chair
@@ -117,16 +136,10 @@ export const OFFICE_COLLIDERS: ColliderAABB[] = [
   { minX: 3.75, maxX: 4.35, minZ: -2.75, maxZ: -2.15 },
 ];
 
-/**
- * Resolves avatar position smoothly against room walls and furniture AABBs (sliding along surfaces cleanly).
- */
-export function resolveOfficeCollision(
-  nextPos: THREE.Vector3,
-  radius = 0.34
-): THREE.Vector3 {
+export function resolveOfficeCollision(nextPos: THREE.Vector3, radius = 0.34): THREE.Vector3 {
   const clamped = nextPos.clone();
 
-  // Room Inner Perimeter Bounds (9.0m x 8.2m room -> safe interior +/-3.95 x +/-3.65)
+  // Room Inner Perimeter
   clamped.x = Math.max(-3.98 + radius, Math.min(3.98 - radius, clamped.x));
   clamped.z = Math.max(-3.65 + radius, Math.min(3.65 - radius, clamped.z));
 
@@ -142,7 +155,6 @@ export function resolveOfficeCollision(
       clamped.z > expandedMinZ &&
       clamped.z < expandedMaxZ
     ) {
-      // Push out along minimum penetration axis for smooth wall/desk sliding
       const dLeft = Math.abs(clamped.x - expandedMinX);
       const dRight = Math.abs(expandedMaxX - clamped.x);
       const dBack = Math.abs(clamped.z - expandedMinZ);
@@ -159,9 +171,6 @@ export function resolveOfficeCollision(
   return clamped;
 }
 
-/**
- * Finds the nearest interactive zone within interaction radius.
- */
 export function findNearestZone(avatarPos: THREE.Vector3): InteractiveZoneSpec | null {
   let best: InteractiveZoneSpec | null = null;
   let bestDist = Infinity;

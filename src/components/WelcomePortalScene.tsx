@@ -15,38 +15,32 @@ interface WelcomePortalSceneProps {
   onWebGLError?: () => void;
 }
 
-/**
- * Generates an atmospheric radial portal energy texture on an offscreen 512x512 canvas.
- * Avoids large external image downloads and loads with zero latency.
- */
 function createPortalVortexTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
-
   ctx.clearRect(0, 0, 512, 512);
 
-  // Outer crimson haze -> molten amber-white core ring -> deep red center
-  const rad = ctx.createRadialGradient(256, 256, 20, 256, 256, 252);
-  rad.addColorStop(0.0, 'rgba(35, 2, 6, 0.92)');
-  rad.addColorStop(0.42, 'rgba(135, 8, 24, 0.85)');
-  rad.addColorStop(0.72, 'rgba(244, 35, 62, 0.96)');
-  rad.addColorStop(0.84, 'rgba(255, 196, 120, 1.0)');
-  rad.addColorStop(0.93, 'rgba(225, 29, 72, 0.65)');
+  // Medium balanced crimson & warm ember ring (not harsh white blowout)
+  const rad = ctx.createRadialGradient(256, 256, 24, 256, 256, 252);
+  rad.addColorStop(0.0, 'rgba(30, 3, 7, 0.88)');
+  rad.addColorStop(0.46, 'rgba(115, 10, 24, 0.78)');
+  rad.addColorStop(0.74, 'rgba(215, 32, 58, 0.88)');
+  rad.addColorStop(0.84, 'rgba(245, 130, 80, 0.85)');
+  rad.addColorStop(0.94, 'rgba(190, 24, 56, 0.48)');
   rad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = rad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle concentric HUD ticks for cinematic energy depth
   ctx.save();
   ctx.translate(256, 256);
   for (let i = 0; i < 64; i++) {
     const ang = (i / 64) * Math.PI * 2;
-    const inner = i % 4 === 0 ? 188 : 196;
-    const outer = 212 + (i % 3) * 8;
-    ctx.strokeStyle = i % 5 === 0 ? 'rgba(255, 220, 160, 0.72)' : 'rgba(255, 65, 95, 0.45)';
-    ctx.lineWidth = i % 4 === 0 ? 2.5 : 1.2;
+    const inner = i % 4 === 0 ? 190 : 198;
+    const outer = 212 + (i % 3) * 6;
+    ctx.strokeStyle = i % 5 === 0 ? 'rgba(255, 185, 130, 0.55)' : 'rgba(244, 63, 94, 0.35)';
+    ctx.lineWidth = i % 4 === 0 ? 2.2 : 1.0;
     ctx.beginPath();
     ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
     ctx.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
@@ -60,9 +54,6 @@ function createPortalVortexTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/**
- * Generates soft circular glow texture for floor reflection sheen & sparse motes.
- */
 function createSoftGlowTexture(innerRgba: string, midRgba: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -70,7 +61,7 @@ function createSoftGlowTexture(innerRgba: string, midRgba: string): THREE.Canvas
   const ctx = canvas.getContext('2d')!;
   const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
   g.addColorStop(0.0, innerRgba);
-  g.addColorStop(0.38, midRgba);
+  g.addColorStop(0.42, midRgba);
   g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
@@ -108,7 +99,6 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    // Verify WebGL availability safely
     try {
       const probe = document.createElement('canvas');
       const gl = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
@@ -124,16 +114,14 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
 
-    // Scene & Atmospheric Fog
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050507);
-    scene.fog = new THREE.FogExp2(0x050507, 0.055);
+    scene.background = new THREE.Color(0x09090c);
+    scene.fog = new THREE.FogExp2(0x09090c, 0.042);
 
-    // Camera framed at natural eye/hero height behind avatar looking into corridor portal
-    const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 60);
-    camera.position.set(0, 1.55, 5.2);
+    // Steady, calm camera perspective (does NOT aggressively zoom forward on click)
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 60);
+    camera.position.set(0, 1.55, 4.9);
 
-    // Renderer capped at DPR 1.5 for smooth 60 FPS on integrated GPUs & 8 GB RAM laptops
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
@@ -141,57 +129,59 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Subtle Interactive Camera Controls (constrained so corridor composition stays intact)
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1.65, -2.5);
+    controls.target.set(0, 1.5, -2.8);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.enableZoom = false;
     controls.enablePan = false;
-    controls.minAzimuthAngle = -0.38;
-    controls.maxAzimuthAngle = 0.38;
-    controls.minPolarAngle = 1.15;
-    controls.maxPolarAngle = 1.66;
+    controls.minAzimuthAngle = -0.35;
+    controls.maxAzimuthAngle = 0.35;
+    controls.minPolarAngle = 1.18;
+    controls.maxPolarAngle = 1.62;
     controls.update();
 
     // =========================================================================
-    // ARCHITECTURAL & VOLUMETRIC LIGHTING
+    // MEDIUM-BALANCED ARCHITECTURAL & PORTAL LIGHTING (Not too bright, not too dim)
     // =========================================================================
-    const ambientLight = new THREE.AmbientLight(0x161922, 0.55);
+    const ambientLight = new THREE.AmbientLight(0xdbe2ee, 0.68);
     scene.add(ambientLight);
 
-    // Main Portal Crimson Backlight casting dramatic avatar silhouette & corridor floor reflections
-    const portalCoreLight = new THREE.PointLight(0xff1e38, 22.0, 22, 1.5);
+    // Soft overhead architectural bounce so Sagar's charcoal suit, glasses & red tie stay legible
+    const heroKeyLight = new THREE.DirectionalLight(0xf1f5f9, 1.05);
+    heroKeyLight.position.set(2.5, 4.8, 3.2);
+    heroKeyLight.castShadow = true;
+    heroKeyLight.shadow.mapSize.set(1024, 1024);
+    heroKeyLight.shadow.bias = -0.0005;
+    scene.add(heroKeyLight);
+
+    // Balanced medium crimson portal backlight
+    const portalCoreLight = new THREE.PointLight(0xe11d48, 9.5, 20, 1.5);
     portalCoreLight.position.set(0, 2.55, -7.2);
-    portalCoreLight.castShadow = true;
-    portalCoreLight.shadow.mapSize.set(1024, 1024);
-    portalCoreLight.shadow.bias = -0.0005;
     scene.add(portalCoreLight);
 
-    // Warm inner orange/crimson flare light for depth
-    const portalInnerFlare = new THREE.PointLight(0xff7733, 8.5, 10, 1.6);
-    portalInnerFlare.position.set(0, 2.4, -6.4);
+    const portalInnerFlare = new THREE.PointLight(0xf97316, 3.6, 10, 1.6);
+    portalInnerFlare.position.set(0, 2.3, -6.3);
     scene.add(portalInnerFlare);
 
-    // Subtle cool cyan/slate architectural rim light on right wall (echoing atmospheric steam contrast)
-    const coolWallRim = new THREE.SpotLight(0x64b5f6, 5.5, 16, Math.PI / 4, 0.65, 1.4);
-    coolWallRim.position.set(4.2, 4.2, 1.5);
-    coolWallRim.target.position.set(3.2, 1.0, -3.5);
+    const coolWallRim = new THREE.SpotLight(0x7dd3fc, 2.8, 15, Math.PI / 4, 0.7, 1.5);
+    coolWallRim.position.set(4.0, 4.0, 1.5);
+    coolWallRim.target.position.set(3.0, 1.0, -3.5);
     scene.add(coolWallRim);
     scene.add(coolWallRim.target);
 
-    // Floor Crimson Reflection Pool (Zero-cost realistic ground bounce sheen)
-    const floorGlowTex = createSoftGlowTexture('rgba(255, 45, 70, 0.55)', 'rgba(180, 15, 35, 0.16)');
-    const floorPoolGeo = new THREE.PlaneGeometry(7.0, 11.5);
+    // Soft medium floor reflection sheen
+    const floorGlowTex = createSoftGlowTexture('rgba(225, 35, 65, 0.36)', 'rgba(150, 18, 38, 0.10)');
+    const floorPoolGeo = new THREE.PlaneGeometry(6.8, 11.2);
     const floorPoolMat = new THREE.MeshBasicMaterial({
       map: floorGlowTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.44,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -201,7 +191,7 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     scene.add(floorPool);
 
     // =========================================================================
-    // LOAD BLENDER RED PORTAL CORRIDOR (`welcome-portal.glb`)
+    // LOAD BLENDER RED PORTAL CORRIDOR & SAGAR'S NEW EXECUTIVE AVATAR
     // =========================================================================
     const loadingManager = new THREE.LoadingManager();
     loadingManager.onProgress = (_url, loaded, total) => {
@@ -245,13 +235,12 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
       }
     );
 
-    // Procedural Energy Vortex Plane positioned cleanly inside the Blender portal frame (Z = -7.65)
     const vortexTex = createPortalVortexTexture();
-    const vortexGeo = new THREE.PlaneGeometry(5.6, 5.6);
+    const vortexGeo = new THREE.PlaneGeometry(5.5, 5.5);
     const vortexMat = new THREE.MeshBasicMaterial({
       map: vortexTex,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.78,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -260,45 +249,40 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     vortexPlane.position.set(0, 2.55, -7.62);
     scene.add(vortexPlane);
 
-    // Secondary counter-rotating subtle outer aura
     const outerVortexMat = new THREE.MeshBasicMaterial({
       map: vortexTex,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.28,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const outerVortex = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 6.9), outerVortexMat);
+    const outerVortex = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.6), outerVortexMat);
     outerVortex.position.set(0, 2.55, -7.70);
     scene.add(outerVortex);
 
-    // =========================================================================
-    // REUSE BLENDER AVATAR STANDING BEFORE THE PORTAL
-    // =========================================================================
-    const avatarRig = createSagarHumanoid(loader, { castShadow: true, silhouetteRim: true });
-    // Stand in foreground of portal looking away toward gateway (exact match to visual reference)
-    avatarRig.root.position.set(0, 0, -2.2);
-    avatarRig.root.rotation.y = Math.PI;
+    // Sagar's New Custom Blender Executive Avatar standing calmly in front of the portal
+    const avatarRig = createSagarHumanoid(loader, { castShadow: true });
+    // Slight angled pose so visitor sees face/glasses/red tie cleanly before turning to enter
+    avatarRig.root.position.set(0, 0, -1.65);
+    avatarRig.root.rotation.y = Math.PI * 0.84;
     scene.add(avatarRig.root);
 
-    // =========================================================================
-    // SUBTLE FLOATING ATMOSPHERIC EMBERS (Clean, Sparse, Zero Spam)
-    // =========================================================================
-    const emberCount = 38;
+    // Subtle Embers
+    const emberCount = 26;
     const emberGeo = new THREE.BufferGeometry();
     const emberPositions = new Float32Array(emberCount * 3);
     for (let i = 0; i < emberCount; i++) {
-      emberPositions[i * 3 + 0] = (Math.random() - 0.5) * 6.4;
-      emberPositions[i * 3 + 1] = Math.random() * 4.2 + 0.15;
-      emberPositions[i * 3 + 2] = -7.2 + Math.random() * 9.5;
+      emberPositions[i * 3 + 0] = (Math.random() - 0.5) * 6.0;
+      emberPositions[i * 3 + 1] = Math.random() * 4.0 + 0.15;
+      emberPositions[i * 3 + 2] = -7.0 + Math.random() * 9.0;
     }
     emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPositions, 3));
-    const emberTex = createSoftGlowTexture('rgba(255, 190, 140, 0.95)', 'rgba(225, 29, 72, 0.45)');
+    const emberTex = createSoftGlowTexture('rgba(255, 180, 130, 0.8)', 'rgba(225, 29, 72, 0.32)');
     const emberMat = new THREE.PointsMaterial({
-      size: 0.12,
+      size: 0.10,
       map: emberTex,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -306,9 +290,10 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     scene.add(embers);
 
     // =========================================================================
-    // GSAP CINEMATIC ENTRANCE SEQUENCE (Triggers on "ENTER" click)
+    // NO CAMERA ZOOM-IN — NEW AVATAR WALKS CLEANLY INSIDE THE RED PORTAL
     // =========================================================================
-    let isWalkingForward = false;
+    let isWalkingToPortal = false;
+    const avatarAlphaObj = { opacity: 1.0 };
 
     triggerEnterFnRef.current = () => {
       if (reducedMotion) {
@@ -317,7 +302,7 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
       }
 
       controls.enabled = false;
-      isWalkingForward = true;
+      isWalkingToPortal = true;
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -325,65 +310,51 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
         },
       });
 
-      // Avatar walks confidently toward portal while portal intensifies & camera pushes smoothly past
+      // Turn avatar smoothly toward the glowing red portal gateway
       tl.to(
-        avatarRig.root.position,
+        avatarRig.root.rotation,
         {
-          z: -5.4,
-          duration: 1.05,
-          ease: 'power2.in',
+          y: Math.PI,
+          duration: 0.28,
+          ease: 'power2.out',
         },
         0
       );
 
+      // Avatar walks cleanly into the red portal threshold while camera remains steady (zero zoom)
+      tl.to(
+        avatarRig.root.position,
+        {
+          z: -7.55,
+          duration: 1.45,
+          ease: 'power1.inOut',
+        },
+        0.12
+      );
+
+      // Gentle portal pulse & smooth avatar dissolve inside portal ring
       tl.to(
         portalCoreLight,
         {
-          intensity: 58,
-          distance: 32,
+          intensity: 13.5,
           duration: 0.9,
+          ease: 'power2.out',
+        },
+        0.35
+      );
+
+      tl.to(
+        avatarAlphaObj,
+        {
+          opacity: 0.0,
+          duration: 0.45,
           ease: 'power2.in',
+          onUpdate: () => avatarRig.setOpacity(avatarAlphaObj.opacity),
         },
-        0.1
-      );
-
-      tl.to(
-        vortexPlane.scale,
-        {
-          x: 1.38,
-          y: 1.38,
-          duration: 0.95,
-          ease: 'power2.inOut',
-        },
-        0.1
-      );
-
-      tl.to(
-        camera.position,
-        {
-          x: 0,
-          y: 2.25,
-          z: -7.1,
-          duration: 1.15,
-          ease: 'power3.inOut',
-        },
-        0.05
-      );
-
-      tl.to(
-        controls.target,
-        {
-          x: 0,
-          y: 2.55,
-          z: -9.0,
-          duration: 1.1,
-          ease: 'power2.inOut',
-        },
-        0.05
+        1.10
       );
     };
 
-    // Resize listener
     const handleResize = () => {
       if (!container) return;
       width = container.clientWidth || window.innerWidth;
@@ -394,7 +365,6 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Subtle Mouse Parallax Offset
     let pointerX = 0;
     let pointerY = 0;
     const handlePointerMove = (e: PointerEvent) => {
@@ -403,9 +373,6 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-    // =========================================================================
-    // 60 FPS ANIMATION LOOP
-    // =========================================================================
     const clock = new THREE.Clock();
     let animId = 0;
 
@@ -414,51 +381,44 @@ export const WelcomePortalScene: React.FC<WelcomePortalSceneProps> = ({
       const elapsed = clock.getElapsedTime();
 
       if (!reducedMotion) {
-        // Gentle portal ring counter-rotation & atmospheric pulse
-        const speedBoost = isEnteringRef.current ? 3.2 : isHoveringRef.current ? 1.55 : 1.0;
-        vortexPlane.rotation.z -= 0.004 * speedBoost;
-        outerVortex.rotation.z += 0.0025 * speedBoost;
+        const speedBoost = isEnteringRef.current ? 1.85 : isHoveringRef.current ? 1.35 : 1.0;
+        vortexPlane.rotation.z -= 0.003 * speedBoost;
+        outerVortex.rotation.z += 0.002 * speedBoost;
 
-        if (portalOuterRing) portalOuterRing.rotation.y += 0.0018 * speedBoost;
-        if (portalMidRing) portalMidRing.rotation.y -= 0.0028 * speedBoost;
-        if (portalInnerRing) portalInnerRing.rotation.y += 0.0045 * speedBoost;
-        if (portalDisc) portalDisc.rotation.y -= 0.002 * speedBoost;
+        if (portalOuterRing) portalOuterRing.rotation.y += 0.0014 * speedBoost;
+        if (portalMidRing) portalMidRing.rotation.y -= 0.0022 * speedBoost;
+        if (portalInnerRing) portalInnerRing.rotation.y += 0.0032 * speedBoost;
+        if (portalDisc) portalDisc.rotation.y -= 0.0016 * speedBoost;
 
         if (!isEnteringRef.current) {
-          const pulse = Math.sin(elapsed * 2.1) * 0.14;
-          const hoverBoost = isHoveringRef.current ? 1.16 : 1.0;
-          portalCoreLight.intensity = (22.0 + pulse * 14.0) * hoverBoost;
-          floorPoolMat.opacity = 0.65 + pulse * 0.18 + (isHoveringRef.current ? 0.12 : 0);
-        }
+          const pulse = Math.sin(elapsed * 1.9) * 0.10;
+          const hoverBoost = isHoveringRef.current ? 1.12 : 1.0;
+          portalCoreLight.intensity = (9.5 + pulse * 6.0) * hoverBoost;
+          floorPoolMat.opacity = 0.42 + pulse * 0.10 + (isHoveringRef.current ? 0.08 : 0);
 
-        // Sparse floating embers
-        const posArr = emberGeo.attributes.position as THREE.BufferAttribute;
-        for (let i = 0; i < emberCount; i++) {
-          let ey = posArr.getY(i) + 0.0035;
-          if (ey > 4.4) ey = 0.15;
-          posArr.setY(i, ey);
-        }
-        posArr.needsUpdate = true;
-
-        // Subtle camera mouse-drift when idle
-        if (!isEnteringRef.current) {
-          controls.target.x = THREE.MathUtils.lerp(controls.target.x, pointerX * 0.35, 0.03);
-          controls.target.y = THREE.MathUtils.lerp(controls.target.y, 1.65 + pointerY * 0.18, 0.03);
+          // Gently tilt camera target without zooming in
+          controls.target.x = THREE.MathUtils.lerp(controls.target.x, pointerX * 0.28, 0.03);
+          controls.target.y = THREE.MathUtils.lerp(controls.target.y, 1.50 + pointerY * 0.14, 0.03);
           controls.update();
         } else {
           camera.lookAt(controls.target);
         }
 
-        // Avatar idle / hover reaction / forward walk animation
-        const headLook = isHoveringRef.current && !isEnteringRef.current ? 0.25 : 0;
-        updateHumanoidPose(
-          avatarRig,
+        const posArr = emberGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < emberCount; i++) {
+          let ey = posArr.getY(i) + 0.0028;
+          if (ey > 4.2) ey = 0.15;
+          posArr.setY(i, ey);
+        }
+        posArr.needsUpdate = true;
+
+        updateHumanoidPose(avatarRig, {
           elapsed,
-          isWalkingForward ? 0.65 : 0,
-          false,
-          headLook,
-          isHoveringRef.current ? 0.05 : 0
-        );
+          speedNorm: isWalkingToPortal ? 0.56 : 0,
+          isRunning: false,
+          headYawTarget: isEnteringRef.current ? 0 : isHoveringRef.current ? -0.35 : pointerX * 0.18,
+          headPitchTarget: isHoveringRef.current ? 0.06 : pointerY * 0.06,
+        });
       } else {
         controls.update();
       }
