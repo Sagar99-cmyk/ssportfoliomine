@@ -1,226 +1,420 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Volume2, VolumeX, ChevronLeft, ChevronRight, Music2 } from 'lucide-react';
 
-// Fingerstyle Acoustic Guitar Chord Progressions (Cool Indie / Folk Arpeggios)
-// Progression: Em9 -> Gmaj7 -> Dsus2 -> Cadd9 -> Bm11 -> Am9
-const GUITAR_CHORDS = [
-  // E minor 9 (Warm, deep, contemplative)
-  { bass: 82.41, notes: [164.81, 246.94, 329.63, 392.00, 493.88, 587.33] },
-  // G major 7 (Bright, resonant, open)
-  { bass: 98.00, notes: [196.00, 246.94, 293.66, 370.00, 493.88, 587.33] },
-  // D sus 2 (Flowing, modern, uplifting)
-  { bass: 73.42, notes: [146.83, 220.00, 293.66, 370.00, 440.00, 587.33] },
-  // C add 9 (Melodic, sweet, expressive)
-  { bass: 65.41, notes: [130.81, 196.00, 261.63, 329.63, 392.00, 523.25] },
-  // B minor 11 (Sophisticated, soulful)
-  { bass: 61.74, notes: [123.47, 185.00, 246.94, 370.00, 440.00, 587.33] },
-  // A minor 9 (Gentle, introspective resolution)
-  { bass: 55.00, notes: [110.00, 164.81, 220.00, 261.63, 329.63, 440.00] },
+export interface MusicTrackMeta {
+  id: string;
+  title: string;
+  subtitle: string;
+}
+
+export const MUSIC_TRACKS: MusicTrackMeta[] = [
+  { id: 'guitar', title: 'Acoustic Guitar', subtitle: 'Fingerstyle Warm Arpeggio' },
+  { id: 'rhodes', title: 'Warm Studio Keys', subtitle: 'Soft Lofi Rhodes Piano' },
+  { id: 'ocean', title: 'Coastal Ocean', subtitle: 'Sea Tide & Gentle Chimes' },
+  { id: 'focus', title: 'Executive Ambient', subtitle: 'Deep Calm Atmospheric Pad' },
 ];
 
-class AcousticGuitarAudioEngine {
+const CHORD_PROGRESSIONS: Record<string, { bass: number; notes: number[] }[]> = {
+  guitar: [
+    { bass: 82.41, notes: [164.81, 246.94, 329.63, 392.0, 493.88, 587.33] },
+    { bass: 98.0, notes: [196.0, 246.94, 293.66, 370.0, 493.88, 587.33] },
+    { bass: 73.42, notes: [146.83, 220.0, 293.66, 370.0, 440.0, 587.33] },
+    { bass: 65.41, notes: [130.81, 196.0, 261.63, 329.63, 392.0, 523.25] },
+  ],
+  rhodes: [
+    { bass: 110.0, notes: [220.0, 261.63, 329.63, 392.0, 493.88] },
+    { bass: 87.31, notes: [174.61, 220.0, 261.63, 349.23, 440.0] },
+    { bass: 98.0, notes: [196.0, 246.94, 293.66, 392.0, 440.0] },
+    { bass: 82.41, notes: [164.81, 196.0, 246.94, 329.63, 392.0] },
+  ],
+  ocean: [
+    { bass: 65.41, notes: [261.63, 329.63, 392.0, 523.25] },
+    { bass: 73.42, notes: [293.66, 349.23, 440.0, 587.33] },
+  ],
+  focus: [
+    { bass: 61.74, notes: [185.0, 246.94, 370.0, 493.88] },
+    { bass: 55.0, notes: [164.81, 220.0, 329.63, 440.0] },
+  ],
+};
+
+class MultiTrackAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private isRunning = false;
   private isMuted = false;
+  private trackIndex = 0;
   private chordIndex = 0;
   private patternIndex = 0;
   private intervalId: number | null = null;
+  private oceanNode: AudioBufferSourceNode | null = null;
+  private oceanGain: GainNode | null = null;
+  private listeners = new Set<() => void>();
 
-  init() {
+  public subscribe(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private notify() {
+    this.listeners.forEach((fn) => fn());
+  }
+
+  public init() {
     if (this.ctx) return;
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    if (typeof window === 'undefined') return;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
 
     this.ctx = new AudioContextClass();
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+    this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.13, this.ctx.currentTime);
     this.masterGain.connect(this.ctx.destination);
   }
 
-  /**
-   * High-fidelity plucked acoustic guitar string synthesis
-   * Combines sharp nail/pick transient, dual harmonic oscillators,
-   * wooden body resonance bandpass filter, and organic exponential string decay.
-   */
-  private pluckGuitarString(freq: number, isBass = false, velocity = 0.8) {
+  private playTone(freq: number, isBass: boolean, velocity: number, trackId: string) {
     if (!this.ctx || !this.masterGain || this.isMuted) return;
     const now = this.ctx.currentTime;
 
-    // 1. Dual Harmonic Pluck Oscillators (Fundamental + String Harmonics)
-    const oscFundamental = this.ctx.createOscillator();
-    const oscHarmonic = this.ctx.createOscillator();
-    const stringGain = this.ctx.createGain();
+    const oscA = this.ctx.createOscillator();
+    const oscB = this.ctx.createOscillator();
+    const toneGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
 
-    // Triangle gives rich wooden warmth, sawtooth adds subtle metallic string shimmer
-    oscFundamental.type = 'triangle';
-    oscFundamental.frequency.setValueAtTime(freq, now);
+    if (trackId === 'guitar') {
+      oscA.type = 'triangle';
+      oscB.type = isBass ? 'sine' : 'triangle';
+      oscA.frequency.setValueAtTime(freq, now);
+      oscB.frequency.setValueAtTime(freq * (isBass ? 2.002 : 1.998), now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isBass ? 820 : 2500, now);
+      filter.frequency.exponentialRampToValueAtTime(isBass ? 220 : 620, now + 1.5);
+    } else if (trackId === 'rhodes') {
+      oscA.type = 'sine';
+      oscB.type = 'sine';
+      oscA.frequency.setValueAtTime(freq, now);
+      oscB.frequency.setValueAtTime(freq * 3.0, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, now);
+    } else {
+      oscA.type = 'sine';
+      oscB.type = 'triangle';
+      oscA.frequency.setValueAtTime(freq, now);
+      oscB.frequency.setValueAtTime(freq * 1.5, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(980, now);
+    }
 
-    oscHarmonic.type = isBass ? 'sine' : 'triangle';
-    oscHarmonic.frequency.setValueAtTime(freq * (isBass ? 2.002 : 1.998), now);
+    const peak = (isBass ? 0.34 : 0.21) * velocity;
+    toneGain.gain.setValueAtTime(0.0001, now);
+    toneGain.gain.linearRampToValueAtTime(peak, now + (trackId === 'focus' ? 0.28 : 0.015));
+    toneGain.gain.exponentialRampToValueAtTime(0.0001, now + (trackId === 'focus' ? 3.2 : 2.3));
 
-    // 2. Acoustic Wooden Body Resonance Filter
-    // Acoustic guitars have primary air cavity resonance (~100Hz) and top plate resonance (~3000Hz)
-    const bodyFilter = this.ctx.createBiquadFilter();
-    bodyFilter.type = 'lowpass';
-    bodyFilter.frequency.setValueAtTime(isBass ? 850 : 2800, now);
-    bodyFilter.frequency.exponentialRampToValueAtTime(isBass ? 240 : 650, now + (isBass ? 1.8 : 1.4));
-    bodyFilter.Q.setValueAtTime(2.2, now);
+    oscA.connect(filter);
+    oscB.connect(filter);
+    filter.connect(toneGain);
+    toneGain.connect(this.masterGain);
 
-    // 3. String Transient Envelope (Instantaneous sharp pick attack + exponential acoustic tail)
-    const peakGain = (isBass ? 0.38 : 0.24) * velocity;
-    stringGain.gain.setValueAtTime(0.0001, now);
-    stringGain.gain.linearRampToValueAtTime(peakGain, now + 0.008); // 8ms crisp finger pluck
-    stringGain.gain.exponentialRampToValueAtTime(peakGain * 0.45, now + 0.18);
-    stringGain.gain.exponentialRampToValueAtTime(0.0001, now + (isBass ? 3.2 : 2.4));
-
-    // Connect audio node graph
-    oscFundamental.connect(bodyFilter);
-    oscHarmonic.connect(bodyFilter);
-    bodyFilter.connect(stringGain);
-    stringGain.connect(this.masterGain);
-
-    // Start and auto-stop
-    oscFundamental.start(now);
-    oscHarmonic.start(now);
-    oscFundamental.stop(now + 3.4);
-    oscHarmonic.stop(now + 3.4);
+    oscA.start(now);
+    oscB.start(now);
+    oscA.stop(now + 3.4);
+    oscB.stop(now + 3.4);
   }
 
-  start() {
+  private updateOceanLayer(trackId: string) {
+    if (!this.ctx || !this.masterGain) return;
+    if (trackId === 'ocean' && !this.isMuted && this.isRunning) {
+      if (this.oceanNode) return;
+      try {
+        const len = this.ctx.sampleRate * 4;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          last = (last + 0.018 * w) / 1.018;
+          // Gentle swell modulation baked cleanly
+          const swell = 0.55 + 0.45 * Math.sin((i / len) * Math.PI * 2);
+          data[i] = last * 2.2 * swell;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = 460;
+
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        g.gain.linearRampToValueAtTime(0.28, this.ctx.currentTime + 1.0);
+
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(this.masterGain);
+        src.start();
+        this.oceanNode = src;
+        this.oceanGain = g;
+      } catch {}
+    } else if (this.oceanNode) {
+      const node = this.oceanNode;
+      this.oceanNode = null;
+      this.oceanGain = null;
+      try {
+        node.stop();
+        node.disconnect();
+      } catch {}
+    }
+  }
+
+  public start() {
     this.init();
     if (!this.ctx) return;
-
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    if (this.isRunning) {
+      this.updateOceanLayer(MUSIC_TRACKS[this.trackIndex].id);
+      return;
+    }
 
-    if (this.isRunning) return;
     this.isRunning = true;
-    this.chordIndex = 0;
-    this.patternIndex = 0;
+    this.updateOceanLayer(MUSIC_TRACKS[this.trackIndex].id);
 
-    // Fingerstyle fingerpicking pattern rhythm: Bass pluck -> note 1 -> note 2 -> note 3 -> note 4 ...
-    const stepTimeMs = 380;
+    const stepMs = 420;
     this.intervalId = window.setInterval(() => {
       if (!this.isRunning || this.isMuted) return;
-
-      const chord = GUITAR_CHORDS[this.chordIndex];
+      const track = MUSIC_TRACKS[this.trackIndex] || MUSIC_TRACKS[0];
+      const prog = CHORD_PROGRESSIONS[track.id] || CHORD_PROGRESSIONS.guitar;
+      const chord = prog[this.chordIndex % prog.length];
       if (!chord) return;
 
       if (this.patternIndex === 0) {
-        // Thumb bass strike
-        this.pluckGuitarString(chord.bass, true, 0.95);
-        // Gentle dual string pluck on first beat
-        const trebleNote = chord.notes[0];
-        if (trebleNote) {
-          setTimeout(() => this.pluckGuitarString(trebleNote, false, 0.65), 25);
+        this.playTone(chord.bass, true, 0.9, track.id);
+        if (chord.notes[0]) {
+          window.setTimeout(() => this.playTone(chord.notes[0], false, 0.65, track.id), 45);
         }
       } else {
-        // Sequential fingerpicked treble strings
-        const noteIdx = (this.patternIndex - 1) % chord.notes.length;
-        const noteFreq = chord.notes[noteIdx];
-        if (noteFreq) {
-          // Slight humanized velocity variation
-          const vel = 0.6 + Math.random() * 0.3;
-          this.pluckGuitarString(noteFreq, false, vel);
+        const nFreq = chord.notes[(this.patternIndex - 1) % chord.notes.length];
+        if (nFreq) {
+          this.playTone(nFreq, false, 0.55 + Math.random() * 0.25, track.id);
         }
       }
 
       this.patternIndex++;
-      // 8 steps per chord for standard 4/4 arpeggiated fingerpicking
       if (this.patternIndex >= 8) {
         this.patternIndex = 0;
-        this.chordIndex = (this.chordIndex + 1) % GUITAR_CHORDS.length;
+        this.chordIndex = (this.chordIndex + 1) % prog.length;
       }
-    }, stepTimeMs);
+    }, stepMs);
+    this.notify();
   }
 
-  stop() {
+  public stop() {
     this.isRunning = false;
     if (this.intervalId !== null) {
       clearInterval(this.intervalId);
       this.intervalId = null;
     }
+    this.updateOceanLayer('none');
+    this.notify();
   }
 
-  setMuted(muted: boolean) {
+  public setMuted(muted: boolean) {
     this.isMuted = muted;
-    if (!this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
-    if (muted) {
-      this.masterGain.gain.setTargetAtTime(0, now, 0.08);
-    } else {
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      if (muted) {
+        this.masterGain.gain.setTargetAtTime(0, now, 0.08);
+      } else {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        this.masterGain.gain.setTargetAtTime(0.13, now, 0.08);
+        if (!this.isRunning) this.start();
       }
-      this.masterGain.gain.setTargetAtTime(0.14, now, 0.08);
-      if (!this.isRunning) {
-        this.start();
-      }
+    } else if (!muted) {
+      this.start();
     }
+    this.updateOceanLayer(MUSIC_TRACKS[this.trackIndex].id);
+    this.notify();
   }
 
-  getIsMuted(): boolean {
+  public getIsMuted(): boolean {
     return this.isMuted;
+  }
+
+  public setTrack(idx: number) {
+    this.trackIndex = ((idx % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
+    this.chordIndex = 0;
+    this.patternIndex = 0;
+    if (this.isMuted) {
+      this.setMuted(false);
+    } else {
+      this.start();
+    }
+    this.updateOceanLayer(MUSIC_TRACKS[this.trackIndex].id);
+    this.notify();
+  }
+
+  public nextTrack() {
+    this.setTrack(this.trackIndex + 1);
+  }
+
+  public prevTrack() {
+    this.setTrack(this.trackIndex - 1);
+  }
+
+  public getTrackInfo(): { index: number; track: MusicTrackMeta; total: number } {
+    return {
+      index: this.trackIndex,
+      track: MUSIC_TRACKS[this.trackIndex] || MUSIC_TRACKS[0],
+      total: MUSIC_TRACKS.length,
+    };
   }
 }
 
-// Global Singleton Engine
-export const globalAudioEngine = new AcousticGuitarAudioEngine();
+export const globalAudioEngine = new MultiTrackAudioEngine();
 
-// Ambient Sound Toggle Button
-export const SoundButton: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const [muted, setMuted] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+/**
+ * Interactive Music Control Widget:
+ * - Click `<` or `>` arrows to switch music tracks smoothly
+ * - Tap center button to Mute/Unmute
+ * - Long-press (> 450ms) center button to change/pick track anytime
+ */
+export const SoundButton: React.FC<{ className?: string; showSwitcher?: boolean }> = ({
+  className = '',
+  showSwitcher = true,
+}) => {
+  const [muted, setMuted] = useState(globalAudioEngine.getIsMuted());
+  const [trackInfo, setTrackInfo] = useState(globalAudioEngine.getTrackInfo());
+  const [showMenu, setShowMenu] = useState(false);
+  const longPressTimerRef = useRef<number | null>(null);
+  const didLongPressRef = useRef(false);
 
   useEffect(() => {
-    setMuted(globalAudioEngine.getIsMuted());
-
-    const handleFirstUserInteraction = () => {
-      if (!hasInteracted) {
-        setHasInteracted(true);
-        globalAudioEngine.start();
-        window.removeEventListener('click', handleFirstUserInteraction);
-        window.removeEventListener('keydown', handleFirstUserInteraction);
-      }
+    const sync = () => {
+      setMuted(globalAudioEngine.getIsMuted());
+      setTrackInfo(globalAudioEngine.getTrackInfo());
     };
+    const unsub = globalAudioEngine.subscribe(sync);
 
-    window.addEventListener('click', handleFirstUserInteraction);
-    window.addEventListener('keydown', handleFirstUserInteraction);
+    const onFirstGesture = () => {
+      globalAudioEngine.start();
+      window.removeEventListener('click', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+    window.addEventListener('click', onFirstGesture);
+    window.addEventListener('keydown', onFirstGesture);
 
     return () => {
-      window.removeEventListener('click', handleFirstUserInteraction);
-      window.removeEventListener('keydown', handleFirstUserInteraction);
+      unsub();
+      window.removeEventListener('click', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
     };
-  }, [hasInteracted]);
+  }, []);
 
-  const toggleSound = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    const next = !muted;
-    setMuted(next);
-    globalAudioEngine.setMuted(next);
-    if (!next) {
-      globalAudioEngine.start();
+  const handlePointerDown = () => {
+    didLongPressRef.current = false;
+    longPressTimerRef.current = window.setTimeout(() => {
+      didLongPressRef.current = true;
+      setShowMenu((prev) => !prev);
+    }, 450);
+  };
+
+  const handlePointerUp = () => {
+    if (longPressTimerRef.current !== null) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
     }
-  }, [muted]);
+  };
+
+  const handleCenterClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (didLongPressRef.current) return;
+    const next = !muted;
+    globalAudioEngine.setMuted(next);
+  };
 
   return (
-    <button
-      onClick={toggleSound}
-      title={muted ? 'Unmute Acoustic Guitar Melody' : 'Mute Acoustic Guitar Melody'}
-      className={`p-2 rounded-full transition-all duration-200 cursor-pointer border shadow-2xs active:scale-95 flex items-center justify-center ${
-        muted
-          ? 'bg-stone-100 dark:bg-white/5 border-stone-200 dark:border-white/10 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200'
-          : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40 text-[#e11d48] dark:text-rose-400 shadow-rose-500/10'
-      } ${className}`}
-      aria-label="Toggle ambient guitar audio"
-    >
-      {muted ? (
-        <VolumeX className="w-4 h-4" />
-      ) : (
-        <Volume2 className="w-4 h-4 animate-pulse" />
+    <div className={`relative inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-stone-900/80 backdrop-blur-md p-0.5 shadow-sm ${className}`}>
+      {showSwitcher && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            globalAudioEngine.prevTrack();
+          }}
+          title="Previous Music Track"
+          className="p-1.5 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Previous music track"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
       )}
-    </button>
+
+      <button
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onClick={handleCenterClick}
+        title={`${muted ? 'Unmute' : 'Mute'} · Track: ${trackInfo.track.title} (Long-press to pick track)`}
+        className={`px-2.5 py-1.5 rounded-full text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer select-none ${
+          muted ? 'text-stone-400 hover:text-white' : 'text-rose-300 hover:text-rose-200 bg-rose-500/15'
+        }`}
+        aria-label="Toggle music mute or long press to switch track"
+      >
+        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 animate-pulse" />}
+        <span className="hidden sm:inline text-[11px] font-medium max-w-[100px] truncate">
+          {muted ? 'Muted' : trackInfo.track.title}
+        </span>
+      </button>
+
+      {showSwitcher && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            globalAudioEngine.nextTrack();
+          }}
+          title="Next Music Track"
+          className="p-1.5 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Next music track"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      )}
+
+      {/* Long-Press Track Picker Dropdown */}
+      {showMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-0 top-11 z-50 w-56 p-2 rounded-2xl bg-stone-900/95 border border-white/15 shadow-2xl backdrop-blur-xl space-y-1 text-left"
+        >
+          <div className="px-2 py-1 text-[10px] font-mono uppercase text-stone-400 flex items-center justify-between">
+            <span className="flex items-center gap-1">
+              <Music2 className="w-3 h-3 text-rose-400" /> Music Tracks
+            </span>
+            <button onClick={() => setShowMenu(false)} className="text-stone-500 hover:text-white cursor-pointer">
+              Close
+            </button>
+          </div>
+          {MUSIC_TRACKS.map((t, i) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                globalAudioEngine.setTrack(i);
+                setShowMenu(false);
+              }}
+              className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+                trackInfo.index === i && !muted
+                  ? 'bg-rose-600 text-white'
+                  : 'text-stone-200 hover:bg-white/10'
+              }`}
+            >
+              <p className="font-semibold leading-tight">{t.title}</p>
+              <p className="text-[10px] opacity-75">{t.subtitle}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
