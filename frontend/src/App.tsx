@@ -14,6 +14,7 @@ import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { PortalWelcomeScreen } from './components/PortalWelcomeScreen';
 import { StitchLightBackground } from './components/StitchLightBackground';
 import { ExecutiveLightPortfolio } from './components/ExecutiveLightPortfolio';
 import { api } from './services/api';
@@ -170,8 +171,15 @@ const AdminPortalApp: React.FC = () => {
 
 const PortfolioContent: React.FC = () => {
   const { theme } = useTheme();
+  const isInitial3D =
+    typeof window !== 'undefined' &&
+    (window.location.hash === '#3d' ||
+      window.location.pathname === '/3d' ||
+      window.location.pathname === '/portfolio/3d');
+
   // State
-  const [hasEntered, setHasEntered] = useState<boolean>(false);
+  const [hasEntered, setHasEntered] = useState<boolean>(isInitial3D);
+  const [hasEntered3DPortal, setHasEntered3DPortal] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [skills, setSkills] = useState<Skill[]>(DEFAULT_SKILLS);
   const [projects, setProjects] = useState<Project[]>(DEFAULT_PROJECTS);
@@ -182,14 +190,7 @@ const PortfolioContent: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   // 3D Office Exploration Mode State
-  const [is3DView, setIs3DView] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      window.location.hash === '#3d' ||
-      window.location.pathname === '/3d' ||
-      window.location.pathname === '/portfolio/3d'
-    );
-  });
+  const [is3DView, setIs3DView] = useState<boolean>(isInitial3D);
 
   useEffect(() => {
     const handleUrlChange = () => {
@@ -212,10 +213,12 @@ const PortfolioContent: React.FC = () => {
       sessionStorage.setItem('portfolio_scroll_pos', window.scrollY.toString());
       window.location.hash = '#3d';
     }
+    setHasEntered3DPortal(false);
     setIs3DView(true);
   };
 
   const handleBackToDashboard = () => {
+    setHasEntered3DPortal(false);
     if (typeof window !== 'undefined') {
       if (window.location.hash === '#3d') {
         history.pushState('', document.title, window.location.pathname + window.location.search);
@@ -344,8 +347,19 @@ const PortfolioContent: React.FC = () => {
     );
   }
 
-  // 3D Interactive Office Exploration View (Lazy-Loaded, zero impact on standard dashboard)
+  // 3D Interactive Office Exploration Mode (starts with 3D Red Portal Welcome Gateway)
   if (is3DView) {
+    if (!hasEntered3DPortal) {
+      return (
+        <div className="min-h-screen relative bg-[#050507] text-[#f5f0eb]">
+          <PortalWelcomeScreen
+            onEnter={() => setHasEntered3DPortal(true)}
+            onBack={handleBackToDashboard}
+          />
+        </div>
+      );
+    }
+
     return (
       <React.Suspense
         fallback={
