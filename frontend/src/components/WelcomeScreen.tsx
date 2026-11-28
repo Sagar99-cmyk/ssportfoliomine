@@ -162,14 +162,14 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
         )}
       </AnimatePresence>
 
-      {/* 3D Cosmic Nucleus & Starry Space Background */}
+      {/* 3D Hybrid Milky Way Universe & Glowing Core */}
       <Welcome3DRedWave />
 
-      {/* Subtle warm atmospheric radial glow */}
+      {/* Subtle warm atmospheric radial glow without dimming the surrounding stars */}
       <div
         className="absolute inset-0 pointer-events-none z-10"
         style={{
-          background: 'radial-gradient(circle at 50% 35%, rgba(225,29,72,0.12) 0%, transparent 70%)',
+          background: 'radial-gradient(circle at 50% 45%, rgba(225,29,72,0.06) 0%, rgba(5,6,12,0.18) 65%, rgba(5,6,12,0.45) 100%)',
         }}
       />
 

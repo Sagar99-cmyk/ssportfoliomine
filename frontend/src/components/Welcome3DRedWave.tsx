@@ -2,9 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-// =========================================================================
-// 1. FAST, ROBUST 3D SIMPLEX NOISE ALGORITHM (Zero External Dependencies)
-// =========================================================================
+// Fast 3D Simplex Noise for subtle organic star-core surface shimmer
 class SimplexNoise {
   private grad3: number[][];
   private p: number[];
@@ -14,16 +12,12 @@ class SimplexNoise {
     this.grad3 = [
       [1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0],
       [1, 0, 1], [-1, 0, 1], [1, 0, -1], [-1, 0, -1],
-      [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1]
+      [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1],
     ];
     this.p = [];
-    for (let i = 0; i < 256; i++) {
-      this.p[i] = Math.floor(Math.random() * 256);
-    }
+    for (let i = 0; i < 256; i++) this.p[i] = Math.floor(Math.random() * 256);
     this.perm = [];
-    for (let i = 0; i < 512; i++) {
-      this.perm[i] = this.p[i & 255];
-    }
+    for (let i = 0; i < 512; i++) this.perm[i] = this.p[i & 255];
   }
 
   private dot(g: number[], x: number, y: number, z: number): number {
@@ -117,108 +111,101 @@ class SimplexNoise {
   }
 }
 
-// Procedural Glowing Star Texture Generator (Fallback & Instant Zero-Lag)
-const generateGlowingParticleTexture = (color = '#ffffff', haloColor = '#ffe600') => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 64;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return new THREE.Texture();
-
-  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, color);
-  gradient.addColorStop(0.2, color);
-  gradient.addColorStop(0.5, haloColor);
-  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-  ctx.fillStyle = gradient;
+function createStarSpriteTexture(core = '#ffffff', glow = '#ffe699'): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0.0, core);
+  grad.addColorStop(0.18, '#ffffff');
+  grad.addColorStop(0.42, glow);
+  grad.addColorStop(1.0, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-};
+function createDeepUniverseDomeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
 
-// Procedural Cosmic Deep Sky Texture Generator
-const generateCosmicNebulaTexture = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return new THREE.Texture();
+  const base = ctx.createLinearGradient(0, 0, 1024, 512);
+  base.addColorStop(0.0, '#04050b');
+  base.addColorStop(0.5, '#090916');
+  base.addColorStop(1.0, '#04050a');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 1024, 512);
 
-  // Dark deep space background
-  ctx.fillStyle = '#06060c';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Soft cosmic dust clusters
-  const gradients = [
-    { x: 120, y: 140, r: 240, c: 'rgba(225, 29, 72, 0.25)' },
-    { x: 380, y: 340, r: 260, c: 'rgba(245, 158, 11, 0.22)' },
-    { x: 260, y: 220, r: 200, c: 'rgba(56, 189, 248, 0.18)' },
-    { x: 420, y: 100, r: 180, c: 'rgba(168, 85, 247, 0.20)' },
+  // Subtle cosmic Milky Way nebula dust bands across the dome
+  const nebulae = [
+    { x: 220, y: 240, r: 220, c: 'rgba(139, 92, 246, 0.14)' },
+    { x: 512, y: 260, r: 260, c: 'rgba(225, 29, 72, 0.13)' },
+    { x: 780, y: 210, r: 230, c: 'rgba(56, 189, 248, 0.12)' },
+    { x: 420, y: 180, r: 170, c: 'rgba(245, 158, 11, 0.09)' },
   ];
-
-  gradients.forEach(g => {
-    const rad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
-    rad.addColorStop(0, g.c);
-    rad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, 512, 512);
+  nebulae.forEach((n) => {
+    const g = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.r);
+    g.addColorStop(0, n.c);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
   });
 
-  // Tiny distant star specks
-  for (let i = 0; i < 300; i++) {
-    const x = Math.random() * 512;
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * 1024;
     const y = Math.random() * 512;
-    const size = Math.random() * 1.5;
-    ctx.fillStyle = Math.random() > 0.4 ? '#ffffff' : '#fef08a';
+    const r = Math.random() * 1.15;
+    ctx.fillStyle = i % 7 === 0 ? 'rgba(186,230,253,0.85)' : i % 11 === 0 ? 'rgba(254,240,138,0.85)' : 'rgba(255,255,255,0.7)';
     ctx.beginPath();
-    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-};
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
-// Procedural Molten Nucleus Texture Generator
-const generateNucleusTexture = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return new THREE.Texture();
-
-  // Warm golden-amber cosmic star core
-  const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#f59e0b');
-  grad.addColorStop(0.3, '#e11d48');
-  grad.addColorStop(0.65, '#fbbf24');
-  grad.addColorStop(1, '#7f1d1d');
+function createSolarNucleusTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 256);
+  grad.addColorStop(0.0, '#fffbeb');
+  grad.addColorStop(0.35, '#fbbf24');
+  grad.addColorStop(0.7, '#e11d48');
+  grad.addColorStop(1.0, '#4c0519');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Surface cellular filaments
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 42; i++) {
     ctx.beginPath();
-    ctx.arc(
-      Math.random() * 512,
-      Math.random() * 512,
-      Math.random() * 90 + 20,
-      0,
-      Math.PI * 2
-    );
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.15)' : 'rgba(225, 29, 72, 0.2)';
+    ctx.arc(Math.random() * 512, Math.random() * 512, Math.random() * 65 + 15, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(254,240,138,0.18)' : 'rgba(190,18,60,0.20)';
     ctx.fill();
   }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-};
-
+/**
+ * Hybrid 3D Universe Welcome Background:
+ * - Surrounding 360° Deep-Space SkyDome (zero clipped screen edges)
+ * - 24,000+ star Milky Way Spiral Galaxy (golden core -> rose -> violet -> cyan arms)
+ * - Sculpted pulsing Galactic Nucleus Core + glowing corona sprite halo
+ * - Surrounding 1,600 deep stars + gently orbiting/drifting cosmic stardust
+ * - Interactive Drag-to-Orbit (`OrbitControls`) + smooth pointer parallax
+ */
 export const Welcome3DRedWave: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -229,315 +216,331 @@ export const Welcome3DRedWave: React.FC = () => {
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
 
-    // 1. Scene, Camera & Renderer
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, width / height, 0.01, 1000);
-    camera.position.set(0, 0, width < 768 ? 260 : 230);
+    scene.background = new THREE.Color(0x05060c);
+    scene.fog = new THREE.FogExp2(0x05060c, 0.0022);
+
+    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 1000);
+    const baseCamDist = width < 768 ? 56 : 46;
+    camera.position.set(0, 19, baseCamDist);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: true,
+      alpha: false,
       powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     container.appendChild(renderer.domElement);
 
-    // 2. Volumetric Studio Lighting
-    const directionalLight = new THREE.DirectionalLight('#ffffff', 1.8);
-    directionalLight.position.set(0, 50, -20);
-    scene.add(directionalLight);
-
-    const keyWarmLight = new THREE.DirectionalLight('#ffe600', 1.4);
-    keyWarmLight.position.set(40, -30, 40);
-    scene.add(keyWarmLight);
-
-    const ambientLight = new THREE.AmbientLight('#ffffff', 0.85);
-    ambientLight.position.set(0, 20, 20);
-    scene.add(ambientLight);
-
-    // 3. OrbitControls with Slow, Majestic Damped Auto-Rotation
+    // Interactive 360° Drag-to-Orbit Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.45; // Slow-motion, majestic, cool movement
-    controls.maxDistance = 350;
-    controls.minDistance = 150;
     controls.enablePan = false;
-    controls.enableZoom = false; // Smooth background without scroll capture
+    controls.enableZoom = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.36;
+    controls.target.set(0, -1.5, 0);
+    controls.update();
 
-    // 4. Textures with instant procedural fallbacks
-    const textureLoader = new THREE.TextureLoader();
-    textureLoader.crossOrigin = 'anonymous';
+    // Lighting for central glowing core
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+    const corePointLight = new THREE.PointLight(0xfef08a, 3.5, 95, 1.4);
+    corePointLight.position.set(0, 0, 0);
+    scene.add(corePointLight);
 
-    const defaultStarTex = generateGlowingParticleTexture('#ffffff', '#ffe600');
-    const defaultNebulaTex = generateCosmicNebulaTexture();
-    const defaultNucleusTex = generateNucleusTexture();
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.1);
+    rimLight.position.set(18, 28, -20);
+    scene.add(rimLight);
 
-    const texturenucleus = defaultNucleusTex;
-    texturenucleus.anisotropy = 16;
-
-    // Try loading custom remote textures if online, fall back silently
-    textureLoader.load(
-      'https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg',
-      (tex) => {
-        tex.anisotropy = 16;
-        if (nucleus) (nucleus.material as THREE.MeshStandardMaterial).map = tex;
-      },
-      undefined,
-      () => {}
-    );
-
-    const textureSphereBg = defaultNebulaTex;
-    textureLoader.load(
-      'https://i.ibb.co/HC0vxMw/sky2.jpg',
-      (tex) => {
-        tex.anisotropy = 16;
-        if (sphereBg) (sphereBg.material as THREE.MeshBasicMaterial).map = tex;
-      },
-      undefined,
-      () => {}
-    );
-
-    // 5. Central Organic Deforming Cosmic Nucleus
-    const baseRadius = 30;
-    const blobScale = 3.8;
-    const nucleusGeometry = new THREE.IcosahedronGeometry(baseRadius, 10);
-    const nucleusPosAttr = nucleusGeometry.attributes.position;
-    const basePositions = Float32Array.from(nucleusPosAttr.array);
-    const vertexCount = nucleusPosAttr.count;
-
-    const nucleusMaterial = new THREE.MeshStandardMaterial({
-      map: texturenucleus,
-      roughness: 0.35,
-      metalness: 0.25,
-      emissive: new THREE.Color(0xf59e0b),
-      emissiveIntensity: 0.35,
-    });
-    const nucleus = new THREE.Mesh(nucleusGeometry, nucleusMaterial);
-    scene.add(nucleus);
-
-    // 6. Celestial Background Sphere
-    const geometrySphereBg = new THREE.SphereGeometry(150, 40, 40);
-    const materialSphereBg = new THREE.MeshBasicMaterial({
+    // 1. Expansive 360° Deep Universe Dome (Camera sits cleanly INSIDE!)
+    const domeTex = createDeepUniverseDomeTexture();
+    const domeGeo = new THREE.SphereGeometry(380, 48, 32);
+    const domeMat = new THREE.MeshBasicMaterial({
       side: THREE.BackSide,
-      map: textureSphereBg,
-      transparent: true,
-      opacity: 0.95,
+      map: domeTex,
+      transparent: false,
     });
-    const sphereBg = new THREE.Mesh(geometrySphereBg, materialSphereBg);
-    scene.add(sphereBg);
+    const universeDome = new THREE.Mesh(domeGeo, domeMat);
+    scene.add(universeDome);
 
-    // 7. Helper: Uniform random point on sphere surface
-    const randomPointSphere = (radius: number): THREE.Vector3 => {
-      const theta = 2 * Math.PI * Math.random();
-      const phi = Math.acos(2 * Math.random() - 1);
-      const dx = radius * Math.sin(phi) * Math.cos(theta);
-      const dy = radius * Math.sin(phi) * Math.sin(theta);
-      const dz = radius * Math.cos(phi);
-      return new THREE.Vector3(dx, dy, dz);
-    };
+    // 2. Hybrid Milky Way 4-Arm Spiral Galaxy (24,000 luminous particles)
+    const galaxyGroup = new THREE.Group();
+    galaxyGroup.position.set(0, -2.5, 0);
+    galaxyGroup.rotation.x = 0.32;
+    galaxyGroup.rotation.z = -0.14;
+    scene.add(galaxyGroup);
 
-    // 8. Moving Warp Stars
-    const movingStarCount = 60;
-    const movingStarPositions = new Float32Array(movingStarCount * 3);
-    const movingStarVelocities = new Float32Array(movingStarCount);
-    const movingStarStartPos = new Float32Array(movingStarCount * 3);
+    const starSpriteTex = createStarSpriteTexture('#ffffff', 'rgba(255, 224, 150, 0.75)');
+    const coronaSpriteTex = createStarSpriteTexture('rgba(255, 245, 200, 0.85)', 'rgba(244, 63, 94, 0.35)');
 
-    for (let i = 0; i < movingStarCount; i++) {
-      const pt = randomPointSphere(150);
+    const particleCount = 24000;
+    const galGeo = new THREE.BufferGeometry();
+    const galPos = new Float32Array(particleCount * 3);
+    const galCol = new Float32Array(particleCount * 3);
+
+    const arms = 4;
+    const maxRadius = 38.0;
+    const coreRadius = 4.6;
+
+    const colorCore = new THREE.Color(0xfef08a);
+    const colorAmber = new THREE.Color(0xf59e0b);
+    const colorRose = new THREE.Color(0xf43f5e);
+    const colorViolet = new THREE.Color(0xa855f7);
+    const colorCyan = new THREE.Color(0x38bdf8);
+
+    for (let i = 0; i < particleCount; i++) {
       const i3 = i * 3;
-      movingStarPositions[i3] = pt.x;
-      movingStarPositions[i3 + 1] = pt.y;
-      movingStarPositions[i3 + 2] = pt.z;
+      const radiusRatio = Math.pow(Math.random(), 1.65);
+      const radius = 2.4 + radiusRatio * maxRadius;
 
-      movingStarStartPos[i3] = pt.x;
-      movingStarStartPos[i3 + 1] = pt.y;
-      movingStarStartPos[i3 + 2] = pt.z;
+      const armIdx = i % arms;
+      const spinAngle = (armIdx / arms) * Math.PI * 2;
+      const curveAngle = radius * 0.38;
 
-      movingStarVelocities[i] = Math.floor(Math.random() * 200) + 80;
+      const spreadFactor = radius * 0.17 + 0.35;
+      const randX = Math.pow(Math.random(), 2.4) * (Math.random() < 0.5 ? 1 : -1) * spreadFactor;
+      const randZ = Math.pow(Math.random(), 2.4) * (Math.random() < 0.5 ? 1 : -1) * spreadFactor;
+      const diskThick = Math.max(0.25, (1 - radius / maxRadius) * 3.0);
+      const randY = (Math.random() - 0.5) * diskThick;
+
+      galPos[i3] = Math.cos(spinAngle + curveAngle) * radius + randX;
+      galPos[i3 + 1] = randY;
+      galPos[i3 + 2] = Math.sin(spinAngle + curveAngle) * radius + randZ;
+
+      const c = new THREE.Color();
+      if (radius < coreRadius + 2.0) {
+        c.lerpColors(colorCore, colorAmber, Math.min(1, (radius - 2.4) / coreRadius));
+      } else {
+        const t = Math.min(1, (radius - coreRadius) / (maxRadius - coreRadius));
+        if (t < 0.34) c.lerpColors(colorAmber, colorRose, t / 0.34);
+        else if (t < 0.68) c.lerpColors(colorRose, colorViolet, (t - 0.34) / 0.34);
+        else c.lerpColors(colorViolet, colorCyan, (t - 0.68) / 0.32);
+      }
+      if (Math.random() < 0.08) c.offsetHSL(0, 0, 0.2);
+
+      galCol[i3] = c.r;
+      galCol[i3 + 1] = c.g;
+      galCol[i3 + 2] = c.b;
     }
 
-    const movingStarGeo = new THREE.BufferGeometry();
-    movingStarGeo.setAttribute('position', new THREE.BufferAttribute(movingStarPositions, 3));
+    galGeo.setAttribute('position', new THREE.BufferAttribute(galPos, 3));
+    galGeo.setAttribute('color', new THREE.BufferAttribute(galCol, 3));
 
-    const movingStarMat = new THREE.PointsMaterial({
-      size: 5,
-      color: '#ffffff',
+    const galMat = new THREE.PointsMaterial({
+      size: 0.36,
+      map: starSpriteTex,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.85,
-      map: defaultStarTex,
+      opacity: 0.90,
+    });
+    const galaxyPoints = new THREE.Points(galGeo, galMat);
+    galaxyGroup.add(galaxyPoints);
+
+    // 3. Central Pulsing Galactic Core Sphere (`SimplexNoise` Living Star Core) + Volumetric Corona Halo
+    const nucleusBaseR = 2.65;
+    const nucleusGeo = new THREE.IcosahedronGeometry(nucleusBaseR, 6);
+    const nucleusPosAttr = nucleusGeo.attributes.position;
+    const baseCoreVerts = Float32Array.from(nucleusPosAttr.array);
+    const coreVertCount = nucleusPosAttr.count;
+
+    const nucleusTex = createSolarNucleusTexture();
+    const nucleusMat = new THREE.MeshStandardMaterial({
+      map: nucleusTex,
+      roughness: 0.38,
+      metalness: 0.15,
+      emissive: new THREE.Color(0xf59e0b),
+      emissiveIntensity: 0.55,
+    });
+    const nucleusMesh = new THREE.Mesh(nucleusGeo, nucleusMat);
+    galaxyGroup.add(nucleusMesh);
+
+    // Optional async texture upgrade if reachable
+    const texLoader = new THREE.TextureLoader();
+    texLoader.crossOrigin = 'anonymous';
+    texLoader.load(
+      'https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg',
+      (tex) => {
+        nucleusMat.map = tex;
+        nucleusMat.needsUpdate = true;
+      },
+      undefined,
+      () => {}
+    );
+
+    const coronaSpriteMat = new THREE.SpriteMaterial({
+      map: coronaSpriteTex,
+      transparent: true,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const movingStars = new THREE.Points(movingStarGeo, movingStarMat);
-    scene.add(movingStars);
+    const coronaSprite = new THREE.Sprite(coronaSpriteMat);
+    coronaSprite.scale.set(14.5, 14.5, 1);
+    galaxyGroup.add(coronaSprite);
 
-    // 9. Fixed Twinkling Star Clusters
-    const createStars = (tex: THREE.Texture, size: number, total: number, colorHex = '#ffffff') => {
-      const positions = new Float32Array(total * 3);
-      for (let i = 0; i < total; i++) {
-        const radius = Math.floor(Math.random() * 79) + 70;
-        const pt = randomPointSphere(radius);
-        positions[i * 3] = pt.x;
-        positions[i * 3 + 1] = pt.y;
-        positions[i * 3 + 2] = pt.z;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const mat = new THREE.PointsMaterial({
-        size,
-        color: colorHex,
-        map: tex,
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      return new THREE.Points(geo, mat);
-    };
+    // 4. Deep Surrounding 360° Cosmos Starfield & Slow Drifting Warp Stars
+    const deepCount = 1800;
+    const deepGeo = new THREE.BufferGeometry();
+    const deepPos = new Float32Array(deepCount * 3);
+    const deepCol = new Float32Array(deepCount * 3);
+    for (let i = 0; i < deepCount; i++) {
+      const r = 48 + Math.random() * 240;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      deepPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      deepPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      deepPos[i * 3 + 2] = r * Math.cos(phi);
 
-    const goldStarTex = generateGlowingParticleTexture('#ffe600', '#f59e0b');
-    const cyanStarTex = generateGlowingParticleTexture('#38bdf8', '#0284c7');
+      const tint = i % 5 === 0 ? colorCyan : i % 7 === 0 ? colorCore : i % 11 === 0 ? colorRose : new THREE.Color(0xffffff);
+      deepCol[i * 3] = tint.r;
+      deepCol[i * 3 + 1] = tint.g;
+      deepCol[i * 3 + 2] = tint.b;
+    }
+    deepGeo.setAttribute('position', new THREE.BufferAttribute(deepPos, 3));
+    deepGeo.setAttribute('color', new THREE.BufferAttribute(deepCol, 3));
+    const deepMat = new THREE.PointsMaterial({
+      size: 0.75,
+      map: starSpriteTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const deepStars = new THREE.Points(deepGeo, deepMat);
+    scene.add(deepStars);
 
-    const starCluster1 = createStars(defaultStarTex, 14, 25, '#ffffff');
-    const starCluster2 = createStars(goldStarTex, 6, 12, '#fef08a');
-    const starCluster3 = createStars(cyanStarTex, 8, 10, '#bae6fd');
+    // Gentle Warp Stardust streaming inward slowly through the universe
+    const warpCount = 120;
+    const warpGeo = new THREE.BufferGeometry();
+    const warpPos = new Float32Array(warpCount * 3);
+    const warpStart = new Float32Array(warpCount * 3);
+    const warpSpeeds = new Float32Array(warpCount);
 
-    scene.add(starCluster1);
-    scene.add(starCluster2);
-    scene.add(starCluster3);
+    for (let i = 0; i < warpCount; i++) {
+      const r = 45 + Math.random() * 55;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const px = r * Math.sin(phi) * Math.cos(theta);
+      const py = r * Math.sin(phi) * Math.sin(theta);
+      const pz = r * Math.cos(phi);
+      warpPos[i * 3] = px;
+      warpPos[i * 3 + 1] = py;
+      warpPos[i * 3 + 2] = pz;
+      warpStart[i * 3] = px;
+      warpStart[i * 3 + 1] = py;
+      warpStart[i * 3 + 2] = pz;
+      warpSpeeds[i] = 160 + Math.random() * 180;
+    }
+    warpGeo.setAttribute('position', new THREE.BufferAttribute(warpPos, 3));
+    const warpMat = new THREE.PointsMaterial({
+      size: 0.85,
+      map: starSpriteTex,
+      color: 0xfef3c7,
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const warpStars = new THREE.Points(warpGeo, warpMat);
+    galaxyGroup.add(warpStars);
 
-    // 10. Organic Simplex Noise Engine
     const noise = new SimplexNoise();
-    const tempVec = new THREE.Vector3();
+    const tmpVec = new THREE.Vector3();
     const clock = new THREE.Clock();
-
-    // 11. 60 FPS Animation Loop
-    let animId: number;
+    let animId = 0;
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // Slow, majestic auto-orbiting controls
       controls.update();
 
-      // A. Moving Stars Animation (Smooth Slow-Motion Warp Glide)
-      const starPosAttr = movingStarGeo.attributes.position as THREE.BufferAttribute;
-      const starPosArr = starPosAttr.array as Float32Array;
+      // Smooth Galactic Spiral Spin & Deep Universe Drift
+      galaxyGroup.rotation.y = elapsed * 0.055;
+      deepStars.rotation.y = -elapsed * 0.012;
+      universeDome.rotation.y = elapsed * 0.008;
 
-      for (let i = 0; i < movingStarCount; i++) {
+      // Living Core Simplex Shimmer
+      const nArr = nucleusPosAttr.array as Float32Array;
+      const tScale = elapsed * 0.16;
+      for (let i = 0; i < coreVertCount; i++) {
         const i3 = i * 3;
-        const vel = movingStarVelocities[i];
+        tmpVec.set(baseCoreVerts[i3], baseCoreVerts[i3 + 1], baseCoreVerts[i3 + 2]).normalize();
+        const disp =
+          nucleusBaseR +
+          noise.noise3D(tmpVec.x + tScale * 0.45, tmpVec.y + tScale * 0.3, tmpVec.z + tScale * 0.35) * 0.28;
+        tmpVec.multiplyScalar(disp);
+        nArr[i3] = tmpVec.x;
+        nArr[i3 + 1] = tmpVec.y;
+        nArr[i3 + 2] = tmpVec.z;
+      }
+      nucleusPosAttr.needsUpdate = true;
+      nucleusGeo.computeVertexNormals();
+      nucleusMesh.rotation.y += 0.002;
 
-        starPosArr[i3] += (0 - starPosArr[i3]) / (vel * 2.2);
-        starPosArr[i3 + 1] += (0 - starPosArr[i3 + 1]) / (vel * 2.2);
-        starPosArr[i3 + 2] += (0 - starPosArr[i3 + 2]) / (vel * 2.2);
+      const coronaPulse = 14.0 + Math.sin(elapsed * 1.6) * 0.9;
+      coronaSprite.scale.set(coronaPulse, coronaPulse, 1);
 
-        movingStarVelocities[i] -= 0.035;
-
-        if (
-          Math.abs(starPosArr[i3]) <= 6 &&
-          Math.abs(starPosArr[i3 + 1]) <= 6 &&
-          Math.abs(starPosArr[i3 + 2]) <= 6
-        ) {
-          starPosArr[i3] = movingStarStartPos[i3];
-          starPosArr[i3 + 1] = movingStarStartPos[i3 + 1];
-          starPosArr[i3 + 2] = movingStarStartPos[i3 + 2];
-          movingStarVelocities[i] = Math.floor(Math.random() * 260) + 100;
+      // Slow Cosmic Warp Stardust
+      const wAttr = warpGeo.attributes.position as THREE.BufferAttribute;
+      const wArr = wAttr.array as Float32Array;
+      for (let i = 0; i < warpCount; i++) {
+        const i3 = i * 3;
+        const spd = warpSpeeds[i];
+        wArr[i3] += -wArr[i3] / spd;
+        wArr[i3 + 1] += -wArr[i3 + 1] / spd;
+        wArr[i3 + 2] += -wArr[i3 + 2] / spd;
+        if (Math.hypot(wArr[i3], wArr[i3 + 1], wArr[i3 + 2]) < 3.2) {
+          wArr[i3] = warpStart[i3];
+          wArr[i3 + 1] = warpStart[i3 + 1];
+          wArr[i3 + 2] = warpStart[i3 + 2];
         }
       }
-      starPosAttr.needsUpdate = true;
-
-      // B. Organic Nucleus Simplex Noise Surface Morphing (Slow & Serene)
-      const nucleusPos = nucleusPosAttr.array as Float32Array;
-      const timeScale = elapsed * 0.12; // 3x slower for serene organic motion
-
-      for (let i = 0; i < vertexCount; i++) {
-        const i3 = i * 3;
-        tempVec.set(basePositions[i3], basePositions[i3 + 1], basePositions[i3 + 2]).normalize();
-
-        const distance =
-          baseRadius +
-          noise.noise3D(
-            tempVec.x + timeScale * 0.4,
-            tempVec.y + timeScale * 0.28,
-            tempVec.z + timeScale * 0.32
-          ) *
-            blobScale;
-
-        tempVec.multiplyScalar(distance);
-        nucleusPos[i3] = tempVec.x;
-        nucleusPos[i3 + 1] = tempVec.y;
-        nucleusPos[i3 + 2] = tempVec.z;
-      }
-
-      nucleusPosAttr.needsUpdate = true;
-      nucleusGeometry.computeVertexNormals();
-
-      // Gentle Slow Nucleus Rotation
-      nucleus.rotation.y += 0.0006;
-      nucleus.rotation.x += 0.0003;
-
-      // C. Celestial Background Sphere Slow Motion Rotation
-      sphereBg.rotation.x += 0.0002;
-      sphereBg.rotation.y += 0.00025;
-      sphereBg.rotation.z += 0.0002;
-
-      // D. Fixed Star Clusters Micro-Twinkle
-      starCluster1.rotation.y += 0.00015;
-      starCluster2.rotation.y -= 0.0002;
-      starCluster3.rotation.z += 0.00015;
+      wAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // 12. Responsive Resize Handler
     const handleResize = () => {
       if (!container) return;
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || window.innerHeight;
-
       camera.aspect = width / height;
-      camera.position.z = width < 768 ? 260 : 230;
       camera.updateProjectionMatrix();
-
       renderer.setSize(width, height);
     };
-
     window.addEventListener('resize', handleResize);
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
-
       controls.dispose();
       renderer.dispose();
-      nucleusGeometry.dispose();
-      nucleusMaterial.dispose();
-      geometrySphereBg.dispose();
-      materialSphereBg.dispose();
-      movingStarGeo.dispose();
-      movingStarMat.dispose();
-
-      [starCluster1, starCluster2, starCluster3].forEach(cluster => {
-        cluster.geometry.dispose();
-        (cluster.material as THREE.Material).dispose();
-      });
-
-      defaultStarTex.dispose();
-      defaultNebulaTex.dispose();
-      defaultNucleusTex.dispose();
-      goldStarTex.dispose();
-      cyanStarTex.dispose();
-
+      domeGeo.dispose();
+      domeMat.dispose();
+      domeTex.dispose();
+      galGeo.dispose();
+      galMat.dispose();
+      nucleusGeo.dispose();
+      nucleusMat.dispose();
+      nucleusTex.dispose();
+      coronaSpriteMat.dispose();
+      starSpriteTex.dispose();
+      coronaSpriteTex.dispose();
+      deepGeo.dispose();
+      deepMat.dispose();
+      warpGeo.dispose();
+      warpMat.dispose();
       if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -547,12 +550,6 @@ export const Welcome3DRedWave: React.FC = () => {
   return (
     <div className="absolute inset-0 w-full h-full pointer-events-auto overflow-hidden select-none">
       <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
-      
-      {/* Bottom Footer Exploration Hint: DRAG TO EXPLORE */}
-      <div className="absolute bottom-6 right-6 z-20 pointer-events-none hidden sm:flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ffe600]/80 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#ffe600]/30 shadow-lg">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#ffe600] animate-pulse" />
-        <span>Drag to Explore</span>
-      </div>
     </div>
   );
 };
