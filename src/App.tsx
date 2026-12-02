@@ -308,49 +308,44 @@ const PortfolioContent: React.FC = () => {
     );
   }
 
-  // If user hasn't clicked "Enter Portfolio" yet, show the Welcome Screen
-  if (!hasEntered) {
-    return (
-      <div className="min-h-screen relative bg-[#09090b] text-[#f5f0eb]">
-        <WelcomeScreen onEnter={() => setHasEntered(true)} />
-      </div>
-    );
-  }
+  // Keep portfolio mounted underneath while WelcomeScreen is visible so entering has zero 0.1s mount/fade glitch
+  const welcomeOverlay = !hasEntered ? (
+    <WelcomeScreen onEnter={() => setHasEntered(true)} />
+  ) : null;
 
   // When Light Mode is active, render the dedicated Stitch Light Portfolio matching screen c46cca94309749f090e872abba44ee83
   if (theme === 'light') {
     return (
-      <motion.div
-        key="executive-light-root"
-        initial={{ opacity: 0, y: 3 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.1, ease: 'easeOut' }}
-        className="w-full overflow-x-hidden"
-      >
-        <ExecutiveLightPortfolio
-          profile={profile || DEFAULT_PROFILE}
-          skills={skills.length > 0 ? skills : DEFAULT_SKILLS}
-          projects={projects.length > 0 ? projects : DEFAULT_PROJECTS}
-          education={education.length > 0 ? education : DEFAULT_EDUCATION}
-          achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
-          onDownloadResume={handleDownloadResume}
-        />
-      </motion.div>
+      <>
+        {welcomeOverlay}
+        <div
+          key="executive-light-root"
+          className="w-full overflow-x-hidden"
+        >
+          <ExecutiveLightPortfolio
+            profile={profile || DEFAULT_PROFILE}
+            skills={skills.length > 0 ? skills : DEFAULT_SKILLS}
+            projects={projects.length > 0 ? projects : DEFAULT_PROJECTS}
+            education={education.length > 0 ? education : DEFAULT_EDUCATION}
+            achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
+            onDownloadResume={handleDownloadResume}
+          />
+        </div>
+      </>
     );
   }
 
   return (
-    <motion.div
-      key="executive-dark-root"
-      initial={{ opacity: 0, y: 3 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.1, ease: 'easeOut' }}
-      className="min-h-screen relative overflow-x-hidden transition-colors duration-150 pb-16 md:pb-0"
-      style={{
-        background: 'transparent',
-        color: '#f4f1e8',
-      }}
-    >
+    <>
+      {welcomeOverlay}
+      <div
+        key="executive-dark-root"
+        className="min-h-screen relative overflow-x-hidden pb-16 md:pb-0"
+        style={{
+          background: 'transparent',
+          color: '#f4f1e8',
+        }}
+      >
       {/* Clean ambient background (Dark Mode) */}
       <ThreeDataBackground isDark={true} />
 
@@ -418,7 +413,8 @@ const PortfolioContent: React.FC = () => {
           </a>
         ))}
       </nav>
-    </motion.div>
+    </div>
+    </>
   );
 };
 
