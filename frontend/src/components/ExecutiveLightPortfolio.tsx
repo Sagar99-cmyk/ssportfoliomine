@@ -431,7 +431,8 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
         {/* ========================================================================= */}
         {/* 2. HERO SECTION - SAGAR SINGH WITH LIVING EYE-BLINK PHOTO AVATAR          */}
         {/* ========================================================================= */}
-        <section id="hero" className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-8 md:py-12 space-y-8">
+        <section id="hero" className="space-y-8">
+          <div className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-6 md:py-10 space-y-8">
           {/* MOBILE & TABLET HEADER (Exact 1:1 parity with Dark Mode Hero) */}
           <div className="lg:hidden flex flex-col items-center text-center space-y-4">
             {profile.isAvailable !== false && (
@@ -613,11 +614,12 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               </div>
             </div>
           </div>
+          </div>
 
           {/* ========================================================================= */}
-          {/* 4 STAT METRIC BOXES (4-COLUMN FIRST-PAGE STRIP MATCHING DARK MODE)        */}
+          {/* 4 STAT METRIC BOXES (BELOW FIRST-SCREEN FOLD MATCHING DARK MODE)          */}
           {/* ========================================================================= */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 pt-4 border-t border-[#e2d7c7]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 pt-6 border-t border-[#e2d7c7]">
             
             {/* Box 1: Degree */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white/15 backdrop-blur-md border border-[#e3d9c8] shadow-2xs text-center space-y-1 hover:border-[#9a5534]/50 transition-colors duration-100">
@@ -1243,14 +1245,14 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               <div className="space-y-1 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2">
                   <h3 className="font-serif-luxury text-xl font-bold text-[#231f1d]">
-                    Curriculum Vitae
+                    Resume
                   </h3>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                    VERIFIED DOSSIER
+                    VERIFIED RESUME
                   </span>
                 </div>
                 <p className="text-xs text-[#6a5f55] max-w-md">
-                  Comprehensive dossier detailing professional experience, technical competencies, and project portfolio.
+                  Official resume detailing technical skills, analytics projects, and academic milestones.
                 </p>
               </div>
             </div>
@@ -1263,7 +1265,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 className="px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md hover:bg-[#efe8dc] text-[#2d2723] font-semibold text-xs border border-[#d6cbb9] shadow-2xs transition-all duration-100 flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Preview Dossier</span>
+                <span>Preview Resume</span>
               </a>
 
               <button
