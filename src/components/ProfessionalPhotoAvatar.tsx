@@ -142,14 +142,6 @@ export const ProfessionalPhotoAvatar: React.FC<ProfessionalPhotoAvatarProps> = (
             }}
           />
         </div>
-
-        {/* Online Availability Pulse Indicator */}
-        {showStatusIndicator && (
-          <span className="absolute bottom-3 right-6 xs:right-8 flex h-3.5 w-3.5 pointer-events-none z-30">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white shadow-xs"></span>
-          </span>
-        )}
       </div>
     </div>
   );

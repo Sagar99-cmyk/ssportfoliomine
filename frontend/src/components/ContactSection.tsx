@@ -275,7 +275,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold font-mono ${
-                    isLight ? 'text-stone-700' : 'text-stone-300'
+                    isLight ? 'text-stone-700' : 'text-white'
                   }`}>
                     Your Full Name *
                   </label>
@@ -288,14 +288,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.02] border-white/[0.14] text-white placeholder-white/75 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold font-mono ${
-                    isLight ? 'text-stone-700' : 'text-stone-300'
+                    isLight ? 'text-stone-700' : 'text-white'
                   }`}>
                     Your Email Address *
                   </label>
@@ -308,7 +308,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.02] border-white/[0.14] text-white placeholder-white/75 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
@@ -317,7 +317,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold font-mono ${
-                    isLight ? 'text-stone-700' : 'text-stone-300'
+                    isLight ? 'text-stone-700' : 'text-white'
                   }`}>
                     Subject / Topic *
                   </label>
@@ -330,14 +330,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.02] border-white/[0.14] text-white placeholder-white/75 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className={`text-xs font-semibold font-mono ${
-                    isLight ? 'text-stone-700' : 'text-stone-300'
+                    isLight ? 'text-stone-700' : 'text-white'
                   }`}>
                     Company / Organization
                   </label>
@@ -349,7 +349,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.02] border-white/[0.14] text-white placeholder-white/75 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
@@ -357,7 +357,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
 
               <div className="space-y-1.5">
                 <label className={`text-xs font-semibold font-mono ${
-                  isLight ? 'text-stone-700' : 'text-stone-300'
+                  isLight ? 'text-stone-700' : 'text-white'
                 }`}>
                   Message Details *
                 </label>
@@ -370,7 +370,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                   className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                     isLight
                       ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                      : 'bg-stone-900/40 border-white/[0.08] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                      : 'bg-white/[0.02] border-white/[0.14] text-white placeholder-white/75 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                   }`}
                 ></textarea>
               </div>

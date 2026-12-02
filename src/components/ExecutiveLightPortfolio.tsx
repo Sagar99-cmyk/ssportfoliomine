@@ -773,20 +773,19 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               DATA ANALYTICS JOURNAL / VOL. 01
             </span>
             <h2 className="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-bold text-[#263b36] tracking-tight">
-              Featured Projects<span className="text-[#b96346] text-2xl sm:text-3xl align-top ml-1">✳</span>
+              Featured Projects
             </h2>
             <p className="text-sm sm:text-base italic text-[#64736a]">
-              Turning raw metrics into executive decisions — tap ♡ to collect favorites or inspect any case study.
+              Turning raw metrics into executive decisions — click any project to inspect its case study.
             </p>
           </div>
 
-          {/* Smooth Pill Filter Bar + View Toggle + Surprise Me */}
+          {/* Smooth Pill Filter Bar + View Toggle */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             {([
               { id: 'ALL', label: 'All Projects' },
               { id: 'BI Dashboards', label: 'BI Dashboards' },
               { id: 'Python ETL', label: 'Python ETL' },
-              { id: 'Favorites', label: `Favorites${favoriteProjects.length ? ` (${favoriteProjects.length})` : ''}` },
             ] as const).map(tab => (
               <button
                 key={tab.id}
@@ -951,30 +950,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                           img.src = fallbackUrl;
                         }}
                       />
-                      <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
-                        {proj.category || (proj.technologies || ['Analytics'])[0]}
-                      </small>
-                      {proj.featured && (
-                        <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
-                          Featured
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavoriteProject(favKey);
-                        }}
-                        aria-label="Toggle favorite"
-                        aria-pressed={isFav}
-                        className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
-                          isFav
-                            ? 'bg-white text-[#b4414b] shadow-xs'
-                            : 'bg-white/65 hover:bg-white text-[#263b36]'
-                        }`}
-                      >
-                        {isFav ? '♥' : '♡'}
-                      </button>
                     </div>
 
                     {/* Clean Editorial Title & Description Below */}
@@ -1041,30 +1016,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                         img.src = fallbackUrl;
                       }}
                     />
-                    <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
-                      {proj.category || (proj.technologies || ['Analytics'])[0]}
-                    </small>
-                    {proj.featured && (
-                      <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
-                        Featured
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavoriteProject(favKey);
-                      }}
-                      aria-label="Toggle favorite"
-                      aria-pressed={isFav}
-                      className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
-                        isFav
-                          ? 'bg-white text-[#b4414b] shadow-xs'
-                          : 'bg-white/65 hover:bg-white text-[#263b36]'
-                      }`}
-                    >
-                      {isFav ? '♥' : '♡'}
-                    </button>
                   </div>
 
                   {/* Clean Editorial Title & Description Below */}

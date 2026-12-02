@@ -176,41 +176,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
               img.src = fallbackUrl;
             }}
           />
-
-          <small
-            className={`absolute bottom-2.5 left-3 text-[10px] font-medium px-2.5 py-0.5 rounded-full backdrop-blur-[4px] border ${
-              isLight
-                ? 'text-[#263b36] bg-[#f6f3eb]/90 border-transparent'
-                : 'text-stone-100 bg-[#090b10]/80 border-white/15'
-            }`}
-          >
-            {proj.category || (proj.technologies || ['Analytics'])[0]}
-          </small>
-
-          {proj.featured && (
-            <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-600 text-white shadow-sm">
-              Featured
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleFavoriteProject(favKey);
-            }}
-            aria-label="Toggle favorite"
-            aria-pressed={isFav}
-            className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer backdrop-blur-[4px] border ${
-              isFav
-                ? 'bg-rose-500/90 text-white border-rose-400 shadow-sm'
-                : isLight
-                ? 'bg-white/75 hover:bg-white text-[#263b36] border-transparent'
-                : 'bg-black/55 hover:bg-black/80 text-stone-200 border-white/15'
-            }`}
-          >
-            {isFav ? '♥' : '♡'}
-          </button>
         </div>
 
         {/* Clean Editorial Title, Description & Inspect Link */}
@@ -293,7 +258,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
                   { id: 'ALL', label: 'All Works' },
                   { id: 'BI Dashboards', label: 'BI Dashboards' },
                   { id: 'Python ETL', label: 'Python ETL' },
-                  { id: 'Favorites', label: `Favorites${favoriteProjects.length ? ` (${favoriteProjects.length})` : ''}` },
                 ] as const
               ).map((tab) => (
                 <button
