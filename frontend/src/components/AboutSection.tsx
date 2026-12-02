@@ -80,15 +80,21 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
           <div className={`lg:col-span-7 space-y-6 text-sm sm:text-base leading-relaxed ${
             isLight ? 'text-stone-700' : 'text-stone-300'
           }`}>
-            <p className={`font-semibold text-base sm:text-lg leading-snug ${
-              isLight ? 'text-stone-900' : 'text-stone-100'
+            <div className={`space-y-4 rounded-2xl p-5 sm:p-6 border backdrop-blur-md ${
+              isLight
+                ? 'bg-white/90 border-stone-200'
+                : 'bg-white/[0.03] border-white/[0.12]'
             }`}>
-              {profile.aboutBio}
-            </p>
+              <p className={`font-semibold text-base sm:text-lg leading-snug ${
+                isLight ? 'text-stone-900' : 'text-stone-100'
+              }`}>
+                {profile.aboutBio}
+              </p>
 
-            <p className={isLight ? 'text-stone-700 font-medium' : 'text-stone-300'}>
-              {philosophy}
-            </p>
+              <p className={isLight ? 'text-stone-700 font-medium' : 'text-stone-300'}>
+                {philosophy}
+              </p>
+            </div>
 
             <div className={`pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium ${
               isLight ? 'text-stone-800' : 'text-stone-200'

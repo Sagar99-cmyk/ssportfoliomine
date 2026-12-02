@@ -60,15 +60,15 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/40 backdrop-blur-sm animate-fadeIn"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl max-h-[92vh] bg-black/55 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col my-auto text-stone-200"
+        className="relative w-full max-w-5xl max-h-[92vh] bg-white/[0.05] backdrop-blur-xl border border-white/[0.16] rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col my-auto text-stone-200"
       >
         
         {/* Sticky Header Bar */}
-        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/45 backdrop-blur-xl shrink-0">
+        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/[0.12] bg-white/[0.04] backdrop-blur-xl shrink-0">
           <div className="space-y-1 pr-4 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">
@@ -345,7 +345,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
         </div>
 
         {/* Footer Bar */}
-        <div className="px-6 py-4 border-t border-white/10 bg-stone-950/90 backdrop-blur-xl flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.04]/90 backdrop-blur-xl flex items-center justify-between shrink-0">
           <span className="text-xs font-mono text-stone-500">
             Case Study Document · Sagar Singh Portfolio
           </span>

@@ -3,7 +3,6 @@ import {
   Layers,
   ChevronLeft,
   ChevronRight,
-  Search,
   Pause,
   Play,
 } from 'lucide-react';
@@ -23,7 +22,6 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
   const isLight = theme === 'light';
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Match Light Mode filter tabs: ALL | BI Dashboards | Python ETL | Favorites
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'BI Dashboards' | 'Python ETL' | 'Favorites'>(() => {
@@ -81,18 +79,9 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
   };
 
   const filteredProjects = useMemo(() => {
-    const q = (searchQuery || '').trim().toLowerCase();
     return projects.filter((p) => {
       const pTitle = (p.title || '').toLowerCase();
-      const pDesc = (p.shortDescription || (p as any).short_description || '').toLowerCase();
       const pTechs = Array.isArray(p.technologies) ? p.technologies : [];
-      const matchesSearch =
-        !q ||
-        pTitle.includes(q) ||
-        pDesc.includes(q) ||
-        pTechs.some((t) => (t || '').toLowerCase().includes(q));
-
-      if (!matchesSearch) return false;
 
       if (activeFilter === 'Favorites') {
         return favoriteProjects.includes(String(p.id || p.title));
@@ -107,7 +96,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
       }
       return true;
     });
-  }, [projects, searchQuery, activeFilter, favoriteProjects]);
+  }, [projects, activeFilter, favoriteProjects]);
 
   const flowProjects = useMemo(() => {
     if (filteredProjects.length === 0) return [];
@@ -270,47 +259,29 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
               : 'bg-white/[0.03] border-white/[0.11] shadow-[0_20px_50px_rgba(0,0,0,0.48)]'
           }`}
         >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold font-mono tracking-wider uppercase border ${
-                  isLight
-                    ? 'bg-rose-50 text-rose-700 border-rose-200'
-                    : 'bg-rose-500/12 text-rose-300 border-rose-400/25'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Curated Works · Editorial Showcase</span>
-              </div>
-
-              <h2
-                className={`text-3xl sm:text-5xl font-extrabold tracking-tight ${
-                  isLight ? 'text-stone-900' : 'text-white'
-                }`}
-              >
-                Featured Projects
-              </h2>
-
-              <p className={`text-sm sm:text-base ${isLight ? 'text-stone-600' : 'text-stone-300/85'}`}>
-                Explore projects in a clean editorial Grid or interactive Flow stream. Tap any card to inspect the full case study, architecture, and metrics.
-              </p>
+          <div className="space-y-2.5 max-w-2xl">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold font-mono tracking-wider uppercase border ${
+                isLight
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : 'bg-rose-500/12 text-rose-300 border-rose-400/25'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Curated Works · Editorial Showcase</span>
             </div>
 
-            {/* Search Input */}
-            <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search projects, tools..."
-                className={`w-full pl-10 pr-4 py-2.5 text-xs rounded-full outline-none border backdrop-blur-md transition-colors ${
-                  isLight
-                    ? 'bg-white border-stone-200 text-stone-900 placeholder:text-stone-400 focus:border-rose-400'
-                    : 'bg-white/[0.04] border-white/[0.14] text-stone-100 placeholder:text-stone-400 focus:border-rose-400/60'
-                }`}
-              />
-            </div>
+            <h2
+              className={`text-3xl sm:text-5xl font-extrabold tracking-tight ${
+                isLight ? 'text-stone-900' : 'text-white'
+              }`}
+            >
+              Featured Projects
+            </h2>
+
+            <p className={`text-sm sm:text-base ${isLight ? 'text-stone-600' : 'text-stone-300/85'}`}>
+              Explore projects in a clean editorial Grid or interactive Flow stream. Tap any card to inspect the full case study, architecture, and metrics.
+            </p>
           </div>
 
           {/* Clean Aligned Pill Controls Bar */}

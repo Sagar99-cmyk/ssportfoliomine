@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { ThreeDataBackground } from './components/ThreeDataBackground';
+import { CinematicScrollSection } from './components/CinematicScrollSection';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { SkillsSection } from './components/SkillsSection';
@@ -340,7 +341,7 @@ const PortfolioContent: React.FC = () => {
       {welcomeOverlay}
       <div
         key="executive-dark-root"
-        className="min-h-screen relative overflow-x-hidden pb-16 md:pb-0"
+        className="min-h-screen relative overflow-x-clip pb-16 md:pb-0"
         style={{
           background: 'transparent',
           color: '#f4f1e8',
@@ -351,6 +352,9 @@ const PortfolioContent: React.FC = () => {
 
       {/* Main Content */}
       <div className="relative z-10 flex flex-col min-h-screen">
+
+        {/* 12-Second Bidirectional Scroll-Controlled Cinematic Intro (Dark Mode) */}
+        <CinematicScrollSection />
 
         {/* Navbar */}
         <Navbar />

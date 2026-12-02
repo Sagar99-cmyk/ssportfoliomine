@@ -1,8 +1,134 @@
-import React, { useState, useCallback } from 'react';
-import { ArrowRight, Compass } from 'lucide-react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { SoundButton } from './BackgroundMusic';
 import { Welcome3DRedWave } from './Welcome3DRedWave';
+
+const startGalaxyWarpSound = (): (() => void) => {
+  const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+  if (!AudioCtx) return () => {};
+
+  let ctx: AudioContext | null = null;
+  try {
+    ctx = new AudioCtx();
+  } catch {
+    return () => {};
+  }
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.001, now);
+  master.gain.linearRampToValueAtTime(0.28, now + 0.75);
+  master.gain.setValueAtTime(0.28, now + 3.2);
+  master.gain.exponentialRampToValueAtTime(0.0008, now + 4.45);
+  master.connect(ctx.destination);
+
+  // 1. Deep cosmic sub-bass drone
+  [55, 82.41].forEach((freq, i) => {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 3.2);
+    g.gain.setValueAtTime(i === 0 ? 0.4 : 0.2, now);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(now);
+    osc.stop(now + 4.55);
+  });
+
+  // 2. Smooth nebula harmonic pad (A major 9th space chord)
+  const padFilter = ctx.createBiquadFilter();
+  padFilter.type = 'lowpass';
+  padFilter.frequency.setValueAtTime(340, now);
+  padFilter.frequency.exponentialRampToValueAtTime(2100, now + 2.5);
+  padFilter.frequency.exponentialRampToValueAtTime(680, now + 4.45);
+  padFilter.connect(master);
+
+  [110.0, 164.81, 220.0, 277.18, 329.63, 493.88].forEach((freq, idx) => {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.detune.setValueAtTime((idx - 2.5) * 4, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.085, now + 0.65 + idx * 0.14);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 4.45);
+    osc.connect(g);
+    g.connect(padFilter);
+    osc.start(now);
+    osc.stop(now + 4.55);
+  });
+
+  // 3. Soft starlight chimes
+  [
+    { t: 0.2, f: 659.25 },
+    { t: 0.95, f: 987.77 },
+    { t: 1.85, f: 1318.51 },
+    { t: 2.75, f: 1661.22 },
+  ].forEach(({ t, f }) => {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, now + t);
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.linearRampToValueAtTime(0.065, now + t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + 1.8);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(now + t);
+    osc.stop(now + t + 1.9);
+  });
+
+  // 4. Gentle cosmic stardust wind sweep
+  try {
+    const len = Math.floor(ctx.sampleRate * 4.2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      last = (last + 0.035 * (Math.random() * 2 - 1)) / 1.035;
+      ch[i] = last * 1.6;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(180, now);
+    bp.frequency.exponentialRampToValueAtTime(1200, now + 2.3);
+    bp.frequency.exponentialRampToValueAtTime(280, now + 4.2);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.11, now + 1.6);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(master);
+    noise.start(now);
+  } catch {}
+
+  let closed = false;
+  return () => {
+    if (closed || !ctx) return;
+    closed = true;
+    try {
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setTargetAtTime(0.0001, t, 0.12);
+      setTimeout(() => {
+        ctx?.close().catch(() => {});
+      }, 300);
+    } catch {}
+  };
+};
 
 interface WelcomeScreenProps {
   onEnter: () => void;
@@ -119,15 +245,27 @@ const WelcomeTypewriter: React.FC<{
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
   const [isEntering, setIsEntering] = useState(false);
+  const stopSoundRef = useRef<(() => void) | null>(null);
+  const timerRef = useRef<number | null>(null);
 
-  // 4.5s Slow-Motion Snow & Smooth Glide Transition (No Black Screen)
+  // 4.5s Slow-Motion Snow & Galaxy Soundscape Transition (No Black Screen)
   const handleEnter = useCallback(() => {
     if (isEntering) return;
     setIsEntering(true);
-    setTimeout(() => {
+    stopSoundRef.current = startGalaxyWarpSound();
+    timerRef.current = window.setTimeout(() => {
+      stopSoundRef.current?.();
+      stopSoundRef.current = null;
       onEnter();
     }, 4500);
   }, [onEnter, isEntering]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      stopSoundRef.current?.();
+    };
+  }, []);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -195,29 +333,15 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
         className="relative z-30 w-full px-5 sm:px-12 pb-8 sm:pb-12 flex items-center justify-center max-w-6xl mx-auto pointer-events-none"
         style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
       >
-        {/* Stylish Shimmering Enter Portfolio Button */}
+        {/* Minimal Text-Only Enter Portfolio (No background, no border, compact) */}
         <button
           onClick={handleEnter}
-          className="pointer-events-auto group relative px-10 py-4 rounded-full font-semibold text-sm sm:text-base tracking-widest uppercase overflow-hidden flex items-center gap-3.5 transition-all duration-200 cursor-pointer shadow-2xl active:scale-95 text-white border border-white/25 backdrop-blur-xl"
-          style={{
-            background: 'linear-gradient(135deg, rgba(225,29,72,0.88) 0%, rgba(159,18,57,0.92) 55%, rgba(56,189,248,0.38) 100%)',
-            boxShadow: '0 8px 36px rgba(225,29,72,0.45), 0 0 24px rgba(56,189,248,0.22)',
-          }}
-          onMouseEnter={e => {
-            (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 12px 44px rgba(225,29,72,0.65), 0 0 32px rgba(56,189,248,0.35)';
-          }}
-          onMouseLeave={e => {
-            (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 36px rgba(225,29,72,0.45), 0 0 24px rgba(56,189,248,0.22)';
-          }}
+          className="pointer-events-auto group relative px-3 py-1.5 bg-transparent border-0 shadow-none outline-none flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white active:translate-y-[1px] transition-all duration-150 cursor-pointer focus-visible:outline-none"
         >
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"
-          />
-          <span className="relative font-bold tracking-[0.18em]">
+          <span className="relative drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.65)] transition-all duration-150">
             Enter Portfolio
           </span>
-          <ArrowRight className="relative w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+          <ArrowRight className="relative w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
         </button>
       </motion.footer>
     </motion.div>

@@ -324,22 +324,25 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
               </div>
             </div>
 
-            {/* Intro paragraph */}
-            <div className="max-w-xl">
+            {/* Intro & Meta inside Transparent Glass Div matching other cards */}
+            <div className={`max-w-xl rounded-2xl p-4 sm:p-5 border backdrop-blur-md space-y-3 ${
+              isLight
+                ? 'bg-white/20 border-stone-300/70'
+                : 'bg-white/[0.03] border-white/[0.12]'
+            }`}>
               <p className={`text-sm sm:text-base md:text-lg leading-relaxed ${
-                isLight ? 'text-stone-700 font-medium' : 'text-stone-300'
+                isLight ? 'text-stone-700 font-medium' : 'text-stone-200'
               }`}>
                 {profile.intro}
               </p>
-            </div>
 
-            {/* Meta line */}
-            <div className={`flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 text-xs sm:text-sm font-medium ${
-              isLight ? 'text-stone-600' : 'text-stone-400'
-            }`}>
-              <span>{profile.location}</span>
-              <span className={isLight ? 'text-stone-300' : 'text-stone-600'}>·</span>
-              <span>Presidency College (BCA 2026)</span>
+              <div className={`flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 text-xs sm:text-sm font-medium ${
+                isLight ? 'text-stone-600' : 'text-stone-300/90'
+              }`}>
+                <span>{profile.location}</span>
+                <span className={isLight ? 'text-stone-300' : 'text-stone-500'}>·</span>
+                <span>Presidency College (BCA 2026)</span>
+              </div>
             </div>
 
             {/* Action Buttons - Fully Responsive Mobile, Tablet & Desktop */}
