@@ -59,7 +59,7 @@ export const ApproachSection: React.FC = () => {
             return (
               <div
                 key={step.number}
-                className="p-6 rounded-2xl bg-stone-900/80 border border-stone-800 hover:border-rose-500/40 transition-all duration-300 space-y-4 flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-white/[0.03] backdrop-blur-md border border-white/[0.11] hover:border-rose-500/40 transition-all duration-300 space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">

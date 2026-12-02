@@ -1,14 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Volume2, VolumeX } from 'lucide-react';
+import { X, Volume2, VolumeX, AudioLines, Video } from 'lucide-react';
+import { SoundSpherePlayer } from './SoundSpherePlayer';
 
 interface DemoVideoModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: 'audio' | 'video';
 }
 
-export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose }) => {
+export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({
+  isOpen,
+  onClose,
+  initialTab = 'audio',
+}) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [activeTab, setActiveTab] = useState<'audio' | 'video'>(initialTab);
   const [isMuted, setIsMuted] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -17,9 +24,14 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose 
   }, []);
 
   useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
     if (!isOpen) return;
 
-    // Lock background scrolling
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -36,13 +48,12 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose 
     };
   }, [isOpen, onClose]);
 
-  // Autoplay video on modal open and pause on close
+  // Play video only when Video Intro tab is active, pause otherwise
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && activeTab === 'video') {
       if (videoRef.current) {
         videoRef.current.currentTime = 0;
         videoRef.current.play().catch(() => {
-          // If browser policy blocks autoplay with sound, fall back to muted autoplay
           if (videoRef.current) {
             videoRef.current.muted = true;
             setIsMuted(true);
@@ -50,12 +61,10 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose 
           }
         });
       }
-    } else {
-      if (videoRef.current) {
-        videoRef.current.pause();
-      }
+    } else if (videoRef.current) {
+      videoRef.current.pause();
     }
-  }, [isOpen]);
+  }, [isOpen, activeTab]);
 
   if (!isOpen || !mounted || typeof document === 'undefined') return null;
 
@@ -63,7 +72,7 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose 
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Demo Video Player"
+      aria-label="Sagar Singh Intro — Audio & Video"
       className="fixed inset-0 !z-[999999] flex items-center justify-center bg-black/92 backdrop-blur-md p-2 sm:p-6 animate-fadeIn select-none"
       style={{
         position: 'fixed',
@@ -77,52 +86,90 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({ isOpen, onClose 
       onClick={onClose}
     >
       <div
-        className="relative max-w-[94vw] max-h-[92vh] flex flex-col items-center justify-center rounded-2xl overflow-hidden bg-black shadow-[0_0_80px_rgba(0,0,0,0.95)] border border-white/20"
+        className="relative w-full max-w-3xl max-h-[92vh] flex flex-col items-center justify-center rounded-2xl overflow-hidden bg-black shadow-[0_0_80px_rgba(0,0,0,0.95)] border border-white/20"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Floating Top Bar Controls */}
-        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-40 flex items-center gap-2">
-          {/* Mute / Unmute Quick Toggle */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              if (videoRef.current) {
-                videoRef.current.muted = !videoRef.current.muted;
-                setIsMuted(videoRef.current.muted);
-              }
-            }}
-            aria-label={isMuted ? 'Unmute Video' : 'Mute Video'}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/80 hover:bg-black text-white border border-white/30 flex items-center justify-center transition-all cursor-pointer shadow-xl active:scale-90"
-            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-          </button>
+        {/* Top Bar: Audio Intro / Video Intro Tabs + Controls */}
+        <div className="w-full px-4 py-3 border-b border-white/15 bg-black/90 flex items-center justify-between gap-3 z-40">
+          <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-full border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveTab('audio')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'audio'
+                  ? 'bg-[#ff8a4c] text-black shadow-sm'
+                  : 'text-stone-300 hover:text-white'
+              }`}
+            >
+              <AudioLines className="w-3.5 h-3.5" />
+              <span>Audio Intro</span>
+            </button>
 
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            aria-label="Close Demo Video"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/80 hover:bg-black text-white border border-white/30 flex items-center justify-center transition-all cursor-pointer shadow-xl active:scale-90"
-            title="Close (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('video')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'video'
+                  ? 'bg-rose-600 text-white shadow-sm'
+                  : 'text-stone-300 hover:text-white'
+              }`}
+            >
+              <Video className="w-3.5 h-3.5" />
+              <span>Video Intro</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {activeTab === 'video' && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (videoRef.current) {
+                    videoRef.current.muted = !videoRef.current.muted;
+                    setIsMuted(videoRef.current.muted);
+                  }
+                }}
+                aria-label={isMuted ? 'Unmute Video' : 'Mute Video'}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+              >
+                {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Intro"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center justify-center transition-all cursor-pointer active:scale-90"
+              title="Close (Esc)"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Video Player - Adaptive Portrait/Vertical Video Container */}
-        <video
-          ref={videoRef}
-          src="/videos/sagar-avatar-demo.mp4"
-          controls
-          autoPlay
-          playsInline
-          loop
-          preload="auto"
-          className="max-h-[85vh] sm:max-h-[88vh] max-w-[90vw] sm:max-w-md md:max-w-lg w-auto h-auto object-contain rounded-xl bg-black"
-        >
-          <source src="/videos/sagar-avatar-demo.mp4" type="video/mp4" />
-          Your browser does not support HTML5 video.
-        </video>
+        {/* Modal Body: Sound Sphere Audio Intro vs Existing Video Intro */}
+        {activeTab === 'audio' ? (
+          <SoundSpherePlayer autoPlay />
+        ) : (
+          <div className="w-full p-3 sm:p-5 flex items-center justify-center bg-black">
+            <video
+              ref={videoRef}
+              src="/videos/sagar-avatar-demo.mp4"
+              controls
+              autoPlay
+              playsInline
+              loop
+              preload="auto"
+              className="max-h-[75vh] w-auto h-auto object-contain rounded-xl bg-black"
+            >
+              <source src="/videos/sagar-avatar-demo.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
   };
 
   return (
-    <section id="about" className={`py-20 border-t relative ${
+    <section id="about" className={`py-20 scroll-mt-20 border-t relative ${
       isLight ? 'border-stone-200' : 'border-white/[0.08]'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -99,7 +99,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
                   className={`flex items-start gap-2.5 p-3 rounded-xl border backdrop-blur-md transition-all ${
                     isLight
                       ? 'bg-white/90 border-stone-200 text-stone-800 shadow-2xs hover:border-rose-400'
-                      : 'bg-stone-900/35 border-white/[0.08] hover:border-rose-500/30'
+                      : 'bg-white/[0.03] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.05]'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
@@ -117,7 +117,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
                 className={`p-5 rounded-2xl border backdrop-blur-md transition-all space-y-3 ${
                   isLight
                     ? 'bg-white/90 border-stone-200 shadow-sm hover:border-rose-300 hover:shadow-md'
-                    : 'bg-stone-900/35 border-white/[0.08] hover:border-rose-500/30'
+                    : 'bg-white/[0.03] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.05]'
                 }`}
               >
                 <div className="flex items-center gap-3">

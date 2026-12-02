@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, FolderGit2, Trophy, ShieldCheck, Sparkles, Box } from 'lucide-react';
+import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, FolderGit2, Trophy, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Profile, Skill, Project, Education } from '../types';
 import { ProfessionalPhotoAvatar } from './ProfessionalPhotoAvatar';
@@ -12,7 +12,6 @@ interface HeroProps {
   projects?: Project[];
   education?: Education[];
   onDownloadResume: () => void;
-  onExplore3D?: () => void;
 }
 
 const TYPING_ROLES = [
@@ -160,23 +159,9 @@ const StylishNameTitle: React.FC<{ name: string; isLight?: boolean }> = ({ name,
   );
 };
 
-export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [], education = [], onDownloadResume, onExplore3D }) => {
+export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [], education = [], onDownloadResume }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
-
-  const preload3DAssets = () => {
-    if (typeof window === 'undefined') return;
-    ['/models/personal-office.glb', '/models/sagar-executive-avatar.glb'].forEach((href) => {
-      if (!document.querySelector(`link[href="${href}"]`)) {
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = href;
-        link.as = 'fetch';
-        link.crossOrigin = 'anonymous';
-        document.head.appendChild(link);
-      }
-    });
-  };
   const typingRoles = useMemo(() => {
     return [
       'Data Analyst · Sales Dashboard & BI',
@@ -246,8 +231,8 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
             <StylishNameTitle name={profile.name} isLight={isLight} />
 
             {/* Stable Single Container with Fixed Height & Constant Crisp Rose Color - Never Shifts Layout */}
-            <div className="h-9 sm:h-11 flex items-center justify-center w-full overflow-hidden">
-              <span className={`text-lg sm:text-2xl font-bold tracking-tight whitespace-nowrap ${
+            <div className="min-h-[2.75rem] sm:min-h-[3rem] flex items-center justify-center w-full overflow-hidden">
+              <span className={`text-base sm:text-xl font-bold tracking-tight ${
                 isLight ? 'text-rose-600' : 'text-rose-400'
               }`}>
                 <TypewriterText texts={typingRoles} />
@@ -260,7 +245,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
 
           {/* Photo Avatar + Quick Skills Card */}
           <div className="lg:col-span-5 flex flex-col items-center gap-5 lg:order-2">
-            {/* Professional Portrait with Natural Eye Blink Animation & 3D Tilt */}
+            {/* Professional Portrait with Natural Eye Blink Animation */}
             <ProfessionalPhotoAvatar />
 
             {/* Quick Skills Summary Pill Card below photo */}
@@ -268,25 +253,17 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
               className={`w-full max-w-sm p-4 rounded-2xl border space-y-3.5 transition-all ${
                 isLight
                   ? 'bg-white/90 border-stone-300/80 shadow-md backdrop-blur-md'
-                  : 'bg-transparent border-rose-500/30 backdrop-blur-[12px]'
+                  : 'bg-white/[0.03] border-white/[0.12] backdrop-blur-md'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white font-mono shrink-0 shadow-md"
-                    style={{ background: 'linear-gradient(135deg, #e11d48, #9f1239)' }}
-                  >
-                    SS
-                  </div>
-                  <div className="min-w-0 text-left">
-                    <p className={`font-bold text-sm truncate ${isLight ? 'text-stone-900' : 'text-white'}`}>
-                      {profile.name}
-                    </p>
-                    <p className={`text-[11px] truncate ${isLight ? 'text-stone-600' : 'text-stone-400'}`}>
-                      BCA Graduate · Presidency College
-                    </p>
-                  </div>
+                <div className="min-w-0 text-left">
+                  <p className={`font-bold text-sm truncate ${isLight ? 'text-stone-900' : 'text-white'}`}>
+                    Core Analytics Stack
+                  </p>
+                  <p className={`text-[11px] truncate ${isLight ? 'text-stone-600' : 'text-stone-400'}`}>
+                    BCA Graduate · Presidency College
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 shrink-0 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40">
@@ -337,8 +314,8 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
                 <StylishNameTitle name={profile.name} isLight={isLight} />
 
                 {/* Stable Single Container with Fixed Height & Constant Crisp Rose Color - Never Shifts Layout */}
-                <div className="h-10 md:h-12 flex items-center justify-start w-full overflow-hidden">
-                  <span className={`text-xl sm:text-2xl md:text-3xl font-bold tracking-tight whitespace-nowrap ${
+                <div className="min-h-[2.75rem] md:min-h-[3.25rem] flex items-center justify-start w-full overflow-hidden">
+                  <span className={`text-lg sm:text-xl md:text-2xl font-bold tracking-tight ${
                     isLight ? 'text-rose-600' : 'text-rose-400'
                   }`}>
                     <TypewriterText texts={typingRoles} />
@@ -347,12 +324,14 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
               </div>
             </div>
 
-            {/* Intro text */}
-            <p className={`text-sm sm:text-base md:text-lg leading-relaxed max-w-xl ${
-              isLight ? 'text-stone-700 font-medium' : 'text-stone-300'
-            }`}>
-              {profile.intro}
-            </p>
+            {/* Intro paragraph */}
+            <div className="max-w-xl">
+              <p className={`text-sm sm:text-base md:text-lg leading-relaxed ${
+                isLight ? 'text-stone-700 font-medium' : 'text-stone-300'
+              }`}>
+                {profile.intro}
+              </p>
+            </div>
 
             {/* Meta line */}
             <div className={`flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 text-xs sm:text-sm font-medium ${
@@ -361,29 +340,10 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
               <span>{profile.location}</span>
               <span className={isLight ? 'text-stone-300' : 'text-stone-600'}>·</span>
               <span>Presidency College (BCA 2026)</span>
-              <span className={isLight ? 'text-stone-300' : 'text-stone-600'}>·</span>
-              <span>Data Analytics · Power BI · MySQL · Python</span>
             </div>
 
             {/* Action Buttons - Fully Responsive Mobile, Tablet & Desktop */}
             <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full">
-              {/* Explore 3D Office CTA */}
-              {onExplore3D && (
-                <button
-                  onClick={onExplore3D}
-                  onMouseEnter={preload3DAssets}
-                  className="relative group px-5 sm:px-6 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 overflow-hidden transition-all duration-300 w-full sm:w-auto text-center shrink-0 cursor-pointer active:scale-95 shadow-xl border border-rose-500/50 bg-stone-900/90 text-white hover:border-rose-400 hover:shadow-rose-500/30"
-                  title="Step into the Interactive 3D Executive Office"
-                >
-                  <span className="absolute inset-0 bg-gradient-to-r from-rose-500/25 via-amber-500/15 to-rose-500/25 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                  <Box className="w-4 h-4 text-rose-400 group-hover:rotate-12 transition-transform duration-300" />
-                  <span className="relative z-10 font-bold tracking-tight">Explore 3D Portfolio</span>
-                  <span className="relative z-10 px-1.5 py-0.5 rounded text-[9px] font-mono font-black uppercase bg-rose-500/30 text-rose-300 border border-rose-500/40">
-                    3D
-                  </span>
-                </button>
-              )}
-
               <a
                 href="#projects"
                 onClick={(e) => {
@@ -472,10 +432,10 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
           {statsList.map((stat, i) => (
             <div
               key={i}
-              className={`p-5 rounded-2xl border text-center transition-all hover:scale-105 ${
+              className={`p-5 rounded-2xl border text-center backdrop-blur-md transition-all hover:scale-105 ${
                 isLight
                   ? 'bg-white/85 border-stone-200/90 shadow-sm'
-                  : 'bg-white/[0.03] border-white/[0.08]'
+                  : 'bg-white/[0.025] border-white/[0.11] hover:bg-white/[0.045]'
               }`}
             >
               {stat.icon}

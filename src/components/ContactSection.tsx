@@ -41,7 +41,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
   };
 
   return (
-    <section id="contact" className={`py-20 border-t relative ${
+    <section id="contact" className={`py-20 scroll-mt-20 border-t relative ${
       isLight ? 'border-stone-200' : 'border-white/[0.08]'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -70,10 +70,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
           
           {/* Left Column: Direct Info */}
           <div className="lg:col-span-5 space-y-8">
-            <div className={`p-8 rounded-2xl backdrop-blur-xl border space-y-6 ${
+            <div className={`p-8 rounded-2xl backdrop-blur-md border space-y-6 ${
               isLight
                 ? 'bg-white/95 border-stone-200 text-stone-900 shadow-md'
-                : 'bg-stone-900/35 border-white/[0.08] shadow-2xl'
+                : 'bg-white/[0.03] border-white/[0.12]'
             }`}>
               <h3 className={`text-xl font-bold ${isLight ? 'text-stone-900' : 'text-white'}`}>
                 Contact Information
@@ -88,7 +88,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all group ${
                       isLight
                         ? 'bg-stone-50 hover:bg-rose-50/60 border-stone-200 hover:border-rose-300 text-stone-800'
-                        : 'bg-stone-900/40 hover:bg-rose-500/10 border-white/[0.06] hover:border-rose-500/30 text-stone-200'
+                        : 'bg-white/[0.03] hover:bg-rose-500/10 border-white/[0.09] hover:border-rose-500/35 text-stone-200'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -247,10 +247,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className={`p-8 rounded-2xl backdrop-blur-xl border space-y-6 ${
+              className={`p-8 rounded-2xl backdrop-blur-md border space-y-6 ${
                 isLight
                   ? 'bg-white/95 border-stone-200 text-stone-900 shadow-md'
-                  : 'bg-stone-900/35 border-white/[0.08] shadow-2xl'
+                  : 'bg-white/[0.03] border-white/[0.12]'
               }`}
             >
               <h3 className={`text-xl font-bold ${isLight ? 'text-stone-900' : 'text-white'}`}>
@@ -288,7 +288,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-stone-900/40 border-white/[0.08] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
@@ -308,7 +308,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-stone-900/40 border-white/[0.08] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
@@ -330,7 +330,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-stone-900/40 border-white/[0.08] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>
@@ -349,7 +349,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border transition-all ${
                       isLight
                         ? 'bg-stone-50 border-stone-300 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20'
-                        : 'bg-stone-900/40 border-white/[0.08] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
+                        : 'bg-white/[0.035] border-white/[0.10] text-white placeholder-stone-500 focus:outline-none focus:border-rose-500/50 focus:ring-1 focus:ring-rose-500/30'
                     }`}
                   />
                 </div>

@@ -210,7 +210,7 @@ export const FALLBACK_PROJECTS = [
     project_type: 'Major Project',
     category: 'Full-Stack & Business Intelligence',
     difficulty: 'Advanced',
-    short_description: 'Interactive 3D Data Analytics & Developer portfolio built with React 19, Three.js celestial solar system, MySQL relational database, Express API, and Sarvam AI multilingual voice bot.',
+    short_description: 'Interactive Data Analytics & Developer portfolio built with React 19, MySQL relational database, Express API, interactive dashboards, and Sarvam AI multilingual voice bot.',
     thumbnail_url: '/projects/portfolio-suite.png',
     github_url: 'https://github.com/Sagar99-cmyk',
     live_demo_url: 'https://github.com/Sagar99-cmyk',

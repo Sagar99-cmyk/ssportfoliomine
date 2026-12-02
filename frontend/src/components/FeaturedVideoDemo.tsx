@@ -56,10 +56,10 @@ export const FeaturedVideoDemo: React.FC<FeaturedVideoDemoProps> = ({ isLight = 
 
   return (
     <div
-      className={`relative w-full rounded-3xl overflow-hidden border shadow-xl transition-all duration-300 p-4 sm:p-6 lg:p-7 ${
+      className={`relative w-full rounded-3xl overflow-hidden border shadow-xl backdrop-blur-xl transition-all duration-300 p-4 sm:p-6 lg:p-7 ${
         isLight
           ? 'bg-gradient-to-br from-white via-stone-50 to-rose-50/30 border-stone-200/90 shadow-stone-200/60'
-          : 'bg-gradient-to-br from-[#121217] via-[#0e0e13] to-[#1c0e14] border-rose-500/30 shadow-black/80'
+          : 'bg-white/[0.03] border-rose-500/30 shadow-black/50'
       }`}
     >
       {/* Top Banner Tag */}

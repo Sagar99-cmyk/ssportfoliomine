@@ -365,7 +365,7 @@ export const DEFAULT_PROJECTS: Project[] = [
     projectType: 'Major Project',
     category: 'Full-Stack & Business Intelligence',
     difficulty: 'Advanced',
-    shortDescription: 'Interactive 3D Data Analytics & Developer portfolio built with React 19, Three.js celestial solar system, MySQL relational database, Express API, and Sarvam AI multilingual voice bot.',
+    shortDescription: 'Interactive Data Analytics & Developer portfolio built with React 19, MySQL relational database, Express API, interactive dashboards, and Sarvam AI multilingual voice bot.',
     thumbnailUrl: '/projects/portfolio-suite.png',
     githubUrl: 'https://github.com/Sagar99-cmyk',
     liveDemoUrl: 'https://github.com/Sagar99-cmyk',
@@ -373,19 +373,19 @@ export const DEFAULT_PROJECTS: Project[] = [
     featured: true,
     dateCreated: '2026-04-01',
     technologies: ['React', 'MySQL', 'JavaScript', 'TailwindCSS'],
-    skills: ['Portfolio Design', '3D Three.js', 'MySQL CMS', 'Full-Stack Architecture'],
+    skills: ['Portfolio Design', 'Data Analytics UI', 'MySQL CMS', 'Full-Stack Architecture'],
     caseStudy: {
       overview: 'Modern high-performance developer portfolio showcasing analytics capstones, academic milestones, and an authenticated content management dashboard.',
       businessProblem: 'Standard static portfolios fail to demonstrate real-time database management, analytics acumen, or dynamic CRUD capabilities.',
       datasetInfo: 'Relational MySQL database managing portfolio metrics, skills, projects, achievements, and incoming employer inquiries.',
       dataCleaningPrep: 'Database schema normalization with PBKDF2 credential hashing, foreign keys, and automated seed fallbacks.',
-      methodology: 'React 19 single-page application with Three.js WebGL visual effects, Express REST backend, and resilient offline fallbacks.',
+      methodology: 'React 19 single-page application with WebGL ambient effects, Express REST backend, and resilient offline fallbacks.',
       keyFindings: [
         'Instant zero-flash rendering with resilient built-in defaults.',
         'Integrated administrative CMS allowing live edits to skills, projects, and bio without redeploying code.'
       ],
       recommendations: ['Enable automatic PDF export of user-customized resumes.'],
-      limitations: 'Requires WebGL-compatible hardware acceleration for 3D celestial animations.'
+      limitations: 'Works across all modern desktop and mobile browsers with progressive fallback support.'
     }
   }
 ];

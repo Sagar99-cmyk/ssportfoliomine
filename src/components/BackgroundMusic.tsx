@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { Volume2, VolumeX, ChevronLeft, ChevronRight, Music2 } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { Volume2, VolumeX, Music2 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export interface MusicTrackMeta {
   id: string;
@@ -41,7 +42,7 @@ class MultiTrackAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private isRunning = false;
-  private isMuted = false;
+  private isMuted = true;
   private trackIndex = 0;
   private chordIndex = 0;
   private patternIndex = 0;
@@ -276,15 +277,17 @@ class MultiTrackAudioEngine {
 export const globalAudioEngine = new MultiTrackAudioEngine();
 
 /**
- * Interactive Music Control Widget:
- * - Click `<` or `>` arrows to switch music tracks smoothly
- * - Tap center button to Mute/Unmute
- * - Long-press (> 450ms) center button to change/pick track anytime
+ * Interactive Icon-Only Music Control Button:
+ * - Starts muted by default on initial load
+ * - Tap once to unmute/play or mute ambient audio (shows icon only)
+ * - Long-press (> 450ms) to pick from curated tracks
  */
-export const SoundButton: React.FC<{ className?: string; showSwitcher?: boolean }> = ({
+export const SoundButton: React.FC<{ className?: string; showSwitcher?: boolean; tone?: 'auto' | 'dark' | 'light' }> = ({
   className = '',
-  showSwitcher = true,
+  tone = 'auto',
 }) => {
+  const { theme } = useTheme();
+  const isLight = tone === 'light' ? true : tone === 'dark' ? false : theme === 'light';
   const [muted, setMuted] = useState(globalAudioEngine.getIsMuted());
   const [trackInfo, setTrackInfo] = useState(globalAudioEngine.getTrackInfo());
   const [showMenu, setShowMenu] = useState(false);
@@ -297,19 +300,8 @@ export const SoundButton: React.FC<{ className?: string; showSwitcher?: boolean 
       setTrackInfo(globalAudioEngine.getTrackInfo());
     };
     const unsub = globalAudioEngine.subscribe(sync);
-
-    const onFirstGesture = () => {
-      globalAudioEngine.start();
-      window.removeEventListener('click', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
-    };
-    window.addEventListener('click', onFirstGesture);
-    window.addEventListener('keydown', onFirstGesture);
-
     return () => {
       unsub();
-      window.removeEventListener('click', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
     };
   }, []);
 
@@ -336,51 +328,31 @@ export const SoundButton: React.FC<{ className?: string; showSwitcher?: boolean 
   };
 
   return (
-    <div className={`relative inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-stone-900/80 backdrop-blur-md p-0.5 shadow-sm ${className}`}>
-      {showSwitcher && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            globalAudioEngine.prevTrack();
-          }}
-          title="Previous Music Track"
-          className="p-1.5 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Previous music track"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-        </button>
-      )}
-
+    <div className={`relative inline-flex items-center ${className}`}>
       <button
+        type="button"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onClick={handleCenterClick}
-        title={`${muted ? 'Unmute' : 'Mute'} · Track: ${trackInfo.track.title} (Long-press to pick track)`}
-        className={`px-2.5 py-1.5 rounded-full text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer select-none ${
-          muted ? 'text-stone-400 hover:text-white' : 'text-rose-300 hover:text-rose-200 bg-rose-500/15'
+        title={muted ? 'Unmute Ambient Music' : 'Mute Ambient Music'}
+        className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-150 cursor-pointer select-none touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 ${
+          isLight
+            ? (muted
+                ? 'bg-transparent hover:bg-[#9a5534]/10 text-[#6a5f55] border-[#9a5534]/25'
+                : 'bg-[#9a5534]/12 hover:bg-[#9a5534]/20 text-[#8a4829] border-[#9a5534]/35')
+            : (muted
+                ? 'bg-transparent hover:bg-white/10 text-stone-300 border-white/15'
+                : 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-rose-500/45')
         }`}
-        aria-label="Toggle music mute or long press to switch track"
+        aria-label={muted ? 'Unmute background music' : 'Mute background music'}
       >
-        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 animate-pulse" />}
-        <span className="hidden sm:inline text-[11px] font-medium max-w-[100px] truncate">
-          {muted ? 'Muted' : trackInfo.track.title}
-        </span>
+        {muted ? (
+          <VolumeX className="w-4 h-4 shrink-0" />
+        ) : (
+          <Volume2 className="w-4 h-4 shrink-0" />
+        )}
       </button>
-
-      {showSwitcher && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            globalAudioEngine.nextTrack();
-          }}
-          title="Next Music Track"
-          className="p-1.5 rounded-full text-stone-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Next music track"
-        >
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
-      )}
 
       {/* Long-Press Track Picker Dropdown */}
       {showMenu && (

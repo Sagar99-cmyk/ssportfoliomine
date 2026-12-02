@@ -14,7 +14,7 @@ interface Sagar3DModelCanvasProps {
 export const Sagar3DModelCanvas: React.FC<Sagar3DModelCanvasProps> = ({
   className = '',
   sizeClassName = 'w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80',
-  modelUrl = '/models/sagar-avatar.glb',
+  modelUrl = '/models/sagar-executive-avatar.glb',
 }) => {
   const [avatarMode, setAvatarMode] = useState<'3d' | 'photo'>('3d');
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);

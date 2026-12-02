@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { Project } from '../types';
 import { getTechLogo, hasTechLogo } from './TechLogos';
+import { resolveImageUrl } from '../services/api';
+import { getRelatedProjectImage } from '../utils/projectImages';
 
 interface CaseStudyModalProps {
   project: Project | null;
@@ -29,17 +31,25 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (project) {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
-    }
-  }, [project]);
+    if (!project) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [project, onClose]);
 
   if (!project) return null;
 
   const { caseStudy } = project;
+  const projectCover = resolveImageUrl(project.thumbnailUrl, project);
+  const relatedFallback = getRelatedProjectImage(project);
 
   const handleCopyCode = (code: string, index: number) => {
     navigator.clipboard.writeText(code);
@@ -48,11 +58,17 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-5xl max-h-[92vh] bg-stone-950/95 border border-white/10 rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col my-auto text-stone-200">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fadeIn"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-5xl max-h-[92vh] bg-black/55 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col my-auto text-stone-200"
+      >
         
         {/* Sticky Header Bar */}
-        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-stone-950/90 backdrop-blur-xl shrink-0">
+        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/45 backdrop-blur-xl shrink-0">
           <div className="space-y-1 pr-4 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">
@@ -73,8 +89,9 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
 
           <button
             onClick={onClose}
-            className="p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-stone-400 hover:text-white transition-all shrink-0 cursor-pointer"
+            className="p-2.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-stone-300 hover:text-white transition-all shrink-0 cursor-pointer touch-manipulation"
             aria-label="Close Case Study"
+            title="Close (Esc)"
           >
             <X className="w-5 h-5" />
           </button>
@@ -82,6 +99,32 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
 
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-8 space-y-8 overflow-y-auto leading-relaxed text-sm">
+
+          {/* Visual Project Banner */}
+          <div className="relative w-full h-48 sm:h-64 rounded-2xl overflow-hidden border border-white/10 bg-stone-900 shadow-lg">
+            <img
+              src={projectCover}
+              alt={project.title}
+              className="w-full h-full object-cover object-center"
+              onError={(e) => {
+                const img = e.target as HTMLImageElement;
+                if (img.dataset.fallbackApplied) return;
+                img.dataset.fallbackApplied = '1';
+                img.src = relatedFallback;
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent pointer-events-none" />
+            <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-stone-200 border border-white/10">
+                {project.category}
+              </span>
+              {project.dateCreated && (
+                <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-stone-400 border border-white/10">
+                  {project.dateCreated}
+                </span>
+              )}
+            </div>
+          </div>
           
           {/* Quick Action Banner: Tech Stack & Live Links */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -14,12 +14,10 @@ import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { PortalWelcomeScreen } from './components/PortalWelcomeScreen';
 import { StitchLightBackground } from './components/StitchLightBackground';
 import { ExecutiveLightPortfolio } from './components/ExecutiveLightPortfolio';
-import { api } from './services/api';
-
-const OfficeWorldView = React.lazy(() => import('./components/3d/OfficeWorldView'));
+import { Home, Cpu, FolderGit2, FileText, Send } from 'lucide-react';
+import { api, subscribePortfolioSync } from './services/api';
 import { Profile, Skill, Project, Education, Achievement } from './types';
 import {
   DEFAULT_PROFILE,
@@ -171,15 +169,9 @@ const AdminPortalApp: React.FC = () => {
 
 const PortfolioContent: React.FC = () => {
   const { theme } = useTheme();
-  const isInitial3D =
-    typeof window !== 'undefined' &&
-    (window.location.hash === '#3d' ||
-      window.location.pathname === '/3d' ||
-      window.location.pathname === '/portfolio/3d');
 
   // State
-  const [hasEntered, setHasEntered] = useState<boolean>(isInitial3D);
-  const [hasEntered3DPortal, setHasEntered3DPortal] = useState<boolean>(false);
+  const [hasEntered, setHasEntered] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [skills, setSkills] = useState<Skill[]>(DEFAULT_SKILLS);
   const [projects, setProjects] = useState<Project[]>(DEFAULT_PROJECTS);
@@ -189,54 +181,29 @@ const PortfolioContent: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 3D Office Exploration Mode State
-  const [is3DView, setIs3DView] = useState<boolean>(isInitial3D);
-
-  useEffect(() => {
-    const handleUrlChange = () => {
-      const active3D =
-        window.location.hash === '#3d' ||
-        window.location.pathname === '/3d' ||
-        window.location.pathname === '/portfolio/3d';
-      setIs3DView(active3D);
-    };
-    window.addEventListener('hashchange', handleUrlChange);
-    window.addEventListener('popstate', handleUrlChange);
-    return () => {
-      window.removeEventListener('hashchange', handleUrlChange);
-      window.removeEventListener('popstate', handleUrlChange);
-    };
-  }, []);
-
-  const handleEnter3DView = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('portfolio_scroll_pos', window.scrollY.toString());
-      window.location.hash = '#3d';
-    }
-    setHasEntered3DPortal(false);
-    setIs3DView(true);
-  };
-
-  const handleBackToDashboard = () => {
-    setHasEntered3DPortal(false);
-    if (typeof window !== 'undefined') {
-      if (window.location.hash === '#3d') {
-        history.pushState('', document.title, window.location.pathname + window.location.search);
-      }
-      setIs3DView(false);
-      const savedPos = sessionStorage.getItem('portfolio_scroll_pos');
-      if (savedPos) {
-        setTimeout(() => {
-          window.scrollTo({ top: parseInt(savedPos, 10), behavior: 'instant' });
-        }, 50);
-      }
-    } else {
-      setIs3DView(false);
-    }
-  };
-
   useEffect(() => {
     fetchPortfolioData();
+
+    let lastSyncAt = Date.now();
+    const triggerSilentSync = () => {
+      const now = Date.now();
+      if (now - lastSyncAt < 2000) return;
+      lastSyncAt = now;
+      fetchPortfolioData(true);
+    };
+
+    const unsubscribeSync = subscribePortfolioSync(() => {
+      lastSyncAt = Date.now();
+      fetchPortfolioData(true);
+    });
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        triggerSilentSync();
+      }
+    };
+    window.addEventListener('focus', triggerSilentSync);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     // Global shortcut Ctrl+Shift+A or Cmd+Shift+A to open dedicated admin panel
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -250,6 +217,9 @@ const PortfolioContent: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      unsubscribeSync();
+      window.removeEventListener('focus', triggerSilentSync);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -347,49 +317,15 @@ const PortfolioContent: React.FC = () => {
     );
   }
 
-  // 3D Interactive Office Exploration Mode (starts with 3D Red Portal Welcome Gateway)
-  if (is3DView) {
-    if (!hasEntered3DPortal) {
-      return (
-        <div className="min-h-screen relative bg-[#050507] text-[#f5f0eb]">
-          <PortalWelcomeScreen
-            onEnter={() => setHasEntered3DPortal(true)}
-            onBack={handleBackToDashboard}
-          />
-        </div>
-      );
-    }
-
-    return (
-      <React.Suspense
-        fallback={
-          <div className="w-screen h-screen flex flex-col items-center justify-center bg-[#07080b] text-white">
-            <div className="w-12 h-12 rounded-full border-2 border-rose-500 border-t-transparent animate-spin mb-4" />
-            <p className="font-mono text-xs text-stone-400">Loading 3D Executive Office...</p>
-          </div>
-        }
-      >
-        <OfficeWorldView
-          profile={profile || DEFAULT_PROFILE}
-          skills={skills.length > 0 ? skills : DEFAULT_SKILLS}
-          projects={projects.length > 0 ? projects : DEFAULT_PROJECTS}
-          education={education.length > 0 ? education : DEFAULT_EDUCATION}
-          achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
-          onBackToDashboard={handleBackToDashboard}
-        />
-      </React.Suspense>
-    );
-  }
-
   // When Light Mode is active, render the dedicated Stitch Light Portfolio matching screen c46cca94309749f090e872abba44ee83
   if (theme === 'light') {
     return (
       <motion.div
         key="executive-light-root"
-        initial={{ opacity: 0, scale: 0.985, filter: 'blur(8px)' }}
-        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full"
+        initial={{ opacity: 0, y: 3 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.1, ease: 'easeOut' }}
+        className="w-full overflow-x-hidden"
       >
         <ExecutiveLightPortfolio
           profile={profile || DEFAULT_PROFILE}
@@ -398,7 +334,6 @@ const PortfolioContent: React.FC = () => {
           education={education.length > 0 ? education : DEFAULT_EDUCATION}
           achievements={achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS}
           onDownloadResume={handleDownloadResume}
-          onExplore3D={handleEnter3DView}
         />
       </motion.div>
     );
@@ -407,16 +342,16 @@ const PortfolioContent: React.FC = () => {
   return (
     <motion.div
       key="executive-dark-root"
-      initial={{ opacity: 0, scale: 0.985, filter: 'blur(8px)' }}
-      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-      className="min-h-screen relative transition-colors duration-500"
+      initial={{ opacity: 0, y: 3 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.1, ease: 'easeOut' }}
+      className="min-h-screen relative overflow-x-hidden transition-colors duration-150 pb-16 md:pb-0"
       style={{
-        background: '#09090b',
-        color: '#e2e8f0',
+        background: 'transparent',
+        color: '#f4f1e8',
       }}
     >
-      {/* 3D Animated Background in Dark Mode: ThreeDataBackground (3D particle grid) */}
+      {/* Clean ambient background (Dark Mode) */}
       <ThreeDataBackground isDark={true} />
 
       {/* Main Content */}
@@ -434,7 +369,6 @@ const PortfolioContent: React.FC = () => {
               projects={projects}
               education={education}
               onDownloadResume={handleDownloadResume}
-              onExplore3D={handleEnter3DView}
             />
           )}
           <SkillsSection skills={skills.length > 0 ? skills : DEFAULT_SKILLS} />
@@ -458,6 +392,32 @@ const PortfolioContent: React.FC = () => {
         {/* Footer with Newsletter and Live Links */}
         <Footer profile={profile} />
       </div>
+
+      {/* Fast Mobile Quick Navigation Dock (matches Light Mode ease of tapping) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed bottom-0 inset-x-0 z-40 px-4 py-2 flex items-center justify-around md:hidden backdrop-blur-2xl border-t bg-black/35 border-white/15 text-stone-300"
+        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      >
+        {[
+          { href: '#', icon: <Home className="w-4 h-4" />, label: 'Top' },
+          { href: '#skills', icon: <Cpu className="w-4 h-4" />, label: 'Skills' },
+          { href: '#projects', icon: <FolderGit2 className="w-4 h-4" />, label: 'Projects', highlight: true },
+          { href: '#resume', icon: <FileText className="w-4 h-4" />, label: 'Resume' },
+          { href: '#contact', icon: <Send className="w-4 h-4" />, label: 'Contact' },
+        ].map((item) => (
+          <a
+            key={item.label}
+            href={item.href}
+            className={`flex flex-col items-center gap-0.5 text-[10px] font-mono font-semibold py-1 px-2 touch-manipulation transition-colors ${
+              item.highlight ? 'text-rose-400' : 'hover:text-white'
+            }`}
+          >
+            {item.icon}
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </nav>
     </motion.div>
   );
 };

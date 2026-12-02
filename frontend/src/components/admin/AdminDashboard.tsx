@@ -74,7 +74,8 @@ import {
   SystemMetrics,
   AppearanceSettings,
 } from '../../types';
-import { api, resolveImageUrl } from '../../services/api';
+import { api, resolveImageUrl, broadcastPortfolioSync } from '../../services/api';
+import { CURATED_PROJECT_IMAGES, getRelatedProjectImage, getRandomProjectImage } from '../../utils/projectImages';
 import { getTechLogo } from '../TechLogos';
 import { ThreeDataBackground } from '../ThreeDataBackground';
 import { playNotificationChime } from '../../utils/soundAlert';
@@ -565,18 +566,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
     e.preventDefault();
     if (!editingProject?.title) return;
 
+    const resolvedThumb =
+      editingProject.thumbnailUrl && editingProject.thumbnailUrl.trim()
+        ? editingProject.thumbnailUrl.trim()
+        : getRelatedProjectImage(editingProject);
+
+    const payload: Partial<Project> = {
+      ...editingProject,
+      thumbnailUrl: resolvedThumb,
+    };
+
     try {
       if (editingProject.id) {
-        const updated = await api.updateProject(editingProject.id, editingProject);
+        const updated = await api.updateProject(editingProject.id, payload);
         setProjects(prev => prev.map(p => (p.id === editingProject.id ? updated : p)));
-        showToast('Project updated successfully.', 'success');
+        showToast('Project & image updated successfully.', 'success');
       } else {
         const created = await api.createProject({
-          ...editingProject,
-          category: editingProject.category || 'Business Intelligence',
-          difficulty: editingProject.difficulty || 'Advanced',
-          technologies: editingProject.technologies || ['Power BI', 'SQL'],
-          caseStudy: editingProject.caseStudy || {
+          ...payload,
+          category: payload.category || 'Business Intelligence',
+          difficulty: payload.difficulty || 'Advanced',
+          technologies: payload.technologies || ['Power BI', 'SQL'],
+          caseStudy: payload.caseStudy || {
             overview: 'New case study overview...',
             businessProblem: 'Core business problem statement...',
             datasetInfo: 'Dataset description...',
@@ -590,6 +601,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
         setProjects(prev => [created, ...prev]);
         showToast('New project created successfully in MySQL.', 'success');
       }
+      broadcastPortfolioSync('projects');
       setEditingProject(null);
       setProjectSubTab('list');
       setProjectFileName('');
@@ -1364,13 +1376,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const freshProjects = await api.getProjects();
+                        setProjects(freshProjects);
+                        showToast(`Fetched ${freshProjects.length} latest projects from server.`, 'success');
+                      } catch (err: any) {
+                        showToast('Failed to fetch projects: ' + err.message, 'error');
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[#0d101a] text-stone-300 hover:text-white border border-white/[0.1] hover:border-rose-500/40 transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation"
+                    title="Fetch latest projects & images from database"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Fetch Latest</span>
+                  </button>
+
                   <button
                     onClick={() => {
                       setProjectSubTab('list');
                       setEditingProject(null);
                     }}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer touch-manipulation ${
                       projectSubTab === 'list'
                         ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.2)]'
                         : 'bg-[#0d101a] text-stone-400 hover:text-white border border-white/[0.08]'
@@ -1395,7 +1425,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         githubUrl: 'https://github.com/Sagar99-cmyk',
                         liveDemoUrl: '',
                         linkedinUrl: 'https://linkedin.com/in/sagarsingh2005',
-                        thumbnailUrl: '',
+                        thumbnailUrl: getRandomProjectImage(),
                         caseStudy: {
                           overview: '',
                           businessProblem: '',
@@ -1496,20 +1526,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             <tr key={p.id} className="hover:bg-white/[0.03] transition-colors">
                               <td className="p-3 font-semibold">
                                 <div className="flex items-center gap-3">
-                                  {p.thumbnailUrl ? (
-                                    <img
-                                      src={resolveImageUrl(p.thumbnailUrl)}
-                                      alt=""
-                                      className="w-12 h-8 object-cover rounded-lg border border-white/[0.1] shrink-0 shadow-sm"
-                                      onError={(e) => {
-                                        (e.target as HTMLImageElement).src = '/projects/sales-dashboard.png';
-                                      }}
-                                    />
-                                  ) : (
-                                    <div className="w-12 h-8 rounded-lg bg-[#080a11] border border-white/[0.08] flex items-center justify-center text-stone-500 shrink-0">
-                                      <ImageIcon className="w-4 h-4 text-stone-600" />
-                                    </div>
-                                  )}
+                                  <img
+                                    src={resolveImageUrl(p.thumbnailUrl, p)}
+                                    alt={p.title}
+                                    className="w-14 h-9 object-cover rounded-lg border border-white/[0.12] shrink-0 shadow-sm bg-stone-950"
+                                    onError={(e) => {
+                                      const img = e.target as HTMLImageElement;
+                                      if (img.dataset.fallbackApplied) return;
+                                      img.dataset.fallbackApplied = '1';
+                                      img.src = getRelatedProjectImage(p);
+                                    }}
+                                  />
                                   <div className="space-y-0.5">
                                     <span className="text-white font-bold block truncate max-w-[200px]">{p.title}</span>
                                     <span className="text-[10px] font-mono text-stone-500">ID: {p.id}</span>
@@ -1725,48 +1752,72 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     </div>
 
                     {/* Project Thumbnail / Photo Upload Section */}
-                    <div className="p-4 rounded-xl bg-[#080a11] border border-white/[0.08] space-y-3">
-                      <div className="flex items-center justify-between">
+                    <div className="p-4 rounded-xl bg-[#080a11] border border-white/[0.08] space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                           <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Project Thumbnail / Screenshot Photo</span>
+                          <span>Project Thumbnail / Cover Image</span>
                         </span>
-                        {editingProject.thumbnailUrl && (
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
                               setProjectFileName('');
-                              setEditingProject({ ...editingProject, thumbnailUrl: '' });
+                              const nextUrl = getRandomProjectImage(editingProject.thumbnailUrl);
+                              setEditingProject({ ...editingProject, thumbnailUrl: nextUrl });
                             }}
-                            className="text-[10px] font-mono text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer touch-manipulation transition-colors"
                           >
-                            Remove Photo
+                            <RefreshCw className="w-3 h-3" />
+                            <span>Random Cover</span>
                           </button>
-                        )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProjectFileName('');
+                              const matchedUrl = getRelatedProjectImage(editingProject);
+                              setEditingProject({ ...editingProject, thumbnailUrl: matchedUrl });
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer touch-manipulation transition-colors"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>Match to Project</span>
+                          </button>
+
+                          {editingProject.thumbnailUrl && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProjectFileName('');
+                                setEditingProject({ ...editingProject, thumbnailUrl: '' });
+                              }}
+                              className="text-[10px] font-mono text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                         {/* Image Preview */}
-                        <div className="md:col-span-4 h-32 rounded-xl overflow-hidden border border-white/[0.1] bg-[#05070c] flex items-center justify-center relative group">
-                          {editingProject.thumbnailUrl ? (
-                            <img
-                              src={resolveImageUrl(editingProject.thumbnailUrl)}
-                              alt="Project Preview"
-                              className="w-full h-full object-cover object-center"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = '/projects/sales-dashboard.png';
-                              }}
-                            />
-                          ) : (
-                            <div className="text-center p-2 text-stone-500 space-y-1">
-                              <ImageIcon className="w-6 h-6 mx-auto text-stone-600" />
-                              <p className="text-[10px] font-mono">No Image Uploaded</p>
-                            </div>
-                          )}
+                        <div className="md:col-span-5 h-36 rounded-xl overflow-hidden border border-white/[0.12] bg-[#05070c] flex items-center justify-center relative group">
+                          <img
+                            src={resolveImageUrl(editingProject.thumbnailUrl, editingProject)}
+                            alt="Project Preview"
+                            className="w-full h-full object-cover object-center"
+                            onError={(e) => {
+                              const img = e.target as HTMLImageElement;
+                              if (img.dataset.fallbackApplied) return;
+                              img.dataset.fallbackApplied = '1';
+                              img.src = getRelatedProjectImage(editingProject);
+                            }}
+                          />
                         </div>
 
                         {/* Upload Controls */}
-                        <div className="md:col-span-8 space-y-2.5">
+                        <div className="md:col-span-7 space-y-2.5">
                           <div>
                             <label className="text-[10px] font-mono text-stone-400 block mb-1">
                               Upload File from Computer (PNG, JPG, WebP)
@@ -1780,16 +1831,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                                 setProjectFileName(file.name);
                                 setIsUploadingThumbnail(true);
                                 try {
-                                  // Compress/resize client-side for resilient data storage and instant preview
-                                  const dataUrl = await compressImage(file, 1280, 0.85);
+                                  const dataUrl = await compressImage(file, 960, 0.82);
                                   setEditingProject((prev) => ({ ...prev, thumbnailUrl: dataUrl }));
                                   setProjectFileName(file.name);
 
-                                  // Also upload to server in background
                                   try {
-                                    await api.uploadImage(dataUrl, file.name);
+                                    const uploadRes = await api.uploadImage(dataUrl, file.name);
+                                    if (uploadRes?.url) {
+                                      setEditingProject((prev) => ({ ...prev, thumbnailUrl: uploadRes.url }));
+                                      setProjectFileName(uploadRes.filename || file.name);
+                                      showToast(`Uploaded "${uploadRes.filename || file.name}" to server!`, 'success');
+                                    }
                                   } catch (uploadErr) {
-                                    console.warn('Backend upload background notice:', uploadErr);
+                                    console.warn('Backend upload fallback (using embedded optimized preview):', uploadErr);
+                                    showToast('Attached optimized image directly for saving.', 'info');
                                   }
                                 } catch (err: any) {
                                   console.warn('Image processing fallback:', err);
@@ -1807,43 +1862,65 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             )}
                           </div>
 
-                          {/* Displays File Name ONLY - Never URL */}
+                          {/* Displays Current Image Source / File Name */}
                           <div>
                             <label className="text-[10px] font-mono text-stone-400 block mb-1">
-                              Attached File Name
+                              Current Cover Image Path or URL
                             </label>
                             <div className="relative flex items-center">
                               <input
                                 type="text"
-                                readOnly
-                                value={projectFileName || getProjectThumbnailDisplayName(editingProject.thumbnailUrl)}
-                                placeholder="No file chosen yet"
-                                className="w-full p-2 text-xs rounded-lg bg-[#090c14] border border-white/[0.1] text-emerald-300 placeholder:text-stone-600 font-mono font-medium"
+                                value={editingProject.thumbnailUrl?.startsWith('data:') ? 'Uploaded image (embedded data URL)' : (editingProject.thumbnailUrl || '')}
+                                onChange={e => {
+                                  setProjectFileName('');
+                                  setEditingProject({ ...editingProject, thumbnailUrl: e.target.value });
+                                }}
+                                placeholder="/projects/sales-dashboard.png or https://..."
+                                className="w-full p-2 pr-20 text-xs rounded-lg bg-[#090c14] border border-white/[0.1] text-emerald-300 placeholder:text-stone-600 font-mono font-medium outline-none focus:border-amber-500/50"
                               />
                               {(projectFileName || editingProject.thumbnailUrl) && (
-                                <span className="absolute right-2.5 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                                  Attached
+                                <span className="absolute right-2 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                  Active
                                 </span>
                               )}
                             </div>
                           </div>
+                        </div>
+                      </div>
 
-                          {/* Optional External Image URL Accordion */}
-                          <details className="text-[10px] font-mono text-stone-500 pt-1">
-                            <summary className="cursor-pointer hover:text-stone-300">
-                              Or use external image link (optional)
-                            </summary>
-                            <input
-                              type="text"
-                              value={editingProject.thumbnailUrl?.startsWith('data:') ? '' : editingProject.thumbnailUrl || ''}
-                              onChange={e => {
-                                setProjectFileName('');
-                                setEditingProject({ ...editingProject, thumbnailUrl: e.target.value });
-                              }}
-                              placeholder="https://example.com/screenshot.png"
-                              className="w-full mt-1.5 p-2 text-xs rounded-lg bg-[#090c14] border border-white/[0.1] text-stone-100 placeholder:text-stone-600 font-mono"
-                            />
-                          </details>
+                      {/* Quick 1-Click Curated Cover Gallery */}
+                      <div className="space-y-1.5 pt-2 border-t border-white/[0.06]">
+                        <span className="text-[10px] font-mono text-stone-400 block">
+                          Or Pick a Project-Related Curated Cover (1-Click):
+                        </span>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {CURATED_PROJECT_IMAGES.map((preset) => {
+                            const isSelected = editingProject.thumbnailUrl === preset.url;
+                            return (
+                              <button
+                                key={preset.id}
+                                type="button"
+                                onClick={() => {
+                                  setProjectFileName('');
+                                  setEditingProject({ ...editingProject, thumbnailUrl: preset.url });
+                                }}
+                                className={`group relative rounded-lg overflow-hidden border text-left transition-all cursor-pointer touch-manipulation ${
+                                  isSelected
+                                    ? 'border-rose-500 ring-2 ring-rose-500/40'
+                                    : 'border-white/10 hover:border-amber-400/60'
+                                }`}
+                              >
+                                <img
+                                  src={preset.url}
+                                  alt={preset.label}
+                                  className="w-full h-14 object-cover object-center group-hover:scale-105 transition-transform duration-150"
+                                />
+                                <div className="px-2 py-1 bg-[#05070c]/95 text-[9px] font-mono text-stone-300 truncate">
+                                  {preset.label}
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

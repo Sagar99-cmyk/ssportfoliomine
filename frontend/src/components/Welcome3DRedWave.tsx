@@ -206,8 +206,10 @@ function createSolarNucleusTexture(): THREE.CanvasTexture {
  * - Surrounding 1,600 deep stars + gently orbiting/drifting cosmic stardust
  * - Interactive Drag-to-Orbit (`OrbitControls`) + smooth pointer parallax
  */
-export const Welcome3DRedWave: React.FC = () => {
+export const Welcome3DRedWave: React.FC<{ isEntering?: boolean }> = ({ isEntering = false }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isEnteringRef = useRef(isEntering);
+  isEnteringRef.current = isEntering;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -220,9 +222,10 @@ export const Welcome3DRedWave: React.FC = () => {
     scene.background = new THREE.Color(0x05060c);
     scene.fog = new THREE.FogExp2(0x05060c, 0.0022);
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(62, width / height, 0.1, 1000);
     const baseCamDist = width < 768 ? 56 : 46;
-    camera.position.set(0, 19, baseCamDist);
+    // Start far back for a short 3D cinematic fly-through intro sequence
+    camera.position.set(-22, 36, baseCamDist + 46);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -246,13 +249,13 @@ export const Welcome3DRedWave: React.FC = () => {
     controls.target.set(0, -1.5, 0);
     controls.update();
 
-    // Lighting for central glowing core
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
-    const corePointLight = new THREE.PointLight(0xfef08a, 3.5, 95, 1.4);
+    // Lighting for central crystalline centerpiece
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+    const corePointLight = new THREE.PointLight(0x38bdf8, 3.2, 95, 1.4);
     corePointLight.position.set(0, 0, 0);
     scene.add(corePointLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.1);
+    const rimLight = new THREE.DirectionalLight(0xf43f5e, 1.4);
     rimLight.position.set(18, 28, -20);
     scene.add(rimLight);
 
@@ -267,15 +270,15 @@ export const Welcome3DRedWave: React.FC = () => {
     const universeDome = new THREE.Mesh(domeGeo, domeMat);
     scene.add(universeDome);
 
-    // 2. Hybrid Milky Way 4-Arm Spiral Galaxy (24,000 luminous particles)
+    // 2. Hybrid Milky Way 4-Arm Spiral Galaxy (24,000 luminous particles: Pearl White -> Rose -> Violet -> Ice Cyan)
     const galaxyGroup = new THREE.Group();
-    galaxyGroup.position.set(0, -2.5, 0);
+    galaxyGroup.position.set(0, -1.5, 0);
     galaxyGroup.rotation.x = 0.32;
     galaxyGroup.rotation.z = -0.14;
     scene.add(galaxyGroup);
 
-    const starSpriteTex = createStarSpriteTexture('#ffffff', 'rgba(255, 224, 150, 0.75)');
-    const coronaSpriteTex = createStarSpriteTexture('rgba(255, 245, 200, 0.85)', 'rgba(244, 63, 94, 0.35)');
+    const starSpriteTex = createStarSpriteTexture('#ffffff', 'rgba(186, 230, 253, 0.75)');
+    const coronaSpriteTex = createStarSpriteTexture('rgba(224, 242, 254, 0.78)', 'rgba(244, 63, 94, 0.36)');
 
     const particleCount = 24000;
     const galGeo = new THREE.BufferGeometry();
@@ -286,8 +289,8 @@ export const Welcome3DRedWave: React.FC = () => {
     const maxRadius = 38.0;
     const coreRadius = 4.6;
 
-    const colorCore = new THREE.Color(0xfef08a);
-    const colorAmber = new THREE.Color(0xf59e0b);
+    const colorCore = new THREE.Color(0xf8fafc);
+    const colorAmber = new THREE.Color(0x38bdf8);
     const colorRose = new THREE.Color(0xf43f5e);
     const colorViolet = new THREE.Color(0xa855f7);
     const colorCyan = new THREE.Color(0x38bdf8);
@@ -343,46 +346,16 @@ export const Welcome3DRedWave: React.FC = () => {
     const galaxyPoints = new THREE.Points(galGeo, galMat);
     galaxyGroup.add(galaxyPoints);
 
-    // 3. Central Pulsing Galactic Core Sphere (`SimplexNoise` Living Star Core) + Volumetric Corona Halo
-    const nucleusBaseR = 2.65;
-    const nucleusGeo = new THREE.IcosahedronGeometry(nucleusBaseR, 6);
-    const nucleusPosAttr = nucleusGeo.attributes.position;
-    const baseCoreVerts = Float32Array.from(nucleusPosAttr.array);
-    const coreVertCount = nucleusPosAttr.count;
-
-    const nucleusTex = createSolarNucleusTexture();
-    const nucleusMat = new THREE.MeshStandardMaterial({
-      map: nucleusTex,
-      roughness: 0.38,
-      metalness: 0.15,
-      emissive: new THREE.Color(0xf59e0b),
-      emissiveIntensity: 0.55,
-    });
-    const nucleusMesh = new THREE.Mesh(nucleusGeo, nucleusMat);
-    galaxyGroup.add(nucleusMesh);
-
-    // Optional async texture upgrade if reachable
-    const texLoader = new THREE.TextureLoader();
-    texLoader.crossOrigin = 'anonymous';
-    texLoader.load(
-      'https://i.ibb.co/hcN2qXk/star-nc8wkw.jpg',
-      (tex) => {
-        nucleusMat.map = tex;
-        nucleusMat.needsUpdate = true;
-      },
-      undefined,
-      () => {}
-    );
-
+    // 3. Pure Open Cosmic Center (No central object — pure spiral stars & slow-motion snow)
     const coronaSpriteMat = new THREE.SpriteMaterial({
       map: coronaSpriteTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.16,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const coronaSprite = new THREE.Sprite(coronaSpriteMat);
-    coronaSprite.scale.set(14.5, 14.5, 1);
+    coronaSprite.scale.set(14.0, 14.0, 1);
     galaxyGroup.add(coronaSprite);
 
     // 4. Deep Surrounding 360° Cosmos Starfield & Slow Drifting Warp Stars
@@ -443,9 +416,9 @@ export const Welcome3DRedWave: React.FC = () => {
     const warpMat = new THREE.PointsMaterial({
       size: 0.85,
       map: starSpriteTex,
-      color: 0xfef3c7,
+      color: 0xe0f2fe,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.82,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -456,45 +429,56 @@ export const Welcome3DRedWave: React.FC = () => {
     const tmpVec = new THREE.Vector3();
     const clock = new THREE.Clock();
     let animId = 0;
+    let warpBoost = 1.0;
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      controls.update();
+      if (isEnteringRef.current) {
+        // 6.5s Slow-Motion Snow & Silky Cinematic Camera Glide
+        controls.enabled = false;
+        warpBoost = THREE.MathUtils.lerp(warpBoost, 2.35, Math.min(1, dt * 0.45));
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, 12.0, Math.min(1, dt * 0.35));
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, 4.0, Math.min(1, dt * 0.32));
+        camera.fov = THREE.MathUtils.lerp(camera.fov, 58, Math.min(1, dt * 0.4));
+        camera.updateProjectionMatrix();
+        camera.lookAt(0, -1.5, 0);
+        warpMat.size = THREE.MathUtils.lerp(warpMat.size, 1.35, Math.min(1, dt * 0.45));
+      } else if (elapsed < 3.0) {
+        // Short 3D Cinematic Intro Fly-Through (glides from deep cosmos to crystal centerpiece)
+        controls.enabled = false;
+        const p = Math.min(1, elapsed / 3.0);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.x = THREE.MathUtils.lerp(-22, 0, ease);
+        camera.position.y = THREE.MathUtils.lerp(36, 19, ease);
+        camera.position.z = THREE.MathUtils.lerp(baseCamDist + 46, baseCamDist, ease);
+        camera.fov = THREE.MathUtils.lerp(62, 48, ease);
+        camera.updateProjectionMatrix();
+        camera.lookAt(0, -1.5, 0);
+        warpBoost = THREE.MathUtils.lerp(2.8, 1.0, ease);
+      } else {
+        if (!controls.enabled) {
+          controls.enabled = true;
+        }
+        controls.update();
+      }
 
       // Smooth Galactic Spiral Spin & Deep Universe Drift
-      galaxyGroup.rotation.y = elapsed * 0.055;
-      deepStars.rotation.y = -elapsed * 0.012;
+      galaxyGroup.rotation.y += dt * 0.045 * warpBoost;
+      deepStars.rotation.y -= dt * 0.01 * warpBoost;
       universeDome.rotation.y = elapsed * 0.008;
 
-      // Living Core Simplex Shimmer
-      const nArr = nucleusPosAttr.array as Float32Array;
-      const tScale = elapsed * 0.16;
-      for (let i = 0; i < coreVertCount; i++) {
-        const i3 = i * 3;
-        tmpVec.set(baseCoreVerts[i3], baseCoreVerts[i3 + 1], baseCoreVerts[i3 + 2]).normalize();
-        const disp =
-          nucleusBaseR +
-          noise.noise3D(tmpVec.x + tScale * 0.45, tmpVec.y + tScale * 0.3, tmpVec.z + tScale * 0.35) * 0.28;
-        tmpVec.multiplyScalar(disp);
-        nArr[i3] = tmpVec.x;
-        nArr[i3 + 1] = tmpVec.y;
-        nArr[i3 + 2] = tmpVec.z;
-      }
-      nucleusPosAttr.needsUpdate = true;
-      nucleusGeo.computeVertexNormals();
-      nucleusMesh.rotation.y += 0.002;
-
-      const coronaPulse = 14.0 + Math.sin(elapsed * 1.6) * 0.9;
+      const coronaPulse = 13.5 + Math.sin(elapsed * 1.4) * 0.8;
       coronaSprite.scale.set(coronaPulse, coronaPulse, 1);
 
-      // Slow Cosmic Warp Stardust
+      // Slow Cosmic Warp Stardust (accelerates smoothly during Enter Portfolio dive)
       const wAttr = warpGeo.attributes.position as THREE.BufferAttribute;
       const wArr = wAttr.array as Float32Array;
       for (let i = 0; i < warpCount; i++) {
         const i3 = i * 3;
-        const spd = warpSpeeds[i];
+        const spd = warpSpeeds[i] / warpBoost;
         wArr[i3] += -wArr[i3] / spd;
         wArr[i3 + 1] += -wArr[i3 + 1] / spd;
         wArr[i3 + 2] += -wArr[i3 + 2] / spd;
@@ -531,9 +515,6 @@ export const Welcome3DRedWave: React.FC = () => {
       domeTex.dispose();
       galGeo.dispose();
       galMat.dispose();
-      nucleusGeo.dispose();
-      nucleusMat.dispose();
-      nucleusTex.dispose();
       coronaSpriteMat.dispose();
       starSpriteTex.dispose();
       coronaSpriteTex.dispose();

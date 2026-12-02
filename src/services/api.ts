@@ -16,11 +16,64 @@ import {
   DEFAULT_ACHIEVEMENTS,
   DEFAULT_PROJECTS,
 } from '../data/defaultData';
+import { getRelatedProjectImage } from '../utils/projectImages';
 
-export function resolveImageUrl(url: string | null | undefined): string {
-  if (!url) return '/projects/sales-dashboard.png';
+const SYNC_CHANNEL = 'sagar_portfolio_sync';
+const SYNC_STORAGE_KEY = 'sagar_portfolio_last_sync';
+
+export function broadcastPortfolioSync(scope: string = 'all'): void {
+  if (typeof window === 'undefined') return;
+  const payload = { scope, ts: Date.now() };
+  try {
+    window.dispatchEvent(new CustomEvent('sagar:portfolio-sync', { detail: payload }));
+    window.localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+    if ('BroadcastChannel' in window) {
+      const ch = new BroadcastChannel(SYNC_CHANNEL);
+      ch.postMessage(payload);
+      ch.close();
+    }
+  } catch {}
+}
+
+export function subscribePortfolioSync(handler: (scope: string) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onCustom = (e: Event) => handler((e as CustomEvent)?.detail?.scope || 'all');
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SYNC_STORAGE_KEY) handler('all');
+  };
+  window.addEventListener('sagar:portfolio-sync', onCustom);
+  window.addEventListener('storage', onStorage);
+  let ch: BroadcastChannel | null = null;
+  try {
+    if ('BroadcastChannel' in window) {
+      ch = new BroadcastChannel(SYNC_CHANNEL);
+      ch.onmessage = (e) => handler(e?.data?.scope || 'all');
+    }
+  } catch {}
+  return () => {
+    window.removeEventListener('sagar:portfolio-sync', onCustom);
+    window.removeEventListener('storage', onStorage);
+    try {
+      ch?.close();
+    } catch {}
+  };
+}
+
+export function resolveImageUrl(
+  url: string | null | undefined,
+  projectContext?: {
+    id?: string;
+    title?: string;
+    category?: string;
+    shortDescription?: string;
+    short_description?: string;
+    technologies?: string[] | string;
+  } | null
+): string {
+  const fallback = getRelatedProjectImage(projectContext);
+  if (!url) return fallback;
   const trimmed = url.trim();
-  if (!trimmed) return '/projects/sales-dashboard.png';
+  if (!trimmed) return fallback;
   if (
     trimmed.startsWith('data:') ||
     trimmed.startsWith('blob:') ||
@@ -43,7 +96,7 @@ export function resolveImageUrl(url: string | null | undefined): string {
 
 export function normalizeProject(raw: any): Project {
   if (!raw) return DEFAULT_PROJECTS[0];
-  const rawThumb = raw.thumbnailUrl || raw.thumbnail_url || '/projects/sales-dashboard.png';
+  const rawThumb = raw.thumbnailUrl || raw.thumbnail_url || '';
   return {
     id: raw.id || `proj-${Math.random().toString(36).substring(2, 7)}`,
     title: raw.title || 'Untitled Project',
@@ -52,7 +105,7 @@ export function normalizeProject(raw: any): Project {
     category: raw.category || 'Data Analytics',
     difficulty: raw.difficulty || 'Advanced',
     featured: raw.featured !== undefined ? Boolean(raw.featured) : true,
-    thumbnailUrl: resolveImageUrl(rawThumb),
+    thumbnailUrl: resolveImageUrl(rawThumb, raw),
     technologies: Array.isArray(raw.technologies)
       ? raw.technologies
       : (typeof raw.technologies === 'string'
@@ -221,13 +274,19 @@ class ApiService {
     if (!candidateUrls.includes(netlifyUrl)) candidateUrls.push(netlifyUrl);
     if (!candidateUrls.includes(relativeUrl)) candidateUrls.push(relativeUrl);
 
+    const method = (options?.method || 'GET').toUpperCase();
+    const timeoutMs = method === 'GET' ? 7000 : 15000;
     let lastError: any = null;
 
     for (const url of candidateUrls) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetch(url, {
           ...options,
+          cache: method === 'GET' ? 'no-store' : options?.cache,
           headers,
+          signal: controller.signal,
         });
 
         const json = await this.safeParseJson(response, endpoint);
@@ -241,6 +300,8 @@ class ApiService {
       } catch (err: any) {
         lastError = err;
         console.warn(`[API Connection] Attempt failed for ${url}:`, err?.message || err);
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -317,10 +378,12 @@ class ApiService {
   }
 
   async updateProfile(data: Partial<Profile>): Promise<Profile> {
-    return this.request<Profile>('/profile', {
+    const res = await this.request<Profile>('/profile', {
       method: 'PUT',
       body: JSON.stringify(data),
     });
+    broadcastPortfolioSync('profile');
+    return res;
   }
 
   // Skills
@@ -443,36 +506,56 @@ class ApiService {
   }
 
   async createProject(data: Partial<Project>): Promise<Project> {
+    const thumb = data.thumbnailUrl && data.thumbnailUrl.trim()
+      ? data.thumbnailUrl.trim()
+      : getRelatedProjectImage(data);
+    const payload = {
+      ...data,
+      thumbnailUrl: thumb,
+      thumbnail_url: thumb,
+    };
     try {
       const res = await this.request<any>('/projects', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
+      broadcastPortfolioSync('projects');
       return normalizeProject(res);
     } catch (err: any) {
       console.warn('Backend createProject resilient fallback:', err.message);
+      broadcastPortfolioSync('projects');
       return normalizeProject({
         id: `proj-${Date.now()}`,
-        ...data,
+        ...payload,
       });
     }
   }
 
   async updateProject(id: string, data: Partial<Project>): Promise<Project> {
+    const thumb = data.thumbnailUrl !== undefined
+      ? (data.thumbnailUrl.trim() || getRelatedProjectImage(data))
+      : undefined;
+    const payload = {
+      ...data,
+      ...(thumb !== undefined ? { thumbnailUrl: thumb, thumbnail_url: thumb } : {}),
+    };
     try {
       const res = await this.request<any>(`/projects/${id}`, {
         method: 'PUT',
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
+      broadcastPortfolioSync('projects');
       return normalizeProject(res);
     } catch {
-      return normalizeProject({ id, ...data });
+      broadcastPortfolioSync('projects');
+      return normalizeProject({ id, ...payload });
     }
   }
 
   async deleteProject(id: string): Promise<void> {
     try {
       await this.request(`/projects/${id}`, { method: 'DELETE' });
+      broadcastPortfolioSync('projects');
     } catch {}
   }
 

@@ -500,7 +500,7 @@ let liveMessages: any[] = [];
 
 app.get('/api/profile', async (req: Request, res: Response) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const profile = await profileService.getProfile();
     if (profile) {
       liveProfile = { ...liveProfile, ...profile };
@@ -537,7 +537,7 @@ app.put('/api/profile', requireAdminAuth, async (req: Request, res: Response) =>
 
 app.get('/api/skills', async (req: Request, res: Response) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const skills = await skillService.getAllSkills();
     if (skills && skills.length > 0) {
       return res.json({ success: true, data: skills });
@@ -678,7 +678,7 @@ app.delete('/api/technologies/:id', requireAdminAuth, async (req: Request, res: 
 
 app.get('/api/projects', async (req: Request, res: Response) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const projects = await projectService.getAllProjects();
     if (projects && projects.length > 0) {
       return res.json({ success: true, data: projects });
@@ -745,12 +745,16 @@ app.post('/api/projects', requireAdminAuth, async (req: Request, res: Response) 
 app.put('/api/projects/:id', requireAdminAuth, async (req: Request, res: Response) => {
   const pIdx = liveProjects.findIndex(p => p.id === req.params.id);
   if (pIdx !== -1) {
+    const incomingThumb = req.body.thumbnailUrl !== undefined
+      ? req.body.thumbnailUrl
+      : (req.body.thumbnail_url !== undefined ? req.body.thumbnail_url : liveProjects[pIdx].thumbnail_url);
     liveProjects[pIdx] = {
       ...liveProjects[pIdx],
       ...req.body,
-      short_description: req.body.shortDescription || req.body.short_description || liveProjects[pIdx].short_description,
-      project_type: req.body.projectType || req.body.project_type || liveProjects[pIdx].project_type,
-      thumbnail_url: req.body.thumbnailUrl || req.body.thumbnail_url || liveProjects[pIdx].thumbnail_url,
+      short_description: req.body.shortDescription ?? req.body.short_description ?? liveProjects[pIdx].short_description,
+      project_type: req.body.projectType ?? req.body.project_type ?? liveProjects[pIdx].project_type,
+      thumbnail_url: incomingThumb,
+      thumbnailUrl: incomingThumb,
     };
   }
   purgeCache('projects');
@@ -883,7 +887,7 @@ app.post('/api/admin/upload-resume', async (req: Request, res: Response) => {
 
 app.get('/api/education', async (req: Request, res: Response) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const education = await educationService.getAllEducation();
     if (education && education.length > 0) {
       return res.json({ success: true, data: education });
@@ -950,7 +954,7 @@ app.delete('/api/education/:id', requireAdminAuth, async (req: Request, res: Res
 
 app.get('/api/achievements', async (req: Request, res: Response) => {
   try {
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const achievements = await achievementService.getAllAchievements();
     if (achievements && achievements.length > 0) {
       return res.json({ success: true, data: achievements });
