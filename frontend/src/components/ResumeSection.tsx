@@ -46,10 +46,10 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
 
         {/* LOCKED STATE: When user has NOT clicked View Resume */}
         {!isResumeViewOpen ? (
-          <div className={`p-8 sm:p-12 rounded-3xl border backdrop-blur-md text-center space-y-6 relative overflow-hidden transition-all duration-300 ${
+          <div className={`p-8 sm:p-12 rounded-3xl border backdrop-blur-[4px] text-center space-y-6 relative overflow-hidden transition-all duration-300 ${
             isLight
               ? 'bg-white/95 border-stone-200 text-stone-900 shadow-lg'
-              : 'bg-white/[0.03] border-white/[0.12] text-white'
+              : 'bg-white/[0.015] border-white/[0.12] text-white'
           }`}>
             {/* Ambient subtle glow */}
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-rose-500/10 blur-3xl pointer-events-none" />
@@ -101,10 +101,10 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
           </div>
         ) : (
           /* UNLOCKED STATE: Full Interactive Resume Document */
-          <div className={`p-6 sm:p-10 rounded-3xl border backdrop-blur-md space-y-8 animate-in fade-in duration-300 relative ${
+          <div className={`p-6 sm:p-10 rounded-3xl border backdrop-blur-[4px] space-y-8 animate-in fade-in duration-300 relative ${
             isLight
               ? 'bg-white border-stone-200 text-stone-900 shadow-xl'
-              : 'bg-white/[0.03] border-white/[0.12] text-stone-200'
+              : 'bg-white/[0.015] border-white/[0.12] text-stone-200'
           }`}>
           
           {/* Action Bar inside the div */}
@@ -200,7 +200,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
             <h4 className="text-xs font-bold text-stone-400 font-mono uppercase tracking-wider">
               Career Objective
             </h4>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed bg-white/[0.03] p-4 rounded-2xl border border-white/10 backdrop-blur-md">
+            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed bg-white/[0.015] p-4 rounded-2xl border border-white/10 backdrop-blur-[4px]">
               Focused and dedicated BCA graduate specializing in Data Analytics, Business Intelligence (Power BI, Advanced Excel, MySQL, Python), and modern web systems. Equipped with strong analytical thinking, structured query problem-solving, and hands-on project experience across enterprise retail sales modeling and cloud databases. Committed to empowering data-driven decisions through reliable analytics and technical solutions.
             </p>
           </div>
@@ -215,7 +215,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
             <div className="space-y-5">
               
               {/* Flagship BI Project */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.015] border border-white/10 backdrop-blur-[4px] space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px] font-bold">
@@ -242,7 +242,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
               </div>
 
               {/* Major Project */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.015] border border-white/10 backdrop-blur-[4px] space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 font-mono text-[10px] font-bold">
@@ -269,7 +269,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
               </div>
 
               {/* Minor Project 1 */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.015] border border-white/10 backdrop-blur-[4px] space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-[10px] font-bold">
@@ -296,7 +296,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
               </div>
 
               {/* Minor Project 2 */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.015] border border-white/10 backdrop-blur-[4px] space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 font-mono text-[10px] font-bold">
@@ -337,7 +337,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
                 {(education && education.length > 0 ? education : DEFAULT_EDUCATION).map(e => {
                   const grade = e.gradeGpa || (e as any).grade_gpa;
                   return (
-                    <div key={e.id} className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors">
+                    <div key={e.id} className="p-3 rounded-xl bg-white/[0.015] border border-white/10 hover:border-white/20 transition-colors">
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-bold text-white text-xs">{e.degree}</p>
                         {grade && <span className="text-rose-400 font-mono text-[10px] shrink-0 font-semibold">{grade}</span>}
@@ -348,7 +348,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
                 })}
 
                 {/* Academic Highlights to Align 5-to-5 with Honors Column */}
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors">
+                <div className="p-3 rounded-xl bg-white/[0.015] border border-white/10 hover:border-white/20 transition-colors">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-bold text-white text-xs">Academic Focus: Database Systems & Analytics</p>
                     <span className="text-emerald-400 font-mono text-[10px] shrink-0 font-semibold">Core Specialization</span>
@@ -356,7 +356,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
                   <p className="text-stone-400 text-[11px] mt-0.5">Presidency College · Relational SQL, Python & Data Warehousing</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors">
+                <div className="p-3 rounded-xl bg-white/[0.015] border border-white/10 hover:border-white/20 transition-colors">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-bold text-white text-xs">Final Year Capstone Project (BCA 2026)</p>
                     <span className="text-sky-400 font-mono text-[10px] shrink-0 font-semibold">Project Lead</span>
@@ -376,7 +376,7 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
                 {(achievements && achievements.length > 0 ? achievements : DEFAULT_ACHIEVEMENTS).map(a => {
                   const yr = a.issueDate || (a as any).issue_date || '2025';
                   return (
-                    <div key={a.id} className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-colors">
+                    <div key={a.id} className="p-3 rounded-xl bg-white/[0.015] border border-white/10 hover:border-white/20 transition-colors">
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-bold text-white text-xs">{a.title}</p>
                         <span className="text-amber-400/80 font-mono text-[10px] shrink-0">{yr}</span>

@@ -6,10 +6,10 @@ export interface VideoScrubberCallbacks {
 
 /**
  * High-precision, scroll-driven HTML5 video seek engine.
- * - Waits for `loadedmetadata` and valid duration.
+ * - Waits for `loadedmetadata` and confirms actual `video.duration`.
  * - Uses `requestAnimationFrame` to coalesce rapid scroll updates.
  * - Prevents overlapping seeks; prioritizes the latest requested timestamp
- *   so fast direction reversals stay responsive without stale seek queues.
+ *   so fast upward/downward direction reversals stay responsive.
  */
 export class VideoScrubber {
   private video: HTMLVideoElement;
@@ -17,6 +17,7 @@ export class VideoScrubber {
   private duration = 0;
   private isReady = false;
   private isSeeking = false;
+  private pendingNormalizedProgress: number | null = null;
   private pendingTime: number | null = null;
   private lastRequestedTime = -1;
   private rafId: number | null = null;
@@ -35,7 +36,11 @@ export class VideoScrubber {
     this.video.addEventListener('seeked', this.handleSeeked);
     this.video.addEventListener('error', this.handleError);
 
-    if (this.video.readyState >= 1 && Number.isFinite(this.video.duration) && this.video.duration > 0) {
+    if (
+      this.video.readyState >= 1 &&
+      Number.isFinite(this.video.duration) &&
+      this.video.duration > 0
+    ) {
       this.handleLoadedMetadata();
     }
   }
@@ -49,7 +54,11 @@ export class VideoScrubber {
     this.video.pause();
     this.callbacks.onReady?.(dur);
 
-    if (this.pendingTime !== null) {
+    if (this.pendingNormalizedProgress !== null) {
+      const p = this.pendingNormalizedProgress;
+      this.pendingNormalizedProgress = null;
+      this.setProgress(p);
+    } else if (this.pendingTime !== null) {
       this.scheduleSeek();
     }
   };
@@ -64,10 +73,9 @@ export class VideoScrubber {
 
     this.callbacks.onTimeUpdate?.(this.video.currentTime, this.duration);
 
-    // If scroll moved again while the decoder was busy, jump immediately to the latest target
     if (
       this.pendingTime !== null &&
-      Math.abs(this.pendingTime - this.video.currentTime) >= 0.012
+      Math.abs(this.pendingTime - this.video.currentTime) >= 0.01
     ) {
       this.scheduleSeek();
     }
@@ -75,7 +83,7 @@ export class VideoScrubber {
 
   private handleError = () => {
     if (this.destroyed) return;
-    this.callbacks.onError?.('Unable to decode cinematic video stream.');
+    this.callbacks.onError?.('Unable to decode background video stream.');
   };
 
   /**
@@ -86,12 +94,12 @@ export class VideoScrubber {
     const clamped = Math.min(Math.max(progress, 0), 1);
 
     if (!this.isReady || this.duration <= 0) {
-      // Store normalized progress until metadata arrives
-      this.pendingTime = clamped === 0 ? 0 : clamped * (this.video.duration || 11.25);
+      this.pendingNormalizedProgress = clamped;
       return;
     }
 
-    const target = Math.min(Math.max(clamped * this.duration, 0), Math.max(this.duration - 0.02, 0));
+    const maxTime = Math.max(this.duration - 0.01, 0);
+    const target = Math.min(Math.max(clamped * this.duration, 0), maxTime);
     this.pendingTime = target;
     this.scheduleSeek();
   }
@@ -107,7 +115,10 @@ export class VideoScrubber {
     if (this.isSeeking || this.video.seeking) return;
 
     const target = this.pendingTime;
-    if (Math.abs(target - this.video.currentTime) < 0.01 && Math.abs(target - this.lastRequestedTime) < 0.01) {
+    if (
+      Math.abs(target - this.video.currentTime) < 0.008 &&
+      Math.abs(target - this.lastRequestedTime) < 0.008
+    ) {
       return;
     }
 
@@ -120,12 +131,7 @@ export class VideoScrubber {
     }
   };
 
-  public getDuration(): number {
-    return this.duration;
-  }
-
   public destroy() {
-    if (this.destroyed) return;
     this.destroyed = true;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);

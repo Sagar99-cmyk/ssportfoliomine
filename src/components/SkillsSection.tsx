@@ -109,7 +109,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
                       : 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.25)]')
                   : (isLight
                       ? 'bg-white/90 text-stone-700 hover:text-stone-900 border-stone-200 hover:bg-stone-50 shadow-2xs'
-                      : 'bg-white/[0.035] backdrop-blur-md text-stone-300 hover:text-white border-white/[0.10] hover:border-white/[0.22]')
+                      : 'bg-white/[0.035] backdrop-blur-[4px] text-stone-300 hover:text-white border-white/[0.10] hover:border-white/[0.22]')
               }`}
             >
               {CATEGORY_ICONS[cat] || <Compass className="w-3.5 h-3.5 text-stone-400" />}
@@ -134,14 +134,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
                 type="button"
                 key={skill.id || skill.name}
                 onClick={() => handleSkillClick(skill.name)}
-                className={`group relative rounded-2xl p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer touch-manipulation transition-all duration-150 hover:-translate-y-1 backdrop-blur-md border ${
+                className={`group relative rounded-2xl p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer touch-manipulation transition-all duration-150 hover:-translate-y-1 backdrop-blur-[4px] border ${
                   isActive
                     ? (isLight
                         ? 'bg-rose-50 border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.18)]'
                         : 'bg-rose-500/10 border-rose-500/40 shadow-[0_0_16px_rgba(244,63,94,0.22)]')
                     : (isLight
                         ? 'bg-white/90 hover:bg-white border-stone-200/90 hover:border-rose-300 shadow-2xs hover:shadow-sm'
-                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.12] hover:border-white/30')
+                        : 'bg-white/[0.015] hover:bg-white/[0.06] border-white/[0.12] hover:border-white/30')
                 }`}
               >
                 {/* Active Click Indicator Dot */}
@@ -173,10 +173,10 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
         </div>
 
         {/* Soft Skills & Work Habits Banner */}
-        <div className={`p-6 rounded-2xl backdrop-blur-xl border space-y-4 shadow-xl ${
+        <div className={`p-6 rounded-2xl backdrop-blur-[6px] border space-y-4 shadow-xl ${
           isLight
             ? 'bg-white/90 border-stone-200/90 text-stone-900 shadow-md'
-            : 'bg-white/[0.03] border-white/[0.12]'
+            : 'bg-white/[0.015] border-white/[0.12]'
         }`}>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20">
@@ -202,7 +202,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
             ].map(item => (
               <div
                 key={item.label}
-                className={`p-3.5 rounded-xl backdrop-blur-md border space-y-1 transition-colors ${
+                className={`p-3.5 rounded-xl backdrop-blur-[4px] border space-y-1 transition-colors ${
                   isLight
                     ? 'bg-stone-50 border-stone-200 hover:border-rose-400'
                     : 'bg-white/[0.025] border-white/[0.08] hover:border-rose-500/30'

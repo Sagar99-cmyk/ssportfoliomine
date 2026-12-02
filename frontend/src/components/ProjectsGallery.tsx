@@ -149,12 +149,12 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
             setSelectedProject(proj);
           }
         }}
-        className={`group relative flex flex-col cursor-pointer touch-manipulation rounded-[20px] p-3 border backdrop-blur-md transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-rose-400 ${
+        className={`group relative flex flex-col cursor-pointer touch-manipulation rounded-[20px] p-3 border backdrop-blur-[4px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-rose-400 ${
           isFlow ? 'w-[84vw] max-w-sm sm:w-[340px] md:w-[360px] shrink-0' : ''
         } ${
           isLight
             ? 'bg-white/90 border-stone-200/80 shadow-sm hover:border-rose-400'
-            : 'bg-white/[0.03] border-white/[0.12] hover:border-white/35 shadow-[0_18px_45px_rgba(0,0,0,0.48)] hover:bg-white/[0.06]'
+            : 'bg-white/[0.015] border-white/[0.12] hover:border-white/35 shadow-[0_18px_45px_rgba(0,0,0,0.48)] hover:bg-white/[0.06]'
         }`}
       >
         {/* Rounded Visual Container (Zero zoom-in/zoom-out) */}
@@ -178,7 +178,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
           />
 
           <small
-            className={`absolute bottom-2.5 left-3 text-[10px] font-medium px-2.5 py-0.5 rounded-full backdrop-blur-md border ${
+            className={`absolute bottom-2.5 left-3 text-[10px] font-medium px-2.5 py-0.5 rounded-full backdrop-blur-[4px] border ${
               isLight
                 ? 'text-[#263b36] bg-[#f6f3eb]/90 border-transparent'
                 : 'text-stone-100 bg-[#090b10]/80 border-white/15'
@@ -201,7 +201,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
             }}
             aria-label="Toggle favorite"
             aria-pressed={isFav}
-            className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer backdrop-blur-md border ${
+            className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer backdrop-blur-[4px] border ${
               isFav
                 ? 'bg-rose-500/90 text-white border-rose-400 shadow-sm'
                 : isLight
@@ -253,10 +253,10 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.55 }}
-          className={`rounded-3xl p-6 sm:p-8 border backdrop-blur-md ${
+          className={`rounded-3xl p-6 sm:p-8 border backdrop-blur-[4px] ${
             isLight
               ? 'bg-white/85 border-stone-200/80'
-              : 'bg-white/[0.03] border-white/[0.11] shadow-[0_20px_50px_rgba(0,0,0,0.48)]'
+              : 'bg-white/[0.015] border-white/[0.11] shadow-[0_20px_50px_rgba(0,0,0,0.48)]'
           }`}
         >
           <div className="space-y-2.5 max-w-2xl">
@@ -307,7 +307,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
                         : 'bg-rose-600 text-white border-rose-500 shadow-sm'
                       : isLight
                       ? 'bg-transparent text-[#263b36] border-[#aeb5a6] hover:bg-[#263b36] hover:text-white'
-                      : 'bg-white/[0.04] text-stone-300 border-white/[0.14] hover:border-white/35 hover:text-white'
+                      : 'bg-white/[0.02] text-stone-300 border-white/[0.14] hover:border-white/35 hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -319,7 +319,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
             <div className="flex flex-wrap items-center gap-2.5 ml-auto">
               <div
                 className={`inline-flex items-center rounded-full border p-0.5 ${
-                  isLight ? 'border-[#aeb5a6] bg-transparent' : 'border-white/[0.14] bg-white/[0.04]'
+                  isLight ? 'border-[#aeb5a6] bg-transparent' : 'border-white/[0.14] bg-white/[0.02]'
                 }`}
               >
                 <button
@@ -359,7 +359,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
                 <>
                   <div
                     className={`inline-flex items-center gap-1 border rounded-full p-0.5 ${
-                      isLight ? 'border-[#aeb5a6]' : 'border-white/[0.14] bg-white/[0.04]'
+                      isLight ? 'border-[#aeb5a6]' : 'border-white/[0.14] bg-white/[0.02]'
                     }`}
                   >
                     <button
@@ -387,7 +387,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
                     className={`p-2 rounded-full border transition-colors cursor-pointer ${
                       isLight
                         ? 'border-[#aeb5a6] text-[#263b36]'
-                        : 'border-white/[0.14] bg-white/[0.04] text-stone-300 hover:text-white'
+                        : 'border-white/[0.14] bg-white/[0.02] text-stone-300 hover:text-white'
                     }`}
                   >
                     {isPausedByUser ? <Play className="w-3.5 h-3.5 text-rose-400" /> : <Pause className="w-3.5 h-3.5" />}
@@ -460,7 +460,7 @@ export const ProjectsGallery: React.FC<ProjectsGalleryProps> = ({ projects }) =>
             </div>
           </div>
         ) : filteredProjects.length === 0 ? (
-          <div className="py-12 text-center text-sm text-stone-400 rounded-2xl bg-white/[0.03] border border-white/[0.10] backdrop-blur-md">
+          <div className="py-12 text-center text-sm text-stone-400 rounded-2xl bg-white/[0.015] border border-white/[0.10] backdrop-blur-[4px]">
             {activeFilter === 'Favorites'
               ? 'No saved favorite projects yet. Tap ♡ on any project card to collect it here.'
               : 'No projects matched your filter.'}

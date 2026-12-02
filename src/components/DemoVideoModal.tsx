@@ -73,7 +73,7 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Sagar Singh Intro — Audio & Video"
-      className="fixed inset-0 !z-[999999] flex items-center justify-center bg-black/92 backdrop-blur-md p-2 sm:p-6 animate-fadeIn select-none"
+      className="fixed inset-0 !z-[999999] flex items-center justify-center bg-black/45 backdrop-blur-sm p-2 sm:p-6 animate-fadeIn select-none"
       style={{
         position: 'fixed',
         top: 0,
@@ -86,11 +86,11 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl max-h-[92vh] flex flex-col items-center justify-center rounded-2xl overflow-hidden bg-black shadow-[0_0_80px_rgba(0,0,0,0.95)] border border-white/20"
+        className="relative w-full max-w-3xl max-h-[92vh] flex flex-col items-center justify-center rounded-2xl overflow-hidden bg-white/[0.04] backdrop-blur-xl shadow-[0_0_70px_rgba(0,0,0,0.65)] border border-white/[0.16]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar: Audio Intro / Video Intro Tabs + Controls */}
-        <div className="w-full px-4 py-3 border-b border-white/15 bg-black/90 flex items-center justify-between gap-3 z-40">
+        <div className="w-full px-4 py-3 border-b border-white/[0.12] bg-white/[0.04] backdrop-blur-md flex items-center justify-between gap-3 z-40">
           <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-full border border-white/10">
             <button
               type="button"
@@ -154,18 +154,18 @@ export const DemoVideoModal: React.FC<DemoVideoModalProps> = ({
         {activeTab === 'audio' ? (
           <SoundSpherePlayer autoPlay />
         ) : (
-          <div className="w-full p-3 sm:p-5 flex items-center justify-center bg-black">
+          <div className="w-full p-2 sm:p-4 flex items-center justify-center bg-transparent">
             <video
               ref={videoRef}
-              src="/videos/sagar-avatar-demo.mp4"
+              src="/videos/intro.mp4"
               controls
               autoPlay
               playsInline
               loop
               preload="auto"
-              className="max-h-[75vh] w-auto h-auto object-contain rounded-xl bg-black"
+              className="w-full max-h-[75vh] aspect-video object-contain rounded-xl bg-transparent"
             >
-              <source src="/videos/sagar-avatar-demo.mp4" type="video/mp4" />
+              <source src="/videos/intro.mp4" type="video/mp4" />
               Your browser does not support HTML5 video.
             </video>
           </div>

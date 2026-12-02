@@ -80,10 +80,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
           <div className={`lg:col-span-7 space-y-6 text-sm sm:text-base leading-relaxed ${
             isLight ? 'text-stone-700' : 'text-stone-300'
           }`}>
-            <div className={`space-y-4 rounded-2xl p-5 sm:p-6 border backdrop-blur-md ${
+            <div className={`space-y-4 rounded-2xl p-5 sm:p-6 border backdrop-blur-[4px] ${
               isLight
                 ? 'bg-white/90 border-stone-200'
-                : 'bg-white/[0.03] border-white/[0.12]'
+                : 'bg-white/[0.015] border-white/[0.12]'
             }`}>
               <p className={`font-semibold text-base sm:text-lg leading-snug ${
                 isLight ? 'text-stone-900' : 'text-stone-100'
@@ -102,10 +102,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
               {highlights.map((h, i) => (
                 <div
                   key={i}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border backdrop-blur-md transition-all ${
+                  className={`flex items-start gap-2.5 p-3 rounded-xl border backdrop-blur-[4px] transition-all ${
                     isLight
                       ? 'bg-white/90 border-stone-200 text-stone-800 shadow-2xs hover:border-rose-400'
-                      : 'bg-white/[0.03] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.05]'
+                      : 'bg-white/[0.015] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.025]'
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
@@ -120,10 +120,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
             {pillars.map((pillar, idx) => (
               <div
                 key={idx}
-                className={`p-5 rounded-2xl border backdrop-blur-md transition-all space-y-3 ${
+                className={`p-5 rounded-2xl border backdrop-blur-[4px] transition-all space-y-3 ${
                   isLight
                     ? 'bg-white/90 border-stone-200 shadow-sm hover:border-rose-300 hover:shadow-md'
-                    : 'bg-white/[0.03] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.05]'
+                    : 'bg-white/[0.015] border-white/[0.11] hover:border-rose-500/35 hover:bg-white/[0.025]'
                 }`}
               >
                 <div className="flex items-center gap-3">

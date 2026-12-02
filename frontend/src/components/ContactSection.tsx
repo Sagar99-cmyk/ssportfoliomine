@@ -70,10 +70,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
           
           {/* Left Column: Direct Info */}
           <div className="lg:col-span-5 space-y-8">
-            <div className={`p-8 rounded-2xl backdrop-blur-md border space-y-6 ${
+            <div className={`p-8 rounded-2xl backdrop-blur-[4px] border space-y-6 ${
               isLight
                 ? 'bg-white/95 border-stone-200 text-stone-900 shadow-md'
-                : 'bg-white/[0.03] border-white/[0.12]'
+                : 'bg-white/[0.015] border-white/[0.12]'
             }`}>
               <h3 className={`text-xl font-bold ${isLight ? 'text-stone-900' : 'text-white'}`}>
                 Contact Information
@@ -88,7 +88,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                     className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all group ${
                       isLight
                         ? 'bg-stone-50 hover:bg-rose-50/60 border-stone-200 hover:border-rose-300 text-stone-800'
-                        : 'bg-white/[0.03] hover:bg-rose-500/10 border-white/[0.09] hover:border-rose-500/35 text-stone-200'
+                        : 'bg-white/[0.015] hover:bg-rose-500/10 border-white/[0.09] hover:border-rose-500/35 text-stone-200'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -247,10 +247,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className={`p-8 rounded-2xl backdrop-blur-md border space-y-6 ${
+              className={`p-8 rounded-2xl backdrop-blur-[4px] border space-y-6 ${
                 isLight
                   ? 'bg-white/95 border-stone-200 text-stone-900 shadow-md'
-                  : 'bg-white/[0.03] border-white/[0.12]'
+                  : 'bg-white/[0.015] border-white/[0.12]'
               }`}
             >
               <h3 className={`text-xl font-bold ${isLight ? 'text-stone-900' : 'text-white'}`}>

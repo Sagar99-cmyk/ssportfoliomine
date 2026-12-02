@@ -45,7 +45,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
 
   const glassCardClass = isLight
     ? 'bg-white/95 border-stone-200/90 shadow-sm hover:shadow-md hover:border-rose-400'
-    : 'bg-white/[0.03] backdrop-blur-md border-white/[0.12] hover:border-white/30 hover:bg-white/[0.05]';
+    : 'bg-white/[0.015] backdrop-blur-[4px] border-white/[0.12] hover:border-white/30 hover:bg-white/[0.025]';
 
   return (
     <section
@@ -55,10 +55,10 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10">
         {/* Section Header in Translucent Obsidian Glass Frame */}
         <div
-          className={`rounded-3xl p-6 sm:p-8 border backdrop-blur-md space-y-3 ${
+          className={`rounded-3xl p-6 sm:p-8 border backdrop-blur-[4px] space-y-3 ${
             isLight
               ? 'bg-white/85 border-stone-200/80'
-              : 'bg-white/[0.03] border-white/[0.11]'
+              : 'bg-white/[0.015] border-white/[0.11]'
           }`}
         >
           <div
@@ -112,10 +112,10 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                 </div>
               </div>
               <span
-                className={`text-[11px] font-mono px-2.5 py-1 rounded-full border backdrop-blur-md ${
+                className={`text-[11px] font-mono px-2.5 py-1 rounded-full border backdrop-blur-[4px] ${
                   isLight
                     ? 'bg-stone-100 text-stone-700 border-stone-200'
-                    : 'bg-white/[0.04] text-amber-200 border-white/[0.12]'
+                    : 'bg-white/[0.02] text-amber-200 border-white/[0.12]'
                 }`}
               >
                 {hierarchicalEducation.length} Levels
@@ -249,10 +249,10 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                 </div>
               </div>
               <span
-                className={`text-[11px] font-mono px-2.5 py-1 rounded-full border backdrop-blur-md ${
+                className={`text-[11px] font-mono px-2.5 py-1 rounded-full border backdrop-blur-[4px] ${
                   isLight
                     ? 'bg-stone-100 text-stone-700 border-stone-200'
-                    : 'bg-white/[0.04] text-amber-200 border-white/[0.12]'
+                    : 'bg-white/[0.02] text-amber-200 border-white/[0.12]'
                 }`}
               >
                 {activeAchievements.length} Badges
@@ -323,7 +323,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                           className={`p-2 rounded-xl border transition shrink-0 ${
                             isLight
                               ? 'text-stone-600 hover:text-amber-600 bg-stone-100 hover:bg-stone-200 border-stone-200'
-                              : 'text-stone-300 hover:text-amber-300 bg-white/[0.04] border-white/[0.12] hover:border-amber-400/50'
+                              : 'text-stone-300 hover:text-amber-300 bg-white/[0.02] border-white/[0.12] hover:border-amber-400/50'
                           }`}
                           title="View Verified Certificate"
                         >
@@ -345,7 +345,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                           className={`px-2 py-0.5 rounded border ${
                             isLight
                               ? 'text-stone-700 bg-stone-100 border-stone-200'
-                              : 'text-stone-300 bg-white/[0.04] border-white/[0.12]'
+                              : 'text-stone-300 bg-white/[0.02] border-white/[0.12]'
                           }`}
                         >
                           {credId}
@@ -361,7 +361,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                             className={`px-2 py-0.5 text-[10px] font-mono rounded border ${
                               isLight
                                 ? 'bg-stone-100 text-stone-700 border-stone-200'
-                                : 'bg-white/[0.04] text-stone-300 border-white/[0.12]'
+                                : 'bg-white/[0.02] text-stone-300 border-white/[0.12]'
                             }`}
                           >
                             {s}
@@ -379,10 +379,10 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
         {/* Extracurricular Leadership & Discipline Banner */}
         <div className="w-full max-w-4xl mx-auto pt-2">
           <div
-            className={`p-6 sm:p-8 rounded-3xl border text-left space-y-4 transition-all duration-300 relative overflow-hidden group backdrop-blur-md ${
+            className={`p-6 sm:p-8 rounded-3xl border text-left space-y-4 transition-all duration-300 relative overflow-hidden group backdrop-blur-[4px] ${
               isLight
                 ? 'bg-white/95 border-stone-200/90 text-stone-900 shadow-md'
-                : 'bg-white/[0.03] border-white/[0.12] hover:border-white/25'
+                : 'bg-white/[0.015] border-white/[0.12] hover:border-white/25'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -419,7 +419,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
 
               <span
                 className={`px-3 py-1 rounded-full text-xs font-mono border shrink-0 ${
-                  isLight ? 'bg-stone-100 border-stone-200 text-stone-700' : 'bg-white/[0.04] border-white/[0.12] text-stone-300'
+                  isLight ? 'bg-stone-100 border-stone-200 text-stone-700' : 'bg-white/[0.02] border-white/[0.12] text-stone-300'
                 }`}
               >
                 Presidency College &amp; NCC
@@ -443,7 +443,7 @@ export const EducationAchievements: React.FC<EducationAchievementsProps> = ({
                   className={`px-3 py-1 text-xs font-mono font-medium rounded-full border transition-colors ${
                     isLight
                       ? 'bg-stone-100 text-stone-800 border-stone-200'
-                      : 'bg-white/[0.04] text-stone-300 border-white/[0.12] hover:border-amber-400/45'
+                      : 'bg-white/[0.02] text-stone-300 border-white/[0.12] hover:border-amber-400/45'
                   }`}
                 >
                   {badge}

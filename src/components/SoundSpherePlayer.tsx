@@ -158,7 +158,7 @@ export const SoundSpherePlayer: React.FC<SoundSpherePlayerProps> = ({
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -174,7 +174,7 @@ export const SoundSpherePlayer: React.FC<SoundSpherePlayerProps> = ({
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
@@ -399,6 +399,17 @@ export const SoundSpherePlayer: React.FC<SoundSpherePlayerProps> = ({
         loadAudioFile(file);
       }}
     >
+      {/* Luxury dark cosmic background image behind 3D particles */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{
+          backgroundImage: "url('/audio-dark-bg.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center center',
+        }}
+      />
+
       {/* Interactive 360° Canvas: Drag to orbit · Short click scatters sandy particles gently */}
       <canvas
         ref={canvasRef}

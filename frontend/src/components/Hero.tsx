@@ -252,8 +252,8 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
             <div
               className={`w-full max-w-sm p-4 rounded-2xl border space-y-3.5 transition-all ${
                 isLight
-                  ? 'bg-white/90 border-stone-300/80 shadow-md backdrop-blur-md'
-                  : 'bg-white/[0.03] border-white/[0.12] backdrop-blur-md'
+                  ? 'bg-white/90 border-stone-300/80 shadow-md backdrop-blur-[4px]'
+                  : 'bg-white/[0.015] border-white/[0.12] backdrop-blur-[4px]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -325,10 +325,10 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
             </div>
 
             {/* Intro & Meta inside Transparent Glass Div matching other cards */}
-            <div className={`max-w-xl rounded-2xl p-4 sm:p-5 border backdrop-blur-md space-y-3 ${
+            <div className={`max-w-xl rounded-2xl p-4 sm:p-5 border backdrop-blur-[4px] space-y-3 ${
               isLight
                 ? 'bg-white/20 border-stone-300/70'
-                : 'bg-white/[0.03] border-white/[0.12]'
+                : 'bg-white/[0.015] border-white/[0.12]'
             }`}>
               <p className={`text-sm sm:text-base md:text-lg leading-relaxed ${
                 isLight ? 'text-stone-700 font-medium' : 'text-stone-200'
@@ -374,7 +374,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
                 className={`px-5 sm:px-6 py-3 rounded-xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 border w-full sm:w-auto text-center shrink-0 cursor-pointer active:scale-95 transition-all ${
                   isLight
                     ? 'bg-white text-stone-800 border-stone-300 hover:bg-stone-50 shadow-xs'
-                    : 'bg-white/[0.05] border-white/15 text-slate-200 hover:bg-white/10'
+                    : 'bg-white/[0.025] border-white/15 text-slate-200 hover:bg-white/10'
                 }`}
               >
                 <Download className="w-4 h-4 text-rose-500" />
@@ -413,7 +413,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
                   className={`p-2.5 rounded-lg border transition-all hover:scale-110 hover:text-rose-500 ${
                     isLight
                       ? 'bg-white text-stone-600 border-stone-200 shadow-2xs hover:border-rose-300'
-                      : 'bg-white/[0.04] text-slate-400 border-white/[0.08]'
+                      : 'bg-white/[0.02] text-slate-400 border-white/[0.08]'
                   }`}
                   title={label}
                 >
@@ -435,7 +435,7 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
           {statsList.map((stat, i) => (
             <div
               key={i}
-              className={`p-5 rounded-2xl border text-center backdrop-blur-md transition-all hover:scale-105 ${
+              className={`p-5 rounded-2xl border text-center backdrop-blur-[4px] transition-all hover:scale-105 ${
                 isLight
                   ? 'bg-white/85 border-stone-200/90 shadow-sm'
                   : 'bg-white/[0.025] border-white/[0.11] hover:bg-white/[0.045]'

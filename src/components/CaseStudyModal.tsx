@@ -64,11 +64,11 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl max-h-[92vh] bg-white/[0.05] backdrop-blur-xl border border-white/[0.16] rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col my-auto text-stone-200"
+        className="relative w-full max-w-5xl max-h-[92vh] bg-white/[0.025] backdrop-blur-[6px] border border-white/[0.16] rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col my-auto text-stone-200"
       >
         
         {/* Sticky Header Bar */}
-        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/[0.12] bg-white/[0.04] backdrop-blur-xl shrink-0">
+        <div className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 border-b border-white/[0.12] bg-white/[0.02] backdrop-blur-[6px] shrink-0">
           <div className="space-y-1 pr-4 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">
@@ -115,11 +115,11 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
             />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent pointer-events-none" />
             <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-stone-200 border border-white/10">
+              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-[4px] text-stone-200 border border-white/10">
                 {project.category}
               </span>
               {project.dateCreated && (
-                <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-stone-400 border border-white/10">
+                <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-[4px] text-stone-400 border border-white/10">
                   {project.dateCreated}
                 </span>
               )}
@@ -127,7 +127,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
           </div>
           
           {/* Quick Action Banner: Tech Stack & Live Links */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.015] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-stone-400 mr-1 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-rose-400" />
@@ -345,7 +345,7 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
         </div>
 
         {/* Footer Bar */}
-        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.04]/90 backdrop-blur-xl flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.02]/90 backdrop-blur-[6px] flex items-center justify-between shrink-0">
           <span className="text-xs font-mono text-stone-500">
             Case Study Document · Sagar Singh Portfolio
           </span>
