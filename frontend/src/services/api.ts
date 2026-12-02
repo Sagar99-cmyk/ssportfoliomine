@@ -76,10 +76,19 @@ export function resolveImageUrl(
   if (!trimmed) return fallback;
   if (
     trimmed.startsWith('data:') ||
-    trimmed.startsWith('blob:') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://')
+    trimmed.startsWith('blob:')
   ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    if (
+      (trimmed.includes('localhost:') || trimmed.includes('127.0.0.1:')) &&
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
+      return fallback;
+    }
     return trimmed;
   }
   if (trimmed.startsWith('/uploads/')) {
@@ -91,7 +100,7 @@ export function resolveImageUrl(
     }
     return `https://ssportfoliomine.onrender.com${trimmed}`;
   }
-  return trimmed;
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
 export function normalizeProject(raw: any): Project {

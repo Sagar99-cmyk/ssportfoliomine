@@ -1,5 +1,5 @@
 // Service Worker for Sagar Singh Portfolio & Real-Time Admin PWA
-const CACHE_NAME = 'sagar-portfolio-v1';
+const CACHE_NAME = 'sagar-portfolio-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -55,7 +55,8 @@ self.addEventListener('fetch', (event) => {
       caches.match(event.request).then((cachedResponse) => {
         if (cachedResponse) return cachedResponse;
         return fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          const ct = networkResponse?.headers?.get('content-type') || '';
+          if (networkResponse && networkResponse.status === 200 && !ct.includes('text/html')) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(event.request, responseToCache);
