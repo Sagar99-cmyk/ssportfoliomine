@@ -432,13 +432,75 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
         {/* 2. HERO SECTION - SAGAR SINGH WITH LIVING EYE-BLINK PHOTO AVATAR          */}
         {/* ========================================================================= */}
         <section id="hero" className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-8 md:py-12 space-y-8">
+          {/* MOBILE & TABLET HEADER (Exact 1:1 parity with Dark Mode Hero) */}
+          <div className="lg:hidden flex flex-col items-center text-center space-y-4">
+            {profile.isAvailable !== false && (
+              <div>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-2xs font-mono">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse shrink-0"></span>
+                  <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
+                </span>
+              </div>
+            )}
+
+            <div className="space-y-2 w-full">
+              <h1 className="font-serif-luxury text-4xl xs:text-5xl sm:text-6xl font-black text-[#231f1d] tracking-wide leading-[1.12]">
+                {(profile.name || 'Sagar Singh').split(/\s+/)[0]}{' '}
+                <span className="text-[#9a5534]">
+                  {(profile.name || 'Sagar Singh').split(/\s+/).slice(1).join(' ') || 'Singh'}
+                </span>
+              </h1>
+              <div className="min-h-[2.5rem] sm:min-h-[3rem] flex items-center justify-center w-full overflow-hidden">
+                <span className="text-base sm:text-xl font-bold tracking-tight text-[#9a5534]">
+                  <LightTypewriterText texts={LIGHT_TYPING_ROLES} />
+                </span>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            
-            {/* Left Column: Intro, Headline, Role Typewriter, Tags, Action Buttons & Connect */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start">
-              {/* Availability Pill matching Dark Mode */}
+            {/* Photo Avatar + Core Analytics Stack Card (Shown first on mobile/tablet like Dark Mode, right column on desktop) */}
+            <div className="lg:col-span-5 lg:order-2 flex flex-col items-center gap-5 pt-2 lg:pt-0">
+              <div className="relative bg-transparent">
+                <ProfessionalPhotoAvatar showStatusIndicator={true} />
+              </div>
+
+              <div className="w-full max-w-sm p-4 rounded-2xl border bg-white/15 backdrop-blur-md border-[#dfd4c4] space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 text-left">
+                    <p className="font-bold text-sm text-[#231f1d] truncate">
+                      Core Analytics Stack
+                    </p>
+                    <p className="text-[11px] text-[#6a5f55] truncate">
+                      BCA Graduate · Presidency College 2026
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Verified</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {heroQuickSkills.map((item, i) => (
+                    <div
+                      key={i}
+                      className="p-2.5 rounded-xl flex items-center gap-2 font-medium border border-[#e3d9c8] bg-white/15 backdrop-blur-md text-[#231f1d] text-[11px] min-w-0 transition-all hover:border-[#9a5534]"
+                    >
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Left Column on Desktop: Intro, Headline (Desktop only), Tags, Action Buttons & Connect */}
+            <div className="lg:col-span-7 lg:order-1 space-y-6 text-center lg:text-left flex flex-col items-center lg:items-start">
+              {/* Availability Pill (Desktop only; mobile shows above photo) */}
               {profile.isAvailable !== false && (
-                <div>
+                <div className="hidden lg:block">
                   <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-2xs font-mono">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse shrink-0"></span>
                     <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
@@ -446,8 +508,8 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 </div>
               )}
 
-              {/* Main Headline, Dynamic Role Typewriter & Intro (Clean directly on canvas like Dark Mode) */}
-              <div className="space-y-3 w-full">
+              {/* Main Headline & Role Typewriter (Desktop only; mobile shows above photo) */}
+              <div className="hidden lg:block space-y-3 w-full">
                 <h1 className="font-serif-luxury text-4xl xs:text-5xl sm:text-6xl md:text-7xl font-black text-[#231f1d] tracking-wide leading-[1.12]">
                   {(profile.name || 'Sagar Singh').split(/\s+/)[0]}{' '}
                   <span className="text-[#9a5534]">
@@ -455,7 +517,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                   </span>
                 </h1>
 
-                {/* Animated Role Subtitle matching Dark Mode */}
                 <div className="min-h-[2.5rem] sm:min-h-[3rem] flex items-center justify-center lg:justify-start w-full overflow-hidden">
                   <span className="text-base sm:text-xl font-bold tracking-tight text-[#9a5534]">
                     <LightTypewriterText texts={LIGHT_TYPING_ROLES} />
@@ -551,45 +612,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 ))}
               </div>
             </div>
-
-            {/* Right Column: Eye-Blinking Living Photo Avatar + Quick Skills Summary Card */}
-            <div className="lg:col-span-5 flex flex-col items-center gap-5 pt-2 lg:pt-0">
-              <div className="relative bg-transparent">
-                <ProfessionalPhotoAvatar showStatusIndicator={true} />
-              </div>
-
-              {/* Quick Skills Summary Card matching Dark Mode Hero Right Column */}
-              <div className="w-full max-w-sm p-4 rounded-2xl border bg-white/15 backdrop-blur-md border-[#dfd4c4] space-y-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 text-left">
-                    <p className="font-bold text-sm text-[#231f1d] truncate">
-                      Core Analytics Stack
-                    </p>
-                    <p className="text-[11px] text-[#6a5f55] truncate">
-                      BCA Graduate · Presidency College 2026
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Verified</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {heroQuickSkills.map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-2.5 rounded-xl flex items-center gap-2 font-medium border text-[11px] min-w-0 bg-[#f5efe6] border-[#e4dacb] text-[#2e2824] hover:border-[#9a5534]/50 transition-colors duration-100"
-                    >
-                      {item.icon}
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
           </div>
 
           {/* ========================================================================= */}
