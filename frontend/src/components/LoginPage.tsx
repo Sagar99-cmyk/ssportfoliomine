@@ -124,32 +124,38 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto select-none animate-fadeIn">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 md:p-8 overflow-y-auto select-none animate-fadeIn">
       
-      {/* Outer Viewport Background: Warm terracotta / dusty rose gradient matching the inspiration image */}
+      {/* Outer Viewport Background: Luxury Admin Command Center Image + Warm Vignette */}
+      <div
+        className="fixed inset-0 bg-cover bg-center transition-opacity pointer-events-none"
+        style={{
+          backgroundImage: "url('/admin-bg.jpg')",
+          filter: 'contrast(1.08) brightness(0.82) saturate(1.1)',
+        }}
+      />
       <div
         className="fixed inset-0 transition-opacity"
         style={{
-          background: 'linear-gradient(135deg, #b77f72 0%, #9e675b 45%, #7a4a40 100%)',
-          opacity: 0.96,
+          background: 'radial-gradient(circle at 50% 35%, rgba(142,95,106,0.28) 0%, rgba(12,10,18,0.72) 85%)',
         }}
         onClick={isStandalone ? undefined : onClose}
       />
 
-      {/* Floating Main White Card (Exact replica of the inspiration frame) */}
+      {/* Floating Main White Card (Responsive across mobile, tablet, and desktop) */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-[980px] max-h-[92vh] overflow-y-auto bg-[#f8f9fa] rounded-[32px] sm:rounded-[44px] shadow-[0_35px_90px_-15px_rgba(45,20,15,0.45),0_0_0_1px_rgba(255,255,255,0.4)] p-4 sm:p-5 md:p-6 overflow-x-hidden text-stone-800"
+        className="relative z-10 my-auto w-full max-w-[980px] lg:max-h-[92vh] overflow-y-auto bg-[#f8f9fa]/95 backdrop-blur-2xl rounded-[24px] sm:rounded-[36px] lg:rounded-[44px] shadow-[0_35px_90px_-15px_rgba(10,8,16,0.65),0_0_0_1px_rgba(255,255,255,0.45)] p-3.5 sm:p-5 md:p-6 overflow-x-hidden text-stone-800"
         onClick={e => e.stopPropagation()}
       >
         {/* Top-Right Action: Link to User Portfolio if standalone, or Close if modal */}
         {isStandalone ? (
           <a
             href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-            className="absolute top-5 right-5 sm:top-7 sm:right-7 z-30 px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors shadow-sm text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 px-3 py-1.5 rounded-full bg-stone-100/95 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors shadow-sm text-[11px] sm:text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
             title="Return to Public Portfolio"
           >
             <span>← Public Portfolio</span>
@@ -157,7 +163,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
         ) : (
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 sm:top-7 sm:right-7 z-30 p-2.5 rounded-full bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 transition-colors shadow-sm cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 p-2 sm:p-2.5 rounded-full bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 transition-colors shadow-sm cursor-pointer"
             title="Close Modal"
             aria-label="Close"
           >
@@ -166,10 +172,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
         )}
 
         {/* 2-Column Split: Form (Left) + Artwork Showcase (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
           
           {/* LEFT COLUMN: Clean Form */}
-          <div className="lg:col-span-6 px-4 sm:px-8 py-6 sm:py-8 flex flex-col justify-center max-w-md mx-auto w-full">
+          <div className="lg:col-span-6 px-2 sm:px-6 md:px-8 pt-11 pb-3 sm:py-8 flex flex-col justify-center max-w-md mx-auto w-full">
             
             {/* Header: "Hello Again!" */}
             <div className="text-center sm:text-left space-y-1 mb-8">
@@ -447,8 +453,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
 
           </div>
 
-          {/* RIGHT COLUMN: Picturesque Artwork Showcase (Exact match to inspiration) */}
-          <div className="lg:col-span-6 h-[460px] sm:h-[520px] md:h-[560px] w-full rounded-[28px] sm:rounded-[34px] overflow-hidden relative shadow-inner">
+          {/* RIGHT COLUMN: Picturesque Artwork Showcase (Responsive height on mobile/tablet/desktop) */}
+          <div className="lg:col-span-6 h-[190px] sm:h-[260px] lg:h-[540px] w-full rounded-[20px] sm:rounded-[30px] lg:rounded-[34px] overflow-hidden relative shadow-inner">
             
             {/* Background Illustration Image */}
             <img

@@ -826,29 +826,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
   return (
     <div className="fixed inset-0 z-50 flex bg-[#060810] overflow-hidden animate-fadeIn select-none">
-      {/* High-Tech Red Analytics Admin Background Photo */}
+      {/* Luxury Admin Command Center Background Image */}
       <div
-        className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-30"
+        className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-75"
         style={{
-          backgroundImage: "url('/red-welcome-bg.jpg')",
-          filter: 'contrast(1.2) brightness(0.85) saturate(1.1)',
+          backgroundImage: "url('/admin-bg.jpg')",
+          filter: 'contrast(1.08) brightness(0.92) saturate(1.12)',
         }}
       />
-      {/* Luxurious Red Radial Vignette */}
+      {/* Subtle Atmospheric Vignette */}
       <div
         className="absolute inset-0 z-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle at 65% 25%, rgba(225,29,72,0.2) 0%, rgba(136,19,55,0.08) 45%, rgba(6,8,16,0.85) 90%)',
+          background: 'radial-gradient(circle at 65% 25%, rgba(225,29,72,0.14) 0%, rgba(15,12,24,0.28) 50%, rgba(6,8,16,0.58) 95%)',
         }}
       />
 
       {/* Interactive 3D Data & Wave Background inside Admin Workspace */}
       <ThreeDataBackground isDark={true} />
 
-      <div className="relative z-10 w-full h-full bg-[#080a11]/75 backdrop-blur-2xl text-stone-100 flex flex-col md:flex-row overflow-hidden">
+      <div className="relative z-10 w-full h-full bg-black/20 backdrop-blur-[2px] text-stone-100 flex flex-col md:flex-row overflow-hidden">
         
         {/* MOBILE TOP BAR (Visible only on screens < md) */}
-        <header className="md:hidden flex items-center justify-between p-3.5 bg-[#090c15]/90 backdrop-blur-2xl border-b border-white/[0.08] shrink-0 z-30">
+        <header className="md:hidden flex items-center justify-between p-3.5 bg-black/35 backdrop-blur-2xl border-b border-white/15 shrink-0 z-30">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 shadow-sm">
               <LayoutDashboard className="w-4 h-4" />
@@ -879,7 +879,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-xl bg-white/[0.05] border border-white/[0.08] text-stone-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-xl bg-white/[0.05] border border-white/15 text-stone-300 hover:text-white transition-all cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -888,7 +888,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
         {/* MOBILE HORIZONTAL QUICK SCROLL TABS */}
         {!isMobileMenuOpen && (
-          <div className="md:hidden flex items-center gap-1.5 px-3 py-2 bg-[#090c15]/90 backdrop-blur-xl border-b border-white/[0.06] overflow-x-auto shrink-0">
+          <div className="md:hidden flex items-center gap-1.5 px-3 py-2 bg-black/35 backdrop-blur-xl border-b border-white/[0.06] overflow-x-auto shrink-0">
             {[
               { id: 'overview', label: 'Overview' },
               { id: 'projects', label: `Projects (${projects.length})` },
@@ -921,7 +921,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
         {/* MOBILE SLIDE-OVER NAVIGATION DRAWER */}
         {isMobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-[57px] z-40 bg-[#060810]/95 backdrop-blur-3xl p-4 flex flex-col justify-between overflow-y-auto animate-fadeIn">
+          <div className="md:hidden fixed inset-0 top-[57px] z-40 bg-black/65 backdrop-blur-3xl p-4 flex flex-col justify-between overflow-y-auto animate-fadeIn">
             <div className="space-y-4">
               <div className="text-[11px] font-mono text-stone-400 uppercase tracking-wider">
                 Admin Navigation
@@ -962,7 +962,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 ))}
               </nav>
 
-              <div className="pt-3 border-t border-white/[0.08] space-y-2">
+              <div className="pt-3 border-t border-white/15 space-y-2">
                 <button
                   onClick={handleTestNotification}
                   className="w-full py-2.5 px-3 rounded-xl text-xs font-mono font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
@@ -973,7 +973,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/[0.08] space-y-2">
+            <div className="pt-4 border-t border-white/15 space-y-2">
               <a
                 href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
                 target="_blank"
@@ -996,7 +996,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
         )}
 
         {/* DESKTOP SIDEBAR (Visible on md:flex) */}
-        <aside className="hidden md:flex w-64 bg-[#090c15]/80 backdrop-blur-2xl border-r border-white/[0.08] p-4 flex-col justify-between shrink-0 shadow-2xl">
+        <aside className="hidden md:flex w-64 bg-black/35 backdrop-blur-2xl border-r border-white/15 p-4 flex-col justify-between shrink-0 shadow-2xl">
           <div className="space-y-6">
             
             {/* Header / Brand */}
@@ -1054,7 +1054,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08] space-y-2">
+          <div className="pt-4 border-t border-white/15 space-y-2">
             <a
               href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
               target="_blank"
@@ -1067,14 +1067,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             </a>
             <button
               onClick={handleTestNotification}
-              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-stone-300 hover:text-white border border-white/[0.08] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-stone-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <BellRing className="w-3.5 h-3.5 text-rose-400" />
               <span>Test Notification</span>
             </button>
             <button
               onClick={onClose}
-              className="w-full py-2.5 px-3 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="w-full py-2.5 px-3 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
               <X className="w-4 h-4" />
               <span>Exit Admin Portal</span>
@@ -1086,7 +1086,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
         <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 space-y-6 bg-transparent">
           
           {/* Real-Time Notification Status Bar */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0d101a]/85 border border-white/[0.08] backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-black/35 border border-white/15 backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
             <div className="flex items-center gap-3">
               <div className={`p-2.5 rounded-xl border ${
                 notificationPermission === 'granted'
@@ -1127,7 +1127,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 <>
                   <button
                     onClick={handleTestNotification}
-                    className="flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-mono font-medium bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+                    className="flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-mono font-medium bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
                   >
                     <BellRing className="w-3.5 h-3.5 text-rose-400" />
                     <span>Test Notification</span>
@@ -1137,7 +1137,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       playNotificationChime();
                       showToast('Audio chime tested successfully!', 'info');
                     }}
-                    className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] transition-all cursor-pointer"
+                    className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 transition-all cursor-pointer"
                     title="Test Audio Chime"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -1171,7 +1171,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Dashboard Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0d101a]/80 border border-rose-500/30 backdrop-blur-xl shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-black/35 border border-rose-500/30 backdrop-blur-xl shadow-xl">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
                     <LayoutDashboard className="w-5 h-5" />
@@ -1191,7 +1191,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     loadAllAdminData();
                     showToast('Dashboard refreshed from MySQL.', 'success');
                   }}
-                  className="p-2 rounded-xl bg-stone-900 border border-white/[0.08] hover:border-rose-500/40 text-stone-300 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95 self-start sm:self-auto"
+                  className="p-2 rounded-xl bg-stone-900 border border-white/15 hover:border-rose-500/40 text-stone-300 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95 self-start sm:self-auto"
                   title="Refresh Data"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -1201,7 +1201,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               {/* 4 KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* KPI 1: Projects */}
-                <div className="p-5 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] hover:border-rose-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
+                <div className="p-5 rounded-2xl bg-black/30 border border-white/15 hover:border-rose-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-stone-400 font-mono">Projects</span>
                     <FolderGit2 className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" />
@@ -1221,7 +1221,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 </div>
 
                 {/* KPI 2: Skills */}
-                <div className="p-5 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] hover:border-sky-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
+                <div className="p-5 rounded-2xl bg-black/30 border border-white/15 hover:border-sky-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-stone-400 font-mono">Skills</span>
                     <Wrench className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
@@ -1241,7 +1241,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 </div>
 
                 {/* KPI 3: Messages */}
-                <div className="p-5 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] hover:border-emerald-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
+                <div className="p-5 rounded-2xl bg-black/30 border border-white/15 hover:border-emerald-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-stone-400 font-mono">Inbox</span>
                     <Mail className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
@@ -1258,7 +1258,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 </div>
 
                 {/* KPI 4: Database */}
-                <div className="p-5 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] hover:border-purple-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
+                <div className="p-5 rounded-2xl bg-black/30 border border-white/15 hover:border-purple-500/40 backdrop-blur-xl space-y-2 transition-all shadow-md group">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-stone-400 font-mono">Database</span>
                     <Database className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
@@ -1280,7 +1280,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               {/* Two-column analytics panels */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Skills Proficiency Breakdown */}
-                <div className="p-6 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] backdrop-blur-xl space-y-4 shadow-lg">
+                <div className="p-6 rounded-2xl bg-black/30 border border-white/15 backdrop-blur-xl space-y-4 shadow-lg">
                   <div className="flex items-center gap-2.5">
                     <TrendingUp className="w-4 h-4 text-rose-400" />
                     <h3 className="text-sm font-bold text-white">Skills Proficiency</h3>
@@ -1313,7 +1313,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 </div>
 
                 {/* Projects by Category */}
-                <div className="p-6 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] backdrop-blur-xl space-y-4 shadow-lg">
+                <div className="p-6 rounded-2xl bg-black/30 border border-white/15 backdrop-blur-xl space-y-4 shadow-lg">
                   <div className="flex items-center gap-2.5">
                     <PieChart className="w-4 h-4 text-amber-400" />
                     <h3 className="text-sm font-bold text-white">Projects by Category</h3>
@@ -1346,7 +1346,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               </div>
 
               {/* Quick Actions */}
-              <div className="p-5 rounded-2xl bg-[#0d101a]/70 border border-white/[0.08] backdrop-blur-xl space-y-3">
+              <div className="p-5 rounded-2xl bg-black/30 border border-white/15 backdrop-blur-xl space-y-3">
                 <div className="flex items-center gap-2.5">
                   <Activity className="w-4 h-4 text-emerald-400" />
                   <h3 className="text-sm font-bold text-white">Quick Navigation</h3>
@@ -1361,7 +1361,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     <button
                       key={item.tab}
                       onClick={() => setActiveTab(item.tab)}
-                      className={`p-3 rounded-xl bg-[#090c14] border border-white/[0.06] ${item.border} transition-all cursor-pointer text-left font-mono font-semibold ${item.color} hover:bg-white/[0.03] active:scale-95`}
+                      className={`p-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.06] ${item.border} transition-all cursor-pointer text-left font-mono font-semibold ${item.color} hover:bg-white/[0.03] active:scale-95`}
                     >
                       {item.label} →
                     </button>
@@ -1375,7 +1375,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           {activeTab === 'projects' && (
             <div className="space-y-6">
               {/* Projects Workspace Sub-Navigation */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/15">
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
                     <FolderGit2 className="w-6 h-6 text-rose-500" />
@@ -1398,7 +1398,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         showToast('Failed to fetch projects: ' + err.message, 'error');
                       }
                     }}
-                    className="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[#0d101a] text-stone-300 hover:text-white border border-white/[0.1] hover:border-rose-500/40 transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation"
+                    className="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-black/35 backdrop-blur-xl text-stone-300 hover:text-white border border-white/[0.1] hover:border-rose-500/40 transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation"
                     title="Fetch latest projects & images from database"
                   >
                     <RefreshCw className="w-3.5 h-3.5 text-emerald-400" />
@@ -1413,7 +1413,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer touch-manipulation ${
                       projectSubTab === 'list'
                         ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.2)]'
-                        : 'bg-[#0d101a] text-stone-400 hover:text-white border border-white/[0.08]'
+                        : 'bg-black/35 backdrop-blur-xl text-stone-400 hover:text-white border border-white/15'
                     }`}
                   >
                     <span>📋 Manage Projects</span>
@@ -1466,7 +1466,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               {projectSubTab === 'list' && (
                 <div className="space-y-4">
                   {/* Filter Toolbar */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-2xl bg-[#0b0e17] border border-white/[0.08]">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-2xl bg-black/35 backdrop-blur-xl border border-white/15">
                     {/* Live Search */}
                     <div className="w-full sm:w-72 relative">
                       <input
@@ -1474,7 +1474,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         value={projectSearchQuery}
                         onChange={e => setProjectSearchQuery(e.target.value)}
                         placeholder="Search projects by title, tech, skill..."
-                        className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-[#080a11] border border-white/[0.08] text-white placeholder:text-stone-500 outline-none focus:border-rose-500/50"
+                        className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-black/35 backdrop-blur-md border border-white/15 text-white placeholder:text-stone-500 outline-none focus:border-rose-500/50"
                       />
                       <span className="absolute left-2.5 top-2 text-stone-500 text-xs">🔍</span>
                       {projectSearchQuery && (
@@ -1506,9 +1506,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   </div>
 
                   {/* Projects Table */}
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#0b0e17] overflow-x-auto shadow-xl">
+                  <div className="rounded-2xl border border-white/15 bg-black/35 backdrop-blur-xl overflow-x-auto shadow-xl">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0e121d] border-b border-white/[0.08] font-mono text-stone-400">
+                      <thead className="bg-black/45 backdrop-blur-xl border-b border-white/15 font-mono text-stone-400">
                         <tr>
                           <th className="p-3">Project & Thumbnail</th>
                           <th className="p-3">Classification</th>
@@ -1653,8 +1653,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
               {/* VIEW 2: DEDICATED ADD / EDIT PROJECT SECTION */}
               {projectSubTab === 'editor' && editingProject && (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0b0e17] p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                <div className="rounded-2xl border border-white/15 bg-black/35 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/15">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <button
@@ -1705,7 +1705,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           placeholder="e.g. Real-Time Analytics Dashboard"
                           value={editingProject.title || ''}
                           onChange={e => setEditingProject({ ...editingProject, title: e.target.value })}
-                          className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
+                          className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
                         />
                       </div>
 
@@ -1714,7 +1714,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         <select
                           value={editingProject.projectType || 'Major Project'}
                           onChange={e => setEditingProject({ ...editingProject, projectType: e.target.value })}
-                          className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white font-semibold focus:border-rose-500/50 outline-none"
+                          className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white font-semibold focus:border-rose-500/50 outline-none"
                         >
                           <option value="Major Project">Major Project (Final Year Capstone / Enterprise)</option>
                           <option value="Minor Project">Minor Project (API Integration / Core Service)</option>
@@ -1731,7 +1731,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         placeholder="Brief summary of the project architecture, target audience, and business impact..."
                         value={editingProject.shortDescription || ''}
                         onChange={e => setEditingProject({ ...editingProject, shortDescription: e.target.value })}
-                        className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
+                        className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
                       />
                     </div>
 
@@ -1743,7 +1743,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           value={editingProject.category || ''}
                           onChange={e => setEditingProject({ ...editingProject, category: e.target.value })}
                           placeholder="e.g. Web Development & Cloud, Business Intelligence"
-                          className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
+                          className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
                         />
                       </div>
 
@@ -1752,7 +1752,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         <select
                           value={editingProject.difficulty || 'Advanced'}
                           onChange={e => setEditingProject({ ...editingProject, difficulty: e.target.value as any })}
-                          className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
+                          className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
                         >
                           <option value="Beginner">Beginner</option>
                           <option value="Intermediate">Intermediate</option>
@@ -1762,7 +1762,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     </div>
 
                     {/* Project Thumbnail / Photo Upload Section */}
-                    <div className="p-4 rounded-xl bg-[#080a11] border border-white/[0.08] space-y-4">
+                    <div className="p-4 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
                           <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
@@ -1886,7 +1886,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                                   setEditingProject({ ...editingProject, thumbnailUrl: e.target.value });
                                 }}
                                 placeholder="/projects/sales-dashboard.png or https://..."
-                                className="w-full p-2 pr-20 text-xs rounded-lg bg-[#090c14] border border-white/[0.1] text-emerald-300 placeholder:text-stone-600 font-mono font-medium outline-none focus:border-amber-500/50"
+                                className="w-full p-2 pr-20 text-xs rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-emerald-300 placeholder:text-stone-600 font-mono font-medium outline-none focus:border-amber-500/50"
                               />
                               {(projectFileName || editingProject.thumbnailUrl) && (
                                 <span className="absolute right-2 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
@@ -1936,7 +1936,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     </div>
 
                     {/* Relational Skills Selector (Foreign Key: project_skills) */}
-                    <div className="p-4 rounded-xl bg-[#080a11] border border-white/[0.08] space-y-3">
+                    <div className="p-4 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 space-y-3">
                       <div className="flex items-center justify-between">
                         <label className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-sky-400" />
@@ -1991,12 +1991,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           technologies: e.target.value.split(',').map(s => s.trim()).filter(Boolean),
                         })}
                         placeholder="React, JavaScript, Supabase, PostgreSQL"
-                        className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
+                        className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white focus:border-rose-500/50 outline-none"
                       />
                     </div>
 
                     {/* Web Links: GitHub, Hosting, LinkedIn */}
-                    <div className="p-4 rounded-xl bg-[#080a11] border border-white/[0.08] space-y-3">
+                    <div className="p-4 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 space-y-3">
                       <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-400 block">
                         Project Web Links & Social Profiles
                       </span>
@@ -2012,7 +2012,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             value={editingProject.githubUrl || ''}
                             onChange={e => setEditingProject({ ...editingProject, githubUrl: e.target.value })}
                             placeholder="https://github.com/Sagar99-cmyk/..."
-                            className="w-full p-2 rounded-lg bg-[#090c14] border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
+                            className="w-full p-2 rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
                           />
                         </div>
 
@@ -2026,7 +2026,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             value={editingProject.liveDemoUrl || ''}
                             onChange={e => setEditingProject({ ...editingProject, liveDemoUrl: e.target.value })}
                             placeholder="https://myproject.vercel.app"
-                            className="w-full p-2 rounded-lg bg-[#090c14] border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
+                            className="w-full p-2 rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
                           />
                         </div>
 
@@ -2040,7 +2040,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             value={editingProject.linkedinUrl || ''}
                             onChange={e => setEditingProject({ ...editingProject, linkedinUrl: e.target.value })}
                             placeholder="https://linkedin.com/in/..."
-                            className="w-full p-2 rounded-lg bg-[#090c14] border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
+                            className="w-full p-2 rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
                           />
                         </div>
 
@@ -2054,13 +2054,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             value={editingProject.youtubeUrl || ''}
                             onChange={e => setEditingProject({ ...editingProject, youtubeUrl: e.target.value })}
                             placeholder="https://youtube.com/watch?v=..."
-                            className="w-full p-2 rounded-lg bg-[#090c14] border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
+                            className="w-full p-2 rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-stone-100 placeholder:text-stone-600"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-white/[0.08]">
+                    <div className="flex items-center justify-between pt-6 border-t border-white/15">
                       <button
                         type="button"
                         onClick={() => {
@@ -2089,7 +2089,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           {activeTab === 'skills' && (
             <div className="space-y-6">
               {/* Header and Sub-Navigation Tabs */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/15">
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 to-blue-300 bg-clip-text text-transparent">
                     Technical Skills & Categories
@@ -2108,7 +2108,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                       skillSubTab === 'list'
                         ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-[0_0_12px_rgba(56,189,248,0.2)]'
-                        : 'bg-[#0d101a] text-stone-400 hover:text-white border border-white/[0.08]'
+                        : 'bg-black/35 backdrop-blur-xl text-stone-400 hover:text-white border border-white/15'
                     }`}
                   >
                     <span>📋 Manage Skills & Categories</span>
@@ -2168,7 +2168,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         return (
                           <div
                             key={`slot-${slotIdx}`}
-                            className="p-3 rounded-xl bg-[#090c14] border border-white/[0.08] space-y-2 flex flex-col justify-between"
+                            className="p-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 space-y-2 flex flex-col justify-between"
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-[10px] font-mono font-bold text-rose-400">
@@ -2182,7 +2182,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             </div>
 
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded-lg bg-stone-900 border border-white/[0.08] flex items-center justify-center shrink-0 p-1">
+                              <div className="w-8 h-8 rounded-lg bg-stone-900 border border-white/15 flex items-center justify-center shrink-0 p-1">
                                 {currentSkill ? getTechLogo(currentSkill.name, currentSkill.iconUrl, 'w-6 h-6') : <Code2 className="w-4 h-4 text-stone-500" />}
                               </div>
                               <select
@@ -2238,7 +2238,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   </div>
 
                   {/* Category Filter Toolbar & Add Category */}
-                  <div className="p-3 rounded-2xl bg-[#0b0e17] border border-white/[0.08] space-y-3">
+                  <div className="p-3 rounded-2xl bg-black/35 backdrop-blur-xl border border-white/15 space-y-3">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                       {/* Search Skills */}
                       <div className="w-full sm:w-72 relative">
@@ -2247,7 +2247,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           value={skillSearchQuery}
                           onChange={e => setSkillSearchQuery(e.target.value)}
                           placeholder="Search skills or categories..."
-                          className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-[#080a11] border border-white/[0.08] text-white placeholder:text-stone-500 outline-none focus:border-sky-500/50"
+                          className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-black/35 backdrop-blur-md border border-white/15 text-white placeholder:text-stone-500 outline-none focus:border-sky-500/50"
                         />
                         <span className="absolute left-2.5 top-2 text-stone-500 text-xs">🔍</span>
                         {skillSearchQuery && (
@@ -2275,13 +2275,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                     {/* Inline Add Category Bar */}
                     {isAddingCategory && (
-                      <div className="p-3 rounded-xl bg-[#080a11] border border-sky-500/30 flex flex-col sm:flex-row items-center gap-2 animate-fadeIn">
+                      <div className="p-3 rounded-xl bg-black/35 backdrop-blur-md border border-sky-500/30 flex flex-col sm:flex-row items-center gap-2 animate-fadeIn">
                         <input
                           type="text"
                           value={newCategoryName}
                           onChange={e => setNewCategoryName(e.target.value)}
                           placeholder="Enter new category name (e.g. Cloud & DevOps, Machine Learning)..."
-                          className="w-full sm:flex-1 p-2 rounded-lg text-xs bg-[#0b0e17] border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                          className="w-full sm:flex-1 p-2 rounded-lg text-xs bg-black/35 backdrop-blur-xl border border-white/[0.1] text-white outline-none focus:border-sky-500"
                         />
                         <button
                           type="button"
@@ -2353,11 +2353,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         return (
                           <div
                             key={sk.id}
-                            className="p-4 rounded-2xl bg-[#0b0e17]/80 border border-white/[0.08] hover:border-rose-500/40 backdrop-blur-xl transition-all flex flex-col justify-between gap-3 group shadow-md"
+                            className="p-4 rounded-2xl bg-black/35 backdrop-blur-xl/80 border border-white/15 hover:border-rose-500/40 backdrop-blur-xl transition-all flex flex-col justify-between gap-3 group shadow-md"
                           >
                             <div className="flex items-start justify-between gap-2.5">
                               <div className="flex items-start gap-3 min-w-0 flex-1">
-                                <div className="w-11 h-11 rounded-xl bg-[#080a11] border border-white/[0.08] flex items-center justify-center shrink-0 p-1.5 group-hover:scale-105 transition-transform shadow-sm">
+                                <div className="w-11 h-11 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0 p-1.5 group-hover:scale-105 transition-transform shadow-sm">
                                   {getTechLogo(sk.name, sk.iconUrl, 'w-8 h-8')}
                                 </div>
 
@@ -2424,7 +2424,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                               <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                                 sk.proficiencyLevel === 'Expert' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
                                 sk.proficiencyLevel === 'Advanced' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' :
-                                'bg-stone-800 text-stone-300 border border-white/[0.08]'
+                                'bg-stone-800 text-stone-300 border border-white/15'
                               }`}>
                                 {sk.proficiencyLevel}
                               </span>
@@ -2438,8 +2438,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
               {/* VIEW 2: DEDICATED ADD / EDIT SKILL SECTION */}
               {skillSubTab === 'editor' && editingSkill && (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0b0e17] p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                <div className="rounded-2xl border border-white/15 bg-black/35 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/15">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <button
@@ -2491,7 +2491,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           placeholder="e.g. React Js, HTML, Python, MySQL"
                           value={editingSkill.name || ''}
                           onChange={e => setEditingSkill({ ...editingSkill, name: e.target.value })}
-                          className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                          className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white outline-none focus:border-sky-500"
                         />
                       </div>
 
@@ -2504,7 +2504,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             placeholder="e.g. Programming, Data Analytics, Databases, Tools"
                             value={editingSkill.category || ''}
                             onChange={e => setEditingSkill({ ...editingSkill, category: e.target.value })}
-                            className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                            className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white outline-none focus:border-sky-500"
                           />
                           <select
                             value=""
@@ -2529,7 +2529,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       <select
                         value={editingSkill.proficiencyLevel || 'Advanced'}
                         onChange={e => setEditingSkill({ ...editingSkill, proficiencyLevel: e.target.value as any })}
-                        className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white font-semibold focus:border-sky-500 outline-none"
+                        className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white font-semibold focus:border-sky-500 outline-none"
                       >
                         <option value="Beginner">Beginner (Foundational)</option>
                         <option value="Intermediate">Intermediate (Working Knowledge)</option>
@@ -2539,7 +2539,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                     </div>
 
                     {/* Icon Selection & Live Preview */}
-                    <div className="p-5 rounded-2xl bg-[#080a11] border border-white/[0.08] space-y-4">
+                    <div className="p-5 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15 space-y-4">
                       <div className="flex items-center justify-between">
                         <label className="font-mono text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-sky-400" />
@@ -2561,7 +2561,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                         {/* Live User-Side Card Preview Box matching Reference Screenshot */}
-                        <div className="md:col-span-4 rounded-2xl p-6 bg-[#0d101a] border-2 border-blue-500 flex flex-col items-center justify-center text-center shadow-[0_0_25px_rgba(59,130,246,0.45)] relative group">
+                        <div className="md:col-span-4 rounded-2xl p-6 bg-black/35 backdrop-blur-xl border-2 border-blue-500 flex flex-col items-center justify-center text-center shadow-[0_0_25px_rgba(59,130,246,0.45)] relative group">
                           <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[8px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30">
                             Live Preview
                           </span>
@@ -2640,7 +2640,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                             {/* Displays Attached File Name ONLY */}
                             {(skillIconFileName || editingSkill.iconUrl) && (
-                              <div className="mt-2 flex items-center justify-between p-2 rounded-lg bg-[#090c14] border border-white/[0.1] text-[10px] font-mono">
+                              <div className="mt-2 flex items-center justify-between p-2 rounded-lg bg-black/35 backdrop-blur-md border border-white/[0.1] text-[10px] font-mono">
                                 <span className="text-sky-300 truncate max-w-[200px]">
                                   {skillIconFileName || editingSkill.iconUrl?.split('/').pop()?.replace(/^skill-\d+-/, '') || 'Attached Custom Icon'}
                                 </span>
@@ -2662,7 +2662,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         value={editingSkill.description || ''}
                         onChange={e => setEditingSkill({ ...editingSkill, description: e.target.value })}
                         placeholder="Brief summary of capability and real-world usage..."
-                        className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                        className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white outline-none focus:border-sky-500"
                       />
                     </div>
 
@@ -2677,11 +2677,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           toolsUsed: e.target.value.split(',').map(s => s.trim()).filter(Boolean),
                         })}
                         placeholder="e.g. React 19, Vite, Tailwind CSS"
-                        className="w-full p-2.5 rounded-xl bg-[#090c14] border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                        className="w-full p-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/[0.1] text-white outline-none focus:border-sky-500"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-white/[0.08]">
+                    <div className="flex items-center justify-between pt-6 border-t border-white/15">
                       <button
                         type="button"
                         onClick={() => {
@@ -3054,7 +3054,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             return (
               <div className="space-y-6">
                 {/* Header Banner */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#090c14]/90 border border-white/[0.08] backdrop-blur-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-black/35 backdrop-blur-md/90 border border-white/15 backdrop-blur-xl">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-lg bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
@@ -3078,7 +3078,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                   {/* Actions & Real-Time SSE Indicator */}
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-white/[0.08] text-[11px] font-mono text-stone-400">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-[11px] font-mono text-stone-400">
                       <span className={`w-2 h-2 rounded-full ${isSseConnected ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`} />
                       <span>{isSseConnected ? 'Real-Time Sync Active' : 'Polling Sync'}</span>
                     </div>
@@ -3093,7 +3093,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           showToast('Refresh failed: ' + err.message, 'error');
                         }
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Refresh</span>
@@ -3102,7 +3102,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 </div>
 
                 {/* Sub-Navigation Tabs */}
-                <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3">
+                <div className="flex flex-wrap items-center gap-2 border-b border-white/15 pb-3">
                   {[
                     { id: 'inbox', label: 'Inbox', count: allInboxCount, icon: <Inbox className="w-3.5 h-3.5" /> },
                     { id: 'unread', label: 'Unread', count: unreadCount, icon: <Mail className="w-3.5 h-3.5" /> },
@@ -3149,7 +3149,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         setInboxPage(1);
                       }}
                       placeholder="Search inquiries by sender name, email, subject, or message keyword..."
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#090c14] border border-white/[0.08] text-white text-xs placeholder:text-stone-500 outline-none focus:border-rose-500/50 transition-colors"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 text-white text-xs placeholder:text-stone-500 outline-none focus:border-rose-500/50 transition-colors"
                     />
                     {inboxSearch && (
                       <button
@@ -3169,7 +3169,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         setInboxDateFilter(e.target.value as any);
                         setInboxPage(1);
                       }}
-                      className="w-full py-2.5 px-3 rounded-xl bg-[#090c14] border border-white/[0.08] text-white text-xs outline-none focus:border-rose-500/50 cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 text-white text-xs outline-none focus:border-rose-500/50 cursor-pointer"
                     >
                       <option value="all">Date: All Time</option>
                       <option value="today">Date: Received Today</option>
@@ -3184,7 +3184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   {/* Left Column: Messages List (Full on Mobile, 5 cols on Large Screens) */}
                   <div className={`space-y-3 ${selectedMessageId ? 'hidden lg:block lg:col-span-5' : 'col-span-12 lg:col-span-5'}`}>
                     {paginatedMessages.length === 0 ? (
-                      <div className="p-10 text-center rounded-2xl border border-dashed border-white/[0.1] bg-[#090c14]/50 space-y-2">
+                      <div className="p-10 text-center rounded-2xl border border-dashed border-white/[0.1] bg-black/35 backdrop-blur-md/50 space-y-2">
                         <Inbox className="w-8 h-8 text-stone-600 mx-auto" />
                         <p className="text-xs font-semibold text-stone-300">No messages found in this view</p>
                         <p className="text-[11px] text-stone-500">
@@ -3216,7 +3216,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                               isSelected
                                 ? 'bg-rose-500/[0.08] border-rose-500/50 shadow-[0_0_20px_rgba(225,29,72,0.15)]'
                                 : msg.read
-                                ? 'bg-[#0d101a]/80 border-white/[0.08] hover:border-white/[0.18] hover:bg-[#111522]'
+                                ? 'bg-black/35 border-white/15 hover:border-white/[0.18] hover:bg-[#111522]'
                                 : 'bg-rose-950/20 border-rose-500/30 hover:border-rose-500/50 hover:bg-rose-950/30'
                             }`}
                           >
@@ -3285,7 +3285,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                     {/* Pagination Controls */}
                     {totalInboxPages > 1 && (
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-[#090c14] border border-white/[0.08] text-xs">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 text-xs">
                         <span className="text-stone-500 font-mono text-[11px]">
                           Page {inboxPage} of {totalInboxPages} ({filteredMessages.length} total)
                         </span>
@@ -3312,9 +3312,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   {/* Right Column: Message Detail & Real Email Thread Viewer (Full on Mobile when selected, 7 cols on Large Screens) */}
                   <div className={`space-y-4 ${selectedMessageId ? 'col-span-12 lg:col-span-7' : 'hidden lg:block lg:col-span-7'}`}>
                     {activeMessage ? (
-                      <div className="p-6 rounded-2xl bg-[#090c14] border border-white/[0.08] space-y-6 animate-fadeIn">
+                      <div className="p-6 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15 space-y-6 animate-fadeIn">
                         {/* Top Action Toolbar */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/15">
                           {/* Mobile Back Button */}
                           <button
                             onClick={() => setSelectedMessageId(null)}
@@ -3328,7 +3328,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             {/* Read / Unread Toggle */}
                             <button
                               onClick={() => handleToggleMessageRead(activeMessage.id, activeMessage.read)}
-                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                               title={activeMessage.read ? 'Mark as Unread' : 'Mark as Read'}
                             >
                               {activeMessage.read ? <Mail className="w-3.5 h-3.5 text-amber-400" /> : <MailOpen className="w-3.5 h-3.5 text-emerald-400" />}
@@ -3338,7 +3338,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             {/* Archive / Restore Toggle */}
                             <button
                               onClick={() => handleToggleArchive(activeMessage.id, Boolean(activeMessage.archived))}
-                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                               title={activeMessage.archived ? 'Restore to Inbox' : 'Move to Archive'}
                             >
                               {activeMessage.archived ? <ArchiveRestore className="w-3.5 h-3.5 text-sky-400" /> : <Archive className="w-3.5 h-3.5 text-slate-400" />}
@@ -3352,7 +3352,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                               )}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/[0.08] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-stone-300 hover:text-white border border-white/15 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                               title="Open in default Email client"
                             >
                               <ExternalLink className="w-3.5 h-3.5 text-rose-400" />
@@ -3444,7 +3444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                               {activeMessage.replies.map(rep => (
                                 <div
                                   key={rep.id}
-                                  className="p-4 rounded-xl bg-[#101422] border border-white/[0.08] space-y-2 text-xs"
+                                  className="p-4 rounded-xl bg-[#101422] border border-white/15 space-y-2 text-xs"
                                 >
                                   <div className="flex items-center justify-between text-[11px]">
                                     <div className="flex items-center gap-2">
@@ -3492,8 +3492,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         )}
 
                         {/* Real Email Reply Composer */}
-                        <div className="p-5 rounded-2xl bg-[#0d101a] border border-rose-500/30 space-y-4">
-                          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                        <div className="p-5 rounded-2xl bg-black/35 backdrop-blur-xl border border-rose-500/30 space-y-4">
+                          <div className="flex items-center justify-between pb-3 border-b border-white/15">
                             <div className="flex items-center gap-2 text-rose-300 font-bold text-xs">
                               <Reply className="w-4 h-4 text-rose-500" />
                               <span>Compose Real Email Reply to {activeMessage.name}</span>
@@ -3607,7 +3607,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         </div>
                       </div>
                     ) : (
-                      <div className="p-12 text-center rounded-2xl border border-dashed border-white/[0.1] bg-[#090c14]/40 space-y-3">
+                      <div className="p-12 text-center rounded-2xl border border-dashed border-white/[0.1] bg-black/35 backdrop-blur-md/40 space-y-3">
                         <MessageSquare className="w-10 h-10 text-stone-600 mx-auto" />
                         <h4 className="text-sm font-bold text-white">Select a contact message to view & reply</h4>
                         <p className="text-xs text-stone-500 max-w-sm mx-auto">
@@ -4012,7 +4012,7 @@ MYSQL_DATABASE=sagar_portfolio_db`}
       {/* On-Webpage Custom Confirmation Modal (Replaces native browser confirm) */}
       {confirmModal && confirmModal.isOpen && (
         <div className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-[#0e121d] border border-rose-500/40 rounded-3xl p-6 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.85)] space-y-4">
+          <div className="w-full max-w-md bg-black/45 backdrop-blur-xl border border-rose-500/40 rounded-3xl p-6 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.85)] space-y-4">
             <div className="flex items-center gap-3">
               <div className={`p-3 rounded-2xl ${confirmModal.isDestructive ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-sky-500/20 text-sky-400 border border-sky-500/30'}`}>
                 <Trash2 className="w-5 h-5" />
@@ -4027,7 +4027,7 @@ MYSQL_DATABASE=sagar_portfolio_db`}
               </div>
             </div>
 
-            <div className="text-xs text-stone-300 leading-relaxed bg-[#080a11] p-3.5 rounded-xl border border-white/[0.06]">
+            <div className="text-xs text-stone-300 leading-relaxed bg-black/35 backdrop-blur-md p-3.5 rounded-xl border border-white/[0.06]">
               {confirmModal.message}
             </div>
 
