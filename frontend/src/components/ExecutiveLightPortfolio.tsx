@@ -431,8 +431,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
         {/* ========================================================================= */}
         {/* 2. HERO SECTION - SAGAR SINGH WITH LIVING EYE-BLINK PHOTO AVATAR          */}
         {/* ========================================================================= */}
-        <section id="hero" className="space-y-8">
-          <div className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-6 md:py-10 space-y-8">
+        <section id="hero" className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center py-8 md:py-12 space-y-8">
           {/* MOBILE & TABLET HEADER (Exact 1:1 parity with Dark Mode Hero) */}
           <div className="lg:hidden flex flex-col items-center text-center space-y-4">
             {profile.isAvailable !== false && (
@@ -614,12 +613,11 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               </div>
             </div>
           </div>
-          </div>
 
           {/* ========================================================================= */}
-          {/* 4 STAT METRIC BOXES (BELOW FIRST-SCREEN FOLD MATCHING DARK MODE)          */}
+          {/* 4 STAT METRIC BOXES (4-COLUMN FIRST-PAGE STRIP MATCHING DARK MODE)        */}
           {/* ========================================================================= */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 pt-6 border-t border-[#e2d7c7]">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 pt-4 border-t border-[#e2d7c7]">
             
             {/* Box 1: Degree */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white/15 backdrop-blur-md border border-[#e3d9c8] shadow-2xs text-center space-y-1 hover:border-[#9a5534]/50 transition-colors duration-100">
@@ -775,19 +773,20 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               DATA ANALYTICS JOURNAL / VOL. 01
             </span>
             <h2 className="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-bold text-[#263b36] tracking-tight">
-              Featured Projects
+              Featured Projects<span className="text-[#b96346] text-2xl sm:text-3xl align-top ml-1">✳</span>
             </h2>
             <p className="text-sm sm:text-base italic text-[#64736a]">
-              Turning raw metrics into executive decisions — click any project to inspect its case study.
+              Turning raw metrics into executive decisions — tap ♡ to collect favorites or inspect any case study.
             </p>
           </div>
 
-          {/* Smooth Pill Filter Bar + View Toggle */}
+          {/* Smooth Pill Filter Bar + View Toggle + Surprise Me */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             {([
               { id: 'ALL', label: 'All Projects' },
               { id: 'BI Dashboards', label: 'BI Dashboards' },
               { id: 'Python ETL', label: 'Python ETL' },
+              { id: 'Favorites', label: `Favorites${favoriteProjects.length ? ` (${favoriteProjects.length})` : ''}` },
             ] as const).map(tab => (
               <button
                 key={tab.id}
@@ -952,6 +951,30 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                           img.src = fallbackUrl;
                         }}
                       />
+                      <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
+                        {proj.category || (proj.technologies || ['Analytics'])[0]}
+                      </small>
+                      {proj.featured && (
+                        <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
+                          Featured
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavoriteProject(favKey);
+                        }}
+                        aria-label="Toggle favorite"
+                        aria-pressed={isFav}
+                        className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
+                          isFav
+                            ? 'bg-white text-[#b4414b] shadow-xs'
+                            : 'bg-white/65 hover:bg-white text-[#263b36]'
+                        }`}
+                      >
+                        {isFav ? '♥' : '♡'}
+                      </button>
                     </div>
 
                     {/* Clean Editorial Title & Description Below */}
@@ -1018,6 +1041,30 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                         img.src = fallbackUrl;
                       }}
                     />
+                    <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
+                      {proj.category || (proj.technologies || ['Analytics'])[0]}
+                    </small>
+                    {proj.featured && (
+                      <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
+                        Featured
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavoriteProject(favKey);
+                      }}
+                      aria-label="Toggle favorite"
+                      aria-pressed={isFav}
+                      className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
+                        isFav
+                          ? 'bg-white text-[#b4414b] shadow-xs'
+                          : 'bg-white/65 hover:bg-white text-[#263b36]'
+                      }`}
+                    >
+                      {isFav ? '♥' : '♡'}
+                    </button>
                   </div>
 
                   {/* Clean Editorial Title & Description Below */}
@@ -1245,14 +1292,14 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               <div className="space-y-1 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2">
                   <h3 className="font-serif-luxury text-xl font-bold text-[#231f1d]">
-                    Resume
+                    Curriculum Vitae
                   </h3>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                    VERIFIED RESUME
+                    VERIFIED DOSSIER
                   </span>
                 </div>
                 <p className="text-xs text-[#6a5f55] max-w-md">
-                  Official resume detailing technical skills, analytics projects, and academic milestones.
+                  Comprehensive dossier detailing professional experience, technical competencies, and project portfolio.
                 </p>
               </div>
             </div>
@@ -1265,7 +1312,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 className="px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md hover:bg-[#efe8dc] text-[#2d2723] font-semibold text-xs border border-[#d6cbb9] shadow-2xs transition-all duration-100 flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Preview Resume</span>
+                <span>Preview Dossier</span>
               </a>
 
               <button

@@ -18,7 +18,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { StitchLightBackground } from './components/StitchLightBackground';
 import { ExecutiveLightPortfolio } from './components/ExecutiveLightPortfolio';
 import { Home, Cpu, FolderGit2, FileText, Send } from 'lucide-react';
-import { api, subscribePortfolioSync } from './services/api';
+import { api, broadcastPortfolioSync, subscribePortfolioSync } from './services/api';
 import { Profile, Skill, Project, Education, Achievement } from './types';
 import {
   DEFAULT_PROFILE,
@@ -88,8 +88,17 @@ const isAdminPortalEnvironment = (): boolean => {
   return false;
 };
 
+const getUserPortfolioUrl = (): string => {
+  if (typeof window === 'undefined') return '/';
+  if (window.location.port === '3001') return 'http://localhost:5175/';
+  if (window.location.hostname.includes('netlify.app') || window.location.hostname.startsWith('admin.')) {
+    return 'https://ssportfoliomines.vercel.app/';
+  }
+  return '/';
+};
+
 // ==============================================================================
-// Dedicated Admin Portal (Runs on http://localhost:3001)
+// Dedicated Admin Portal (Runs on http://localhost:3001 or /admin)
 // Landing Page: Directly the Login Form -> Admin Dashboard upon authentication
 // ==============================================================================
 const AdminPortalApp: React.FC = () => {
@@ -146,8 +155,10 @@ const AdminPortalApp: React.FC = () => {
         />
         <LoginPage
           isOpen={true}
-          isStandalone={true}
-          onClose={() => {}}
+          isStandalone={false}
+          onClose={() => {
+            window.location.href = getUserPortfolioUrl();
+          }}
           onLoginSuccess={() => {
             setIsAuthenticated(true);
           }}
@@ -162,8 +173,11 @@ const AdminPortalApp: React.FC = () => {
       onClose={() => {
         api.adminLogout();
         setIsAuthenticated(false);
+        window.location.href = getUserPortfolioUrl();
       }}
-      onDataChanged={() => {}}
+      onDataChanged={() => {
+        broadcastPortfolioSync('all');
+      }}
     />
   );
 };

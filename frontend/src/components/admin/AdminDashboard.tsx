@@ -974,6 +974,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             </div>
 
             <div className="pt-4 border-t border-white/[0.08] space-y-2">
+              <a
+                href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-3 text-xs font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                title="Open Public User Portfolio"
+              >
+                <ExternalLink className="w-4 h-4 text-rose-400" />
+                <span>View Public Portfolio ↗</span>
+              </a>
               <button
                 onClick={onClose}
                 className="w-full py-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-semibold text-xs border border-rose-500/40 flex items-center justify-center gap-2 cursor-pointer"
@@ -1046,7 +1056,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
           <div className="pt-4 border-t border-white/[0.08] space-y-2">
             <a
-              href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:3000' : 'https://ssportfoliomines.vercel.app/'}
+              href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
