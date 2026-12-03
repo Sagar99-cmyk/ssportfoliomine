@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, X, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, X, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, KeyRound, Mail, ShieldCheck, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../services/api';
+import { useTheme } from '../context/ThemeContext';
 
 interface LoginPageProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ const SLIDES = [
 const ADMIN_BG_IMAGES = ['/admin-bg-1.jpg', '/admin-bg-2.jpg', '/admin-bg-3.jpg'];
 
 export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSuccess, isStandalone }) => {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -137,55 +140,92 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 md:p-8 overflow-y-auto select-none animate-fadeIn">
       
-      {/* Outer Viewport Background: Dynamic 4.5s Crossfade Hacker/Coder Backdrops */}
-      {ADMIN_BG_IMAGES.map((src, idx) => (
+      {/* Outer Viewport Background: 4.5s Crossfade Hacker/Coder Backdrops in Dark Mode, Clean White in Light Mode */}
+      {isDark ? (
+        <>
+          {ADMIN_BG_IMAGES.map((src, idx) => (
+            <div
+              key={src}
+              className={`fixed inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none ${
+                bgIndex === idx ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                backgroundImage: `url('${src}')`,
+                filter: 'contrast(1.06) brightness(0.88) saturate(1.1)',
+              }}
+            />
+          ))}
+          <div
+            className="fixed inset-0 transition-opacity"
+            style={{
+              background: 'radial-gradient(circle at 50% 35%, rgba(15,12,24,0.18) 0%, rgba(6,8,16,0.52) 90%)',
+            }}
+            onClick={isStandalone ? undefined : onClose}
+          />
+        </>
+      ) : (
         <div
-          key={src}
-          className={`fixed inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none ${
-            bgIndex === idx ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{
-            backgroundImage: `url('${src}')`,
-            filter: 'contrast(1.06) brightness(0.84) saturate(1.1)',
-          }}
+          className="fixed inset-0 bg-[#f8fafc] transition-colors"
+          onClick={isStandalone ? undefined : onClose}
         />
-      ))}
-      <div
-        className="fixed inset-0 transition-opacity"
-        style={{
-          background: 'radial-gradient(circle at 50% 35%, rgba(142,95,106,0.28) 0%, rgba(12,10,18,0.72) 85%)',
-        }}
-        onClick={isStandalone ? undefined : onClose}
-      />
+      )}
 
-      {/* Floating Main White Card (Responsive across mobile, tablet, and desktop) */}
+      {/* Floating Main Card: Ultra-Transparent Glass in Dark Mode, Clean White in Light Mode */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="relative z-10 my-auto w-full max-w-[980px] lg:max-h-[92vh] overflow-y-auto bg-[#f8f9fa]/95 backdrop-blur-2xl rounded-[24px] sm:rounded-[36px] lg:rounded-[44px] shadow-[0_35px_90px_-15px_rgba(10,8,16,0.65),0_0_0_1px_rgba(255,255,255,0.45)] p-3.5 sm:p-5 md:p-6 overflow-x-hidden text-stone-800"
+        className={`relative z-10 my-auto w-full max-w-[980px] lg:max-h-[92vh] overflow-y-auto rounded-[24px] sm:rounded-[36px] lg:rounded-[44px] p-3.5 sm:p-5 md:p-6 overflow-x-hidden transition-all ${
+          isDark
+            ? 'bg-black/20 backdrop-blur-md border border-white/20 shadow-[0_35px_90px_-15px_rgba(0,0,0,0.65)] text-white'
+            : 'bg-white border border-stone-200/90 shadow-[0_25px_70px_-15px_rgba(15,23,42,0.12)] text-stone-800'
+        }`}
         onClick={e => e.stopPropagation()}
       >
-        {/* Top-Right Action: Link to User Portfolio if standalone, or Close if modal */}
-        {isStandalone ? (
-          <a
-            href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-            className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 px-3 py-1.5 rounded-full bg-stone-100/95 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors shadow-sm text-[11px] sm:text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer"
-            title="Return to Public Portfolio"
-          >
-            <span>← Public Portfolio</span>
-          </a>
-        ) : (
+        {/* Top-Right Actions: Theme Toggle + Public Portfolio / Close */}
+        <div className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 flex items-center gap-2">
           <button
-            onClick={onClose}
-            className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-30 p-2 sm:p-2.5 rounded-full bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 transition-colors shadow-sm cursor-pointer"
-            title="Close Modal"
-            aria-label="Close"
+            type="button"
+            onClick={toggleTheme}
+            className={`p-1.5 sm:p-2 rounded-full transition-all shadow-sm cursor-pointer backdrop-blur-md border ${
+              isDark
+                ? 'bg-white/10 hover:bg-white/20 text-amber-300 border-white/20'
+                : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-200'
+            }`}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            <X className="w-4 h-4" />
+            {isDark ? <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
-        )}
+
+          {isStandalone ? (
+            <a
+              href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
+              className={`px-3 py-1.5 rounded-full transition-colors shadow-sm text-[11px] sm:text-xs font-mono font-semibold flex items-center gap-1.5 cursor-pointer backdrop-blur-md border ${
+                isDark
+                  ? 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/20'
+                  : 'bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 border-stone-200'
+              }`}
+              title="Return to Public Portfolio"
+            >
+              <span>← Public Portfolio</span>
+            </a>
+          ) : (
+            <button
+              onClick={onClose}
+              className={`p-2 sm:p-2.5 rounded-full transition-colors shadow-sm cursor-pointer backdrop-blur-md border ${
+                isDark
+                  ? 'bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border-white/20'
+                  : 'bg-stone-100/80 hover:bg-stone-200 text-stone-500 hover:text-stone-800 border-stone-200'
+              }`}
+              title="Close Modal"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
         {/* 2-Column Split: Form (Left) + Artwork Showcase (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
@@ -194,11 +234,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
           <div className="lg:col-span-6 px-2 sm:px-6 md:px-8 pt-11 pb-3 sm:py-8 flex flex-col justify-center max-w-md mx-auto w-full">
             
             {/* Header: "Hello Again!" */}
-            <div className="text-center sm:text-left space-y-1 mb-8">
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 font-sans">
+            <div className="text-center sm:text-left space-y-1 mb-6 sm:mb-8">
+              <h1 className={`text-3xl sm:text-4xl font-extrabold tracking-tight font-sans ${isDark ? 'text-white' : 'text-stone-900'}`}>
                 {isRecoveryMode ? 'Reset Passcode' : 'Admin Portal'}
               </h1>
-              <p className="text-xs text-stone-500 font-medium tracking-tight">
+              <p className={`text-xs font-medium tracking-tight ${isDark ? 'text-white/75' : 'text-stone-500'}`}>
                 {isRecoveryMode
                   ? 'Verify identity via registered admin email'
                   : 'Sign in to manage your portfolio, analytics & database'}
@@ -207,7 +247,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
 
             {/* Error Notification */}
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <div className={`mb-4 p-3 rounded-xl text-xs flex items-center gap-2 backdrop-blur-md border ${
+                isDark ? 'bg-rose-500/20 border-rose-400/40 text-rose-100' : 'bg-rose-50 border-rose-200 text-rose-700'
+              }`}>
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -231,7 +273,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                       autoCapitalize="off"
                       spellCheck={false}
                       data-lpignore="true"
-                      className="w-full px-5 py-4 rounded-2xl bg-white border border-stone-200/90 shadow-[0_3px_15px_rgba(0,0,0,0.025)] text-stone-900 placeholder:text-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#8e5f6a]/25 focus:border-[#8e5f6a] transition-all"
+                      className={`w-full px-5 py-4 rounded-2xl text-sm focus:outline-none focus:ring-2 transition-all backdrop-blur-md border ${
+                        isDark
+                          ? 'bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-rose-400/35 focus:border-rose-400/60'
+                          : 'bg-stone-50 border-stone-200/90 shadow-[0_3px_15px_rgba(0,0,0,0.025)] text-stone-900 placeholder:text-stone-400 focus:ring-[#8e5f6a]/25 focus:border-[#8e5f6a]'
+                      }`}
                     />
                   </div>
                 </div>
@@ -251,12 +297,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                       spellCheck={false}
                       data-lpignore="true"
                       data-form-type="other"
-                      className="w-full px-5 py-4 rounded-2xl bg-white border border-stone-200/90 shadow-[0_3px_15px_rgba(0,0,0,0.025)] text-stone-900 placeholder:text-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#8e5f6a]/25 focus:border-[#8e5f6a] transition-all pr-12"
+                      className={`w-full px-5 py-4 rounded-2xl text-sm focus:outline-none focus:ring-2 transition-all pr-12 backdrop-blur-md border ${
+                        isDark
+                          ? 'bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-rose-400/35 focus:border-rose-400/60'
+                          : 'bg-stone-50 border-stone-200/90 shadow-[0_3px_15px_rgba(0,0,0,0.025)] text-stone-900 placeholder:text-stone-400 focus:ring-[#8e5f6a]/25 focus:border-[#8e5f6a]'
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 cursor-pointer transition-colors"
+                      className={`absolute right-4 top-1/2 -translate-y-1/2 p-1 cursor-pointer transition-colors ${
+                        isDark ? 'text-white/60 hover:text-white' : 'text-stone-400 hover:text-stone-600'
+                      }`}
                       aria-label="Toggle password visibility"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -271,7 +323,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                         setIsRecoveryMode(true);
                         setError(null);
                       }}
-                      className="text-[11px] font-semibold text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
+                      className={`text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isDark ? 'text-white/65 hover:text-white' : 'text-stone-400 hover:text-stone-700'
+                      }`}
                     >
                       Recovery Password
                     </button>
@@ -282,10 +336,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 rounded-2xl font-semibold text-sm text-white transition-all shadow-[0_10px_25px_rgba(142,95,106,0.35)] cursor-pointer hover:brightness-105 active:scale-[0.99] disabled:opacity-50"
-                  style={{
-                    background: 'linear-gradient(135deg, #8e5f6a 0%, #7e505a 100%)',
-                  }}
+                  className={`w-full py-4 rounded-2xl font-semibold text-sm text-white transition-all cursor-pointer active:scale-[0.99] disabled:opacity-50 backdrop-blur-md border ${
+                    isDark
+                      ? 'bg-rose-600/70 hover:bg-rose-500/80 border-rose-400/40 shadow-[0_10px_28px_rgba(225,29,72,0.3)]'
+                      : 'border-transparent shadow-[0_10px_25px_rgba(142,95,106,0.35)] hover:brightness-105'
+                  }`}
+                  style={isDark ? undefined : { background: 'linear-gradient(135deg, #8e5f6a 0%, #7e505a 100%)' }}
                 >
                   {loading ? 'Authenticating...' : 'Sign In'}
                 </button>
@@ -397,16 +453,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
             )}
 
             {/* "Or continue with" Divider */}
-            <div className="relative my-7 text-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-stone-200" />
-              </div>
-              <span className="relative px-4 bg-[#f8f9fa] text-[11px] font-medium text-stone-400">
+            <div className="relative my-6 sm:my-7 flex items-center gap-3">
+              <div className={`flex-1 border-t ${isDark ? 'border-white/20' : 'border-stone-200'}`} />
+              <span className={`text-[11px] font-medium ${isDark ? 'text-white/65' : 'text-stone-400'}`}>
                 Or continue with
               </span>
+              <div className={`flex-1 border-t ${isDark ? 'border-white/20' : 'border-stone-200'}`} />
             </div>
 
-            {/* Social Login Buttons (Google, Apple, Facebook - Exact match to image) */}
+            {/* Social Login Buttons (Google, Apple, Facebook) */}
             <div className="flex items-center justify-center gap-3">
               
               {/* Google Button */}
@@ -415,7 +470,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                 onClick={() => {
                   setError('Single sign-on (SSO) is disabled for administrator portal. Please enter your email and passcode manually.');
                 }}
-                className="w-14 h-12 rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5"
+                className={`w-14 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 backdrop-blur-md border ${
+                  isDark
+                    ? 'bg-white/10 hover:bg-white/20 border-white/20 shadow-lg'
+                    : 'bg-white border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md'
+                }`}
                 title="Google OAuth"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -444,10 +503,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                 onClick={() => {
                   setError('Single sign-on (SSO) is disabled for administrator portal. Please enter your email and passcode manually.');
                 }}
-                className="w-16 h-13 rounded-2xl bg-white border border-stone-200/80 shadow-[0_8px_20px_rgba(0,0,0,0.08)] hover:shadow-lg flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5"
+                className={`w-16 h-13 rounded-2xl flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 backdrop-blur-md border ${
+                  isDark
+                    ? 'bg-white/15 hover:bg-white/25 border-white/25 shadow-xl'
+                    : 'bg-white border-stone-200/80 shadow-[0_8px_20px_rgba(0,0,0,0.08)] hover:shadow-lg'
+                }`}
                 title="Apple ID"
               >
-                <svg className="w-6 h-6 text-stone-900 fill-current" viewBox="0 0 170 170">
+                <svg className={`w-6 h-6 fill-current ${isDark ? 'text-white' : 'text-stone-900'}`} viewBox="0 0 170 170">
                   <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.66-7.78-11.89-14.22-5.45-8.35-9.75-17.65-12.91-27.91-3.16-10.26-4.74-20.15-4.74-29.68 0-14.65 3.65-26.66 10.96-36.03 7.31-9.37 16.51-14.19 27.6-14.46 4.9 0 10.14 1.25 15.71 3.75 5.57 2.5 9.4 3.86 11.49 4.08 1.85-.22 5.86-1.63 12.02-4.22 6.16-2.59 11.45-3.78 15.89-3.56 12.18.76 21.91 5.38 29.17 13.87-10.65 6.42-15.87 15.22-15.66 26.4.22 8.7 3.54 16.03 9.96 21.99 6.42 5.96 14.19 9.38 23.31 10.26-2.39 7.39-5.16 14.56-8.31 21.51zM119.22 31.84c0-7.39 2.61-14.22 7.84-20.48 5.23-6.26 11.69-10.05 19.38-11.36.43 1.09.65 2.23.65 3.42 0 7.39-2.72 14.35-8.15 20.87-5.43 6.52-11.96 10.17-19.59 10.95-.07-1.12-.13-2.25-.13-3.4z" />
                 </svg>
               </button>
@@ -458,7 +521,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
                 onClick={() => {
                   setError('Single sign-on (SSO) is disabled for administrator portal. Please enter your email and passcode manually.');
                 }}
-                className="w-14 h-12 rounded-2xl bg-white border border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5"
+                className={`w-14 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer hover:-translate-y-0.5 backdrop-blur-md border ${
+                  isDark
+                    ? 'bg-white/10 hover:bg-white/20 border-white/20 shadow-lg'
+                    : 'bg-white border-stone-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md'
+                }`}
                 title="Facebook ID"
               >
                 <svg className="w-5 h-5 text-[#1877F2] fill-current" viewBox="0 0 24 24">
