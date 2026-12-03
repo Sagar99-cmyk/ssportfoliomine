@@ -139,8 +139,18 @@ const getProjectThumbnailDisplayName = (url?: string, customName?: string): stri
   return filename.replace(/^project-\d+-/, '');
 };
 
+const ADMIN_BG_IMAGES = ['/admin-bg-1.jpg', '/admin-bg-2.jpg', '/admin-bg-3.jpg'];
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataChanged }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [bgIndex, setBgIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setBgIndex(prev => (prev + 1) % ADMIN_BG_IMAGES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Project Image Upload & Sub-tab States
   const [projectSubTab, setProjectSubTab] = useState<'list' | 'editor'>('list');
@@ -826,14 +836,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
   return (
     <div className="fixed inset-0 z-50 flex bg-[#060810] overflow-hidden animate-fadeIn select-none">
-      {/* Luxury Admin Command Center Background Image */}
-      <div
-        className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-75"
-        style={{
-          backgroundImage: "url('/admin-bg.jpg')",
-          filter: 'contrast(1.08) brightness(0.92) saturate(1.12)',
-        }}
-      />
+      {/* Dynamic 4.5s Crossfade Hacker/Coder Command Center Backdrops */}
+      {ADMIN_BG_IMAGES.map((src, idx) => (
+        <div
+          key={src}
+          className={`absolute inset-0 z-0 bg-cover bg-center pointer-events-none transition-opacity duration-1000 ease-in-out ${
+            bgIndex === idx ? 'opacity-75' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url('${src}')`,
+            filter: 'contrast(1.08) brightness(0.92) saturate(1.12)',
+          }}
+        />
+      ))}
       {/* Subtle Atmospheric Vignette */}
       <div
         className="absolute inset-0 z-0 pointer-events-none"

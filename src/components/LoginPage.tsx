@@ -25,11 +25,14 @@ const SLIDES = [
   },
 ];
 
+const ADMIN_BG_IMAGES = ['/admin-bg-1.jpg', '/admin-bg-2.jpg', '/admin-bg-3.jpg'];
+
 export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSuccess, isStandalone }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [bgIndex, setBgIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,6 +50,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
       setPassword('');
     };
   }, [isOpen]);
+
+  // Smooth 4.5-second crossfade between hacker/coder backdrops
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setBgIndex(prev => (prev + 1) % ADMIN_BG_IMAGES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   if (!isOpen) return null;
 
@@ -126,14 +137,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ isOpen, onClose, onLoginSu
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 md:p-8 overflow-y-auto select-none animate-fadeIn">
       
-      {/* Outer Viewport Background: Luxury Admin Command Center Image + Warm Vignette */}
-      <div
-        className="fixed inset-0 bg-cover bg-center transition-opacity pointer-events-none"
-        style={{
-          backgroundImage: "url('/admin-bg.jpg')",
-          filter: 'contrast(1.08) brightness(0.82) saturate(1.1)',
-        }}
-      />
+      {/* Outer Viewport Background: Dynamic 4.5s Crossfade Hacker/Coder Backdrops */}
+      {ADMIN_BG_IMAGES.map((src, idx) => (
+        <div
+          key={src}
+          className={`fixed inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none ${
+            bgIndex === idx ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{
+            backgroundImage: `url('${src}')`,
+            filter: 'contrast(1.06) brightness(0.84) saturate(1.1)',
+          }}
+        />
+      ))}
       <div
         className="fixed inset-0 transition-opacity"
         style={{
