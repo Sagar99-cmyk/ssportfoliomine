@@ -155,10 +155,8 @@ const AdminPortalApp: React.FC = () => {
         />
         <LoginPage
           isOpen={true}
-          isStandalone={false}
-          onClose={() => {
-            window.location.href = getUserPortfolioUrl();
-          }}
+          isStandalone={true}
+          onClose={() => {}}
           onLoginSuccess={() => {
             setIsAuthenticated(true);
           }}
@@ -173,7 +171,6 @@ const AdminPortalApp: React.FC = () => {
       onClose={() => {
         api.adminLogout();
         setIsAuthenticated(false);
-        window.location.href = getUserPortfolioUrl();
       }}
       onDataChanged={() => {
         broadcastPortfolioSync('all');
