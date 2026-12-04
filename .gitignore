@@ -38,3 +38,10 @@ coverage/
 
 # Antigravity Brain and local AI session artifacts
 .gemini/
+
+# Local AI assistant subproject env/artifacts
+ai-multimodal-assistant/backend/.env
+ai-multimodal-assistant/backend/.venv/
+ai-multimodal-assistant/backend/temp_audio/
+ai-multimodal-assistant/frontend/node_modules/
+ai-multimodal-assistant/frontend/dist/
