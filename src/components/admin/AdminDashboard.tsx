@@ -58,6 +58,7 @@ import {
   Clock,
   Calendar,
   ChevronLeft,
+  Bot,
   ChevronRight,
   Filter,
   Copy,
@@ -65,7 +66,10 @@ import {
   MessageSquare,
   Sun,
   Moon,
+  SlidersHorizontal,
 } from 'lucide-react';
+import { AdminChatbot } from './AdminChatbot';
+import { AdminAiControlCenter } from './AdminAiControlCenter';
 import { useTheme } from '../../context/ThemeContext';
 import {
   Profile,
@@ -88,7 +92,7 @@ interface AdminDashboardProps {
   onDataChanged: () => void;
 }
 
-type TabType = 'overview' | 'projects' | 'skills' | 'profile' | 'education' | 'resume' | 'inbox' | 'appearance' | 'subscribers' | 'database';
+type TabType = 'overview' | 'projects' | 'skills' | 'profile' | 'education' | 'resume' | 'inbox' | 'appearance' | 'subscribers' | 'database' | 'ai-copilot';
 
 const PRESET_TECH_ICONS = [
   'HTML', 'CSS', 'JavaScript', 'C', 'Java', 'Python',
@@ -144,8 +148,10 @@ const getProjectThumbnailDisplayName = (url?: string, customName?: string): stri
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataChanged }) => {
   const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const isDark = true; // Luxury Dark Obsidian Admin Mode (Light Mode removed)
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [isCopilotDrawerOpen, setIsCopilotDrawerOpen] = useState(false);
+  const [aiControlOpen, setAiControlOpen] = useState(false);
 
   // Project Image Upload & Sub-tab States
   const [projectSubTab, setProjectSubTab] = useState<'list' | 'editor'>('list');
@@ -836,78 +842,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
         isDark ? 'bg-[#060810]' : 'bg-[#f8fafc]'
       }`}
     >
-      {!isDark && (
-        <style>{`
-          [data-admin-theme="light"] aside,
-          [data-admin-theme="light"] header {
-            background-color: rgba(255, 255, 255, 0.96) !important;
-            border-color: #e2e8f0 !important;
-            color: #0f172a !important;
-          }
-          [data-admin-theme="light"] .bg-black\\/35,
-          [data-admin-theme="light"] .bg-black\\/30,
-          [data-admin-theme="light"] .bg-black\\/40,
-          [data-admin-theme="light"] .bg-black\\/45,
-          [data-admin-theme="light"] .bg-black\\/20,
-          [data-admin-theme="light"] .bg-black\\/25 {
-            background-color: #ffffff !important;
-            border-color: #e2e8f0 !important;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
-          }
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.04\\],
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.05\\],
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.03\\],
-          [data-admin-theme="light"] .bg-white\\/5 {
-            background-color: #f1f5f9 !important;
-            border-color: #e2e8f0 !important;
-          }
-          [data-admin-theme="light"] .text-white,
-          [data-admin-theme="light"] .text-stone-100,
-          [data-admin-theme="light"] .text-stone-200 {
-            color: #0f172a !important;
-          }
-          [data-admin-theme="light"] .text-stone-300,
-          [data-admin-theme="light"] .text-stone-400,
-          [data-admin-theme="light"] .text-stone-500 {
-            color: #475569 !important;
-          }
-          [data-admin-theme="light"] input,
-          [data-admin-theme="light"] textarea,
-          [data-admin-theme="light"] select {
-            background-color: #f8fafc !important;
-            color: #0f172a !important;
-            border-color: #cbd5e1 !important;
-          }
-          [data-admin-theme="light"] .border-white\\/15,
-          [data-admin-theme="light"] .border-white\\/\\[0\\.06\\],
-          [data-admin-theme="light"] .border-white\\/\\[0\\.1\\] {
-            border-color: #e2e8f0 !important;
-          }
-        `}</style>
-      )}
+      {/* Luxury Dark Obsidian Theme Styles: Red, Green, Golden & Crisp White Accents */}
+      <style>{`
+        [data-admin-theme="dark"] button {
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease;
+        }
+        [data-admin-theme="dark"] button:hover:not(:disabled) {
+          transform: translateY(-1px);
+        }
+        [data-admin-theme="dark"] button:active:not(:disabled) {
+          transform: scale(0.97);
+        }
+      `}</style>
 
-      {/* Dark Mode Only: 8K Futuristic Obsidian Texture Backdrop (Hidden in Light Mode) */}
-      {isDark && (
+      {/* Three.js Data Particles Backdrop (Active in both Dark & Light Mode) */}
+      {isDark ? (
         <>
           <div
-            className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-90"
+            className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-85 scale-105"
             style={{
-              backgroundImage: "url('/admin-dash-bg.jpg')",
-              filter: 'contrast(1.06) brightness(0.95) saturate(1.1)',
+              backgroundImage: "url('/admin-luxury-bg.jpg')",
+              filter: 'blur(3px) contrast(1.08) brightness(0.88) saturate(1.12)',
             }}
           />
           <div
             className="absolute inset-0 z-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at 65% 25%, rgba(225,29,72,0.08) 0%, rgba(10,12,22,0.18) 55%, rgba(6,8,16,0.42) 95%)',
+              background: 'radial-gradient(circle at 70% 20%, rgba(251,191,36,0.06) 0%, rgba(225,29,72,0.06) 35%, rgba(16,185,129,0.04) 65%, rgba(6,8,14,0.62) 100%)',
             }}
           />
           <ThreeDataBackground isDark={true} />
         </>
+      ) : (
+        <ThreeDataBackground isDark={false} />
       )}
 
       <div className={`relative z-10 w-full h-full flex flex-col md:flex-row overflow-hidden ${
-        isDark ? 'bg-black/10 backdrop-blur-[1px] text-stone-100' : 'bg-[#f8fafc] text-stone-900'
+        isDark ? 'bg-black/20 backdrop-blur-[2px] text-stone-100' : 'bg-white/75 backdrop-blur-[2px] text-stone-900'
       }`}>
         
         {/* MOBILE TOP BAR (Visible only on screens < md) */}
@@ -926,13 +897,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
             {/* Quick Notification Permission Bell */}
             <button
               onClick={requestNotificationPermission}
@@ -968,6 +932,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               { id: 'inbox', label: 'Inbox', badge: messages.filter(m => !m.read).length },
               { id: 'subscribers', label: `Subs (${subscribers.length})` },
               { id: 'database', label: 'MySQL' },
+              { id: 'ai-copilot', label: 'AI Copilot' },
             ].map(item => (
               <button
                 key={item.id}
@@ -1006,6 +971,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   { id: 'inbox', label: 'Contact Inbox', icon: <Mail className="w-4 h-4" />, badge: messages.filter(m => !m.read).length },
                   { id: 'subscribers', label: `Subscribers (${subscribers.length})`, icon: <Mail className="w-4 h-4" /> },
                   { id: 'database', label: 'MySQL & Workbench', icon: <Database className="w-4 h-4 text-sky-400" />, indicator: dbStatus?.connected },
+                  { id: 'ai-copilot', label: 'AI Copilot (Voice)', icon: <Bot className="w-4 h-4 text-indigo-400" /> },
                 ].map(item => (
                   <button
                     key={item.id}
@@ -1044,16 +1010,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             </div>
 
             <div className="pt-4 border-t border-white/15 space-y-2">
-              <a
-                href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 text-xs font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                title="Open Public User Portfolio"
-              >
-                <ExternalLink className="w-4 h-4 text-rose-400" />
-                <span>View Public Portfolio ↗</span>
-              </a>
               <button
                 onClick={onClose}
                 className="w-full py-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-semibold text-xs border border-rose-500/40 flex items-center justify-center gap-2 cursor-pointer"
@@ -1125,23 +1081,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           </div>
 
           <div className="pt-4 border-t border-white/15 space-y-2">
-            <button
-              onClick={toggleTheme}
-              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-amber-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span>{isDark ? 'Light Mode (Clean White)' : 'Dark Mode (8K Glass)'}</span>
-            </button>
-            <a
-              href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              title="Open Public User Portfolio"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-rose-400" />
-              <span>View Public Portfolio ↗</span>
-            </a>
             <button
               onClick={handleTestNotification}
               className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-stone-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -1226,16 +1165,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
           {/* Top Bar Action Message */}
           {actionMessage && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
               <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
-                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                <CheckCircle className="w-4 h-4 text-emerald-400" />
                 <span>{actionMessage}</span>
               </div>
             </div>
@@ -2180,37 +2112,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           {activeTab === 'skills' && (
             <div className="space-y-6">
               {/* Header and Sub-Navigation Tabs */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/15">
-                <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 to-blue-300 bg-clip-text text-transparent">
-                    Technical Skills & Categories
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-white/15">
+                <div className="min-w-0">
+                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 to-blue-300 bg-clip-text text-transparent">
+                    Technical Skills &amp; Categories
                   </h2>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-stone-400 mt-1 leading-relaxed">
                     Relational management connected to MySQL via <span className="font-mono text-sky-300">skills</span> and foreign key <span className="font-mono text-sky-300">project_skills</span>.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     onClick={() => {
                       setSkillSubTab('list');
                       setEditingSkill(null);
                     }}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                    className={`h-9 px-3.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
                       skillSubTab === 'list'
                         ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-[0_0_12px_rgba(56,189,248,0.2)]'
                         : 'bg-black/20 backdrop-blur-xl text-stone-400 hover:text-white border border-white/15'
                     }`}
                   >
-                    <span>📋 Manage Skills & Categories</span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] bg-sky-500/20 text-sky-300 font-bold">
+                    <span>📋 Manage Skills</span>
+                    <span className="min-w-[20px] px-1.5 py-0.5 rounded-md text-[10px] leading-none bg-sky-500/20 text-sky-300 font-bold text-center">
                       {skills.length}
                     </span>
                   </button>
@@ -2228,7 +2153,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       setSkillIconFileName('');
                       setSkillSubTab('editor');
                     }}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-md ${
+                    className={`h-9 px-3.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-md ${
                       skillSubTab === 'editor' && !editingSkill?.id
                         ? 'bg-sky-600 text-white shadow-[0_0_15px_rgba(56,189,248,0.4)]'
                         : 'bg-sky-600/90 hover:bg-sky-600 text-white border border-sky-500/30'
@@ -2260,27 +2185,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-stretch">
                       {[0, 1, 2, 3].map((slotIdx) => {
                         const currentSkill = skills[slotIdx];
                         return (
                           <div
                             key={`slot-${slotIdx}`}
-                            className="p-3 rounded-xl bg-black/20 backdrop-blur-md border border-white/15 space-y-2 flex flex-col justify-between"
+                            className="p-3 rounded-xl bg-black/20 backdrop-blur-md border border-white/15 flex flex-col justify-between gap-3 min-h-[104px]"
                           >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-mono font-bold text-rose-400">
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="text-[10px] font-mono font-bold text-rose-400 shrink-0">
                                 Slot #{slotIdx + 1}
                               </span>
                               {currentSkill && (
-                                <span className="text-[9px] font-mono text-stone-400 truncate max-w-[100px]">
+                                <span className="text-[9px] font-mono text-stone-400 truncate min-w-0 text-right">
                                   {currentSkill.category}
                                 </span>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded-lg bg-stone-900 border border-white/15 flex items-center justify-center shrink-0 p-1">
+                            <div className="flex items-center gap-2.5 min-w-0 w-full">
+                              <div className="w-9 h-9 rounded-lg bg-stone-900 border border-white/15 flex items-center justify-center shrink-0 p-1">
                                 {currentSkill ? getTechLogo(currentSkill.name, currentSkill.iconUrl, 'w-6 h-6') : <Code2 className="w-4 h-4 text-stone-500" />}
                               </div>
                               <select
@@ -2317,8 +2242,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                                     loadAllAdminData();
                                   }
                                 }}
-                                className="flex-1 bg-[#121626] border border-white/[0.1] text-xs font-semibold text-white rounded-lg px-2 py-1.5 outline-none focus:border-rose-500 truncate cursor-pointer"
+                                className="flex-1 min-w-0 w-full bg-[#121626] border border-white/10 text-xs font-semibold text-white rounded-lg px-2 py-2 outline-none focus:border-rose-500 truncate cursor-pointer"
                               >
+                                <option value="">Select a skill...</option>
                                 {skills
                                   .slice()
                                   .sort((a, b) => a.name.localeCompare(b.name))
@@ -2336,22 +2262,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   </div>
 
                   {/* Category Filter Toolbar & Add Category */}
-                  <div className="p-3 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/15 space-y-3">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/15 space-y-3">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       {/* Search Skills */}
-                      <div className="w-full sm:w-72 relative">
+                      <div className="w-full lg:w-80 relative">
                         <input
                           type="text"
                           value={skillSearchQuery}
                           onChange={e => setSkillSearchQuery(e.target.value)}
-                          placeholder="Search skills or categories..."
-                          className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-black/20 backdrop-blur-md border border-white/15 text-white placeholder:text-stone-500 outline-none focus:border-sky-500/50"
+                          placeholder="Search skills, categories or tools..."
+                          className="w-full h-9 pl-8 pr-8 rounded-xl text-xs bg-black/20 backdrop-blur-md border border-white/15 text-white placeholder:text-stone-500 outline-none focus:border-sky-500/50"
                         />
-                        <span className="absolute left-2.5 top-2 text-stone-500 text-xs">🔍</span>
+                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-500 pointer-events-none" />
                         {skillSearchQuery && (
                           <button
                             onClick={() => setSkillSearchQuery('')}
-                            className="absolute right-2.5 top-1.5 text-stone-400 hover:text-white text-xs cursor-pointer"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md grid place-items-center text-stone-400 hover:text-white hover:bg-white/10 text-xs cursor-pointer"
+                            aria-label="Clear skill search"
                           >
                             ✕
                           </button>
@@ -2359,11 +2286,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       </div>
 
                       {/* Add Category Toggle Button */}
-                      <div className="flex items-center gap-2 self-end sm:self-auto">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setIsAddingCategory(!isAddingCategory)}
-                          className="px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-[#141824] hover:bg-[#1a2030] text-sky-300 border border-sky-500/30 flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="h-9 px-3 rounded-xl text-xs font-mono font-medium bg-[#141824] hover:bg-[#1a2030] text-sky-300 border border-sky-500/30 flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>{isAddingCategory ? 'Close Adder' : 'Add Category'}</span>
@@ -2373,13 +2300,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
                     {/* Inline Add Category Bar */}
                     {isAddingCategory && (
-                      <div className="p-3 rounded-xl bg-black/20 backdrop-blur-md border border-sky-500/30 flex flex-col sm:flex-row items-center gap-2 animate-fadeIn">
+                      <div className="p-3 rounded-xl bg-black/20 backdrop-blur-md border border-sky-500/30 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 animate-fadeIn">
                         <input
                           type="text"
                           value={newCategoryName}
                           onChange={e => setNewCategoryName(e.target.value)}
                           placeholder="Enter new category name (e.g. Cloud & DevOps, Machine Learning)..."
-                          className="w-full sm:flex-1 p-2 rounded-lg text-xs bg-black/20 backdrop-blur-xl border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                          className="w-full sm:flex-1 min-w-0 h-9 px-3 rounded-lg text-xs bg-black/20 backdrop-blur-xl border border-white/10 text-white outline-none focus:border-sky-500"
                         />
                         <button
                           type="button"
@@ -2399,20 +2326,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             setNewCategoryName('');
                             setIsAddingCategory(false);
                           }}
-                          className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold shrink-0 cursor-pointer"
+                          className="h-9 px-4 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold shrink-0 cursor-pointer"
                         >
-                          Create & Add Skill
+                          Create &amp; Add Skill
                         </button>
                       </div>
                     )}
 
                     {/* Category Filter Pills */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       {['All', ...Array.from(new Set(skills.map(s => s.category).filter(Boolean)))].map(cat => (
                         <button
                           key={cat}
                           onClick={() => setSelectedSkillCategory(cat)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
+                          className={`h-8 px-3 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap ${
                             selectedSkillCategory === cat
                               ? 'bg-sky-500/20 text-sky-300 border border-sky-500/50 shadow-[0_0_12px_rgba(56,189,248,0.2)]'
                               : 'bg-stone-900/80 text-stone-400 hover:text-stone-200 border border-stone-800'
@@ -2428,7 +2355,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   </div>
 
                   {/* Skills Grid - Systematic Sorting with Expert & Advanced First */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 auto-rows-fr gap-4 text-xs">
                     {skills
                       .filter(sk => {
                         if (selectedSkillCategory !== 'All' && sk.category !== selectedSkillCategory) return false;
@@ -2451,38 +2378,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         return (
                           <div
                             key={sk.id}
-                            className="p-4 rounded-2xl bg-black/20 backdrop-blur-xl/80 border border-white/15 hover:border-rose-500/40 backdrop-blur-xl transition-all flex flex-col justify-between gap-3 group shadow-md"
+                            className="h-full min-h-[176px] p-4 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/15 hover:border-rose-500/40 transition-all flex flex-col gap-3 group shadow-md overflow-hidden"
                           >
-                            <div className="flex items-start justify-between gap-2.5">
+                            <div className="flex items-start justify-between gap-3">
                               <div className="flex items-start gap-3 min-w-0 flex-1">
                                 <div className="w-11 h-11 rounded-xl bg-black/20 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0 p-1.5 group-hover:scale-105 transition-transform shadow-sm">
                                   {getTechLogo(sk.name, sk.iconUrl, 'w-8 h-8')}
                                 </div>
 
-                                <div className="space-y-1 min-w-0 flex-1">
+                                <div className="min-w-0 flex-1 space-y-1.5">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <h4 className="font-bold text-sm text-white group-hover:text-rose-300 transition-colors truncate">
+                                    <h4 className="min-w-0 max-w-full font-bold text-sm text-white group-hover:text-rose-300 transition-colors truncate">
                                       {sk.name}
                                     </h4>
                                     {slotIndex !== -1 && (
                                       <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold shrink-0">
-                                        Slot #{slotIndex + 1} Profile
+                                        Slot #{slotIndex + 1}
                                       </span>
                                     )}
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-stone-800/80 text-stone-300 shrink-0">
-                                      {sk.category}
-                                    </span>
                                   </div>
-
-                                  {sk.description && (
-                                    <p className="text-stone-400 text-[11px] line-clamp-2 pt-0.5">
-                                      {sk.description}
-                                    </p>
-                                  )}
+                                  <span className="inline-flex max-w-full px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-800/80 text-stone-300 truncate">
+                                    {sk.category}
+                                  </span>
                                 </div>
                               </div>
 
-                              {/* Clean Actions: Edit & Delete Only (No cluttering arrows on cards) */}
+                              {/* Clean Actions: Edit & Delete Only */}
                               <div className="flex items-center gap-1.5 shrink-0">
                                 <button
                                   onClick={() => {
@@ -2490,14 +2411,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                                     setSkillIconFileName(sk.iconUrl ? sk.iconUrl.split('/').pop()?.replace(/^skill-\d+-/, '') || '' : '');
                                     setSkillSubTab('editor');
                                   }}
-                                  className="p-2 rounded-xl bg-stone-800/90 hover:bg-sky-500/25 hover:text-sky-300 text-stone-300 active:scale-90 transition-all cursor-pointer shadow-sm select-none"
+                                  className="w-8 h-8 rounded-lg grid place-items-center bg-stone-800/90 hover:bg-sky-500/25 hover:text-sky-300 text-stone-300 active:scale-90 transition-all cursor-pointer shadow-sm select-none"
                                   title="Edit Skill"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => handleDeleteSkill(sk.id, sk.name)}
-                                  className="p-2 rounded-xl bg-stone-800/90 hover:bg-rose-600 hover:text-white text-stone-300 active:scale-90 transition-all cursor-pointer shadow-sm select-none"
+                                  className="w-8 h-8 rounded-lg grid place-items-center bg-stone-800/90 hover:bg-rose-600 hover:text-white text-stone-300 active:scale-90 transition-all cursor-pointer shadow-sm select-none"
                                   title="Delete Skill"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -2505,21 +2426,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                               </div>
                             </div>
 
+                            <p className={`text-stone-400 text-[11px] leading-relaxed line-clamp-2 min-h-[32px] ${sk.description ? '' : 'italic text-stone-600'}`}>
+                              {sk.description || 'No description added yet.'}
+                            </p>
+
                             {/* Clean Bottom Meta: Foreign Key Project Link Status & Proficiency Pill */}
-                            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                            <div className="mt-auto pt-2.5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                               {(sk.projectsCount || 0) > 0 ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                                   <span>🔗</span>
-                                  <span>{sk.projectsCount} {sk.projectsCount === 1 ? 'Project Linked' : 'Projects Linked'}</span>
+                                  <span>{sk.projectsCount} {sk.projectsCount === 1 ? 'Project' : 'Projects'}</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono text-stone-500 bg-stone-900 border border-white/[0.05]">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono text-stone-500 bg-stone-900 border border-white/[0.05]">
                                   <span>⚪</span>
-                                  <span>Not linked to projects</span>
+                                  <span>No projects linked</span>
                                 </span>
                               )}
 
-                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                              <span className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold whitespace-nowrap ${
                                 sk.proficiencyLevel === 'Expert' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' :
                                 sk.proficiencyLevel === 'Advanced' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' :
                                 'bg-stone-800 text-stone-300 border border-white/15'
@@ -2531,22 +2456,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         );
                       })}
                   </div>
+                  {skills.length > 0 && skills.filter(sk => {
+                    if (selectedSkillCategory !== 'All' && sk.category !== selectedSkillCategory) return false;
+                    if (!skillSearchQuery) return true;
+                    const q = skillSearchQuery.toLowerCase();
+                    return sk.name.toLowerCase().includes(q) || sk.category.toLowerCase().includes(q) || (sk.toolsUsed && sk.toolsUsed.some(t => t.toLowerCase().includes(q)));
+                  }).length === 0 && (
+                    <div className="p-10 rounded-2xl border border-dashed border-white/15 bg-black/10 text-center">
+                      <Search className="w-6 h-6 text-stone-500 mx-auto mb-2" />
+                      <p className="text-sm font-semibold text-stone-300">No matching skills</p>
+                      <p className="text-xs text-stone-500 mt-1">Try a different search term or category filter.</p>
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* VIEW 2: DEDICATED ADD / EDIT SKILL SECTION */}
               {skillSubTab === 'editor' && editingSkill && (
-                <div className="rounded-2xl border border-white/15 bg-black/20 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/15">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
+                <div className="rounded-2xl border border-white/15 bg-black/20 backdrop-blur-xl p-5 sm:p-7 space-y-6 shadow-2xl animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-white/15">
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
@@ -2554,19 +2484,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                             setSkillSubTab('list');
                             setSkillIconFileName('');
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="h-8 px-2.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <span>← Back to Skills List</span>
                         </button>
-                        <span className="text-stone-600">/</span>
-                        <span className="text-xs font-mono text-sky-400 font-semibold">
+                        <span className="text-stone-600 hidden sm:inline">/</span>
+                        <span className="text-[11px] font-mono text-sky-400 font-semibold truncate">
                           {editingSkill.id ? `Editing ID: ${editingSkill.id}` : 'Create New Skill'}
                         </span>
                       </div>
-                      <h3 className="font-extrabold text-xl text-white">
+                      <h3 className="font-extrabold text-lg sm:text-xl text-white break-words">
                         {editingSkill.id ? `Edit Skill: ${editingSkill.name || 'Untitled'}` : 'Add New Technical Stack Skill'}
                       </h3>
-                      <p className="text-xs text-stone-400">
+                      <p className="text-xs text-stone-400 leading-relaxed">
                         Configure official tech logos, category classification, and MySQL persistence.
                       </p>
                     </div>
@@ -2578,7 +2508,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                         setSkillSubTab('list');
                         setSkillIconFileName('');
                       }}
-                      className="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800 transition-colors cursor-pointer self-start sm:self-auto"
+                      className="w-9 h-9 shrink-0 rounded-xl grid place-items-center text-stone-400 hover:text-white hover:bg-stone-800 transition-colors cursor-pointer self-end sm:self-start"
                       title="Cancel and return to list"
                     >
                       <X className="w-5 h-5" />
@@ -2601,22 +2531,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       </div>
 
                       <div>
-                        <label className="font-mono text-stone-400 block mb-1">Category *</label>
-                        <div className="flex gap-2">
+                        <label className="font-mono text-stone-400 block mb-1.5">Category *</label>
+                        <div className="flex items-stretch gap-2">
                           <input
                             type="text"
                             required
                             placeholder="e.g. Programming, Data Analytics, Databases, Tools"
                             value={editingSkill.category || ''}
                             onChange={e => setEditingSkill({ ...editingSkill, category: e.target.value })}
-                            className="w-full p-2.5 rounded-xl bg-black/20 backdrop-blur-md border border-white/[0.1] text-white outline-none focus:border-sky-500"
+                            className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 text-white outline-none focus:border-sky-500"
                           />
                           <select
                             value=""
                             onChange={e => {
                               if (e.target.value) setEditingSkill({ ...editingSkill, category: e.target.value });
                             }}
-                            className="p-2.5 rounded-xl bg-stone-900 border border-stone-800 text-stone-300 font-mono text-xs cursor-pointer shrink-0"
+                            className="w-28 shrink-0 h-10 px-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-300 font-mono text-xs cursor-pointer"
                             title="Pick from existing categories"
                           >
                             <option value="">Existing...</option>
@@ -2786,7 +2716,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-white/15">
+                    <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-6 border-t border-white/15">
                       <button
                         type="button"
                         onClick={() => {
@@ -2794,13 +2724,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                           setSkillSubTab('list');
                           setSkillIconFileName('');
                         }}
-                        className="px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-medium transition-colors cursor-pointer"
+                        className="h-10 px-5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-medium transition-colors cursor-pointer"
                       >
-                        Cancel & Return
+                        Cancel &amp; Return
                       </button>
                       <button
                         type="submit"
-                        className="px-7 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow-[0_0_20px_rgba(56,189,248,0.4)] transition-all cursor-pointer flex items-center gap-2"
+                        className="h-10 px-6 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow-[0_0_20px_rgba(56,189,248,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2"
                       >
                         <span>💾 Save Skill to MySQL</span>
                       </button>
@@ -3818,6 +3748,50 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           )}
 
           {/* TAB: MYSQL & WORKBENCH */}
+          {activeTab === 'ai-copilot' && (
+            <div className="h-[calc(100vh-13rem)] min-h-[560px] flex flex-col gap-2">
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => setAiControlOpen(true)}
+                  className="h-8 px-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-[11px] font-semibold flex items-center gap-1.5 hover:bg-cyan-500/15 transition-colors"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  AI Control Center
+                </button>
+              </div>
+              <div className="flex-1 min-h-0">
+              <AdminChatbot
+                isDark={isDark}
+                portfolioContext={{
+                  projectsCount: projects.length,
+                  skillsCount: skills.length,
+                  unreadMessagesCount: messages.filter(m => !m.read).length,
+                  subscribersCount: subscribers.length,
+                  projects: projects.map(p => ({ id: p.id, title: p.title, category: p.category, featured: p.featured })),
+                  skills: skills.map(s => ({ id: s.id, name: s.name, category: s.category, proficiencyLevel: s.proficiencyLevel })),
+                  profileName: profile?.name,
+                  profileTitle: profile?.designation,
+                  resumeUrl: profile?.resumeUrl,
+                  educationCount: education.length,
+                  achievementsCount: achievements.length,
+                  dbConnected: Boolean(dbStatus?.connected),
+                  messages: messages.slice(0, 10).map(m => ({ id: m.id, name: m.name, email: m.email, subject: m.subject, read: m.read })),
+                }}
+                onRefreshData={loadAllAdminData}
+                onNavigateTab={(tab) => setActiveTab(tab as TabType)}
+              />
+              </div>
+              {aiControlOpen && (
+                <AdminAiControlCenter
+                  isDark={isDark}
+                  onClose={() => setAiControlOpen(false)}
+                  onToast={(message, type) => showToast(message, type)}
+                />
+              )}
+            </div>
+          )}
+
           {activeTab === 'database' && (
             <div className="space-y-6">
               
@@ -4254,6 +4228,84 @@ MYSQL_DATABASE=sagar_portfolio_db`}
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating AI Copilot Quick-Launch Button (visible across all tabs) */}
+      {activeTab !== 'ai-copilot' && !isCopilotDrawerOpen && (
+        <button
+          onClick={() => setIsCopilotDrawerOpen(true)}
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:from-indigo-500 hover:to-rose-500 text-white text-xs font-bold shadow-2xl shadow-indigo-500/40 border border-white/20 transition-all hover:scale-105 cursor-pointer"
+          title="Open Full-Flex Admin AI Copilot (Voice + CRUD)"
+        >
+          <Bot className="w-4 h-4 animate-pulse" />
+          <span>AI Copilot</span>
+        </button>
+      )}
+
+      {/* Slide-Over AI Copilot Drawer */}
+      <AnimatePresence>
+        {isCopilotDrawerOpen && activeTab !== 'ai-copilot' && (
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 40 }}
+            className={`fixed inset-y-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-2xl flex flex-col rounded-3xl shadow-2xl border backdrop-blur-2xl overflow-hidden ${
+              isDark ? 'border-cyan-400/25 bg-slate-950/55' : 'border-slate-300/80 bg-white/75'
+            }`}
+          >
+            <div className={`flex items-center justify-between px-4 py-2.5 border-b ${
+              isDark ? 'border-white/10 bg-slate-900/45' : 'border-slate-200/80 bg-white/60'
+            }`}>
+              <span className={`text-xs font-bold flex items-center gap-2 ${isDark ? 'text-indigo-200' : 'text-slate-900'}`}>
+                <Bot className={`w-4 h-4 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`} />
+                Quick Admin AI Copilot
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setIsCopilotDrawerOpen(false);
+                    setActiveTab('ai-copilot');
+                  }}
+                  className={`text-[11px] px-2.5 py-1 rounded-lg cursor-pointer ${
+                    isDark ? 'bg-white/10 hover:bg-white/20 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                  }`}
+                >
+                  Full View
+                </button>
+                <button
+                  onClick={() => setIsCopilotDrawerOpen(false)}
+                  className={`p-1 rounded-lg cursor-pointer ${
+                    isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
+                  }`}
+                  aria-label="Close AI Copilot"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 min-h-0 p-2 overflow-hidden">
+              <AdminChatbot
+                isDark={isDark}
+                portfolioContext={{
+                  projectsCount: projects.length,
+                  skillsCount: skills.length,
+                  unreadMessagesCount: messages.filter(m => !m.read).length,
+                  subscribersCount: subscribers.length,
+                  projects: projects.map(p => ({ id: p.id, title: p.title, category: p.category, featured: p.featured })),
+                  skills: skills.map(s => ({ id: s.id, name: s.name, category: s.category, proficiencyLevel: s.proficiencyLevel })),
+                  profileName: profile?.name,
+                  profileTitle: profile?.designation,
+                  messages: messages.slice(0, 10).map(m => ({ id: m.id, name: m.name, email: m.email, subject: m.subject, read: m.read })),
+                }}
+                onRefreshData={loadAllAdminData}
+                onNavigateTab={(tab) => {
+                  setActiveTab(tab as TabType);
+                  setIsCopilotDrawerOpen(false);
+                }}
+              />
             </div>
           </motion.div>
         )}

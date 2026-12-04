@@ -17,22 +17,19 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
-      // Seamlessly proxy API and media assets to the live Render backend
+      // Proxy API and media assets to the local backend server (or VITE_API_PROXY if set)
       proxy: {
         '/api': {
-          target: 'https://ssportfoliomine.onrender.com',
+          target: process.env.VITE_API_PROXY || 'http://localhost:3000',
           changeOrigin: true,
-          secure: true,
         },
         '/uploads': {
-          target: 'https://ssportfoliomine.onrender.com',
+          target: process.env.VITE_API_PROXY || 'http://localhost:3000',
           changeOrigin: true,
-          secure: true,
         },
         '/assets': {
-          target: 'https://ssportfoliomine.onrender.com',
+          target: process.env.VITE_API_PROXY || 'http://localhost:3000',
           changeOrigin: true,
-          secure: true,
         },
       },
     },

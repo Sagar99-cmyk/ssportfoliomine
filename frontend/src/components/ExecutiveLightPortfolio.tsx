@@ -12,7 +12,7 @@ import {
 import { Profile, Skill, Project, Education, Achievement } from '../types';
 import { ProfessionalPhotoAvatar } from './ProfessionalPhotoAvatar';
 import { CaseStudyModal } from './CaseStudyModal';
-import { StitchLightBackground } from './StitchLightBackground';
+import { Light3DBackground } from './Light3DBackground';
 import { DemoVideoModal } from './DemoVideoModal';
 import { SoundButton } from './BackgroundMusic';
 import { getTechLogo } from './TechLogos';
@@ -339,8 +339,8 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   return (
     <div className="min-h-screen overflow-x-hidden bg-transparent text-[#231f1d] relative selection:bg-[#9a5534]/20 selection:text-[#9a5534] font-sans-inter">
       
-      {/* Warm Figma/Canva Editorial Parchment Studio Backdrop */}
-      <StitchLightBackground />
+      {/* Clean 3D Three.js Light-Mode Crystalline Wave Backdrop */}
+      <Light3DBackground />
 
       {/* ========================================================================= */}
       {/* 1. TOP NAVBAR (TRANSPARENT EDITORIAL UI MATCHING DARK MODE)               */}

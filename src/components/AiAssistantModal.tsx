@@ -19,8 +19,16 @@ import {
   RotateCcw,
   Sparkles,
   Zap,
+  Mail,
+  Phone,
+  MessageCircle,
+  Headphones,
+  Send as SendIcon,
+  CheckCircle2 as CheckIcon,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { VoiceOrbVisualizer, VoiceOrbState } from './admin/VoiceOrbVisualizer';
+import type { Profile } from '../types';
 
 interface Message {
   id: string;
@@ -89,7 +97,7 @@ const TOP_SUGGESTED_QUESTIONS = [
 const INITIAL_GREETING: Message = {
   id: 'init-1',
   sender: 'assistant',
-  text: "Hello! I am Sagar's AI Portfolio Assistant powered by OmniVoice AI and Groq free inference. I support Text-to-Text, Voice Speech-to-Text, and Text-to-Speech in 11+ languages with lightning-fast cached responses. Click any of the suggested questions above, speak into the mic, or ask anything about Sagar's projects, skills, or experience!",
+  text: "Hello! I am Sagar Singh's portfolio assistant. I answer only from his verified portfolio data — education, skills, projects, achievements and contact details. You can type or use the microphone, and I can read replies aloud in the uploaded voice.",
   timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 };
 
@@ -102,6 +110,15 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
   const [autoVoice, setAutoVoice] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [handsFree, setHandsFree] = useState(false);
+  const handsFreeRef = useRef(false);
+
+  // Real-time contact (user side): send a real inquiry to Sagar's inbox.
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactForm, setContactForm] = useState({ name: '', email: '', subject: 'Portfolio inquiry', message: '' });
+  const [contactSending, setContactSending] = useState(false);
+  const [contactDone, setContactDone] = useState<string | null>(null);
 
   // Client-side cache for 0ms instant repeated query response
   const clientCacheRef = useRef<Map<string, string>>(new Map());
@@ -115,6 +132,14 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.getProfile().then((p) => { if (!cancelled) setProfile(p); }).catch(() => null);
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => { handsFreeRef.current = handsFree; }, [handsFree]);
 
   // Lock background body scroll and clean audio on close/unmount
   useEffect(() => {
@@ -171,7 +196,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     }
   };
 
-  // Text-to-Speech Playback Helper using Sarvam Bulbul
+  // Text-to-Speech Playback Helper using the uploaded voice clone (server-side).
   const playTtsAudio = async (messageId: string, text: string) => {
     if (currentAudioRef.current) {
       currentAudioRef.current.pause();
@@ -185,8 +210,16 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
 
     setTtsLoading(messageId);
     try {
-      const res = await api.sarvamTts(text, selectedLanguage.code, 'shubh');
-      const audioUrl = `data:${res.mimeType || 'audio/wav'};base64,${res.audioBase64}`;
+      const res = await fetch('/api/assistant/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, languageCode: selectedLanguage.code }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Speech synthesis failed');
+      }
+      const audioUrl = `data:${payload.data.mimeType || 'audio/mpeg'};base64,${payload.data.audioBase64}`;
       const audio = new Audio(audioUrl);
       currentAudioRef.current = audio;
 
@@ -197,11 +230,15 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
       audio.onended = () => {
         setMessages(prev => prev.map(m => (m.id === messageId ? { ...m, isAudioPlaying: false } : m)));
         currentAudioRef.current = null;
+        // Real-time hands-free: keep the conversation going by listening again.
+        if (handsFreeRef.current) {
+          setTimeout(() => { if (handsFreeRef.current) startRecording(); }, 400);
+        }
       };
 
       await audio.play();
     } catch (err: any) {
-      console.warn('Sarvam TTS play error:', err);
+      console.warn('Portfolio voice playback error:', err);
     } finally {
       setTtsLoading(null);
     }
@@ -247,8 +284,25 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     setLoading(true);
 
     try {
-      const res = await api.askSarvamAi(textToSend, selectedLanguage.code, selectedLanguage.name);
-      const reply = res.reply || 'No response generated.';
+      const history = messages
+        .filter((m) => m.sender === 'user' || m.sender === 'assistant')
+        .slice(-8)
+        .map((m) => ({ role: m.sender, content: m.text }));
+      const response = await fetch('/api/assistant/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: textToSend,
+          languageCode: selectedLanguage.code,
+          languageName: selectedLanguage.name,
+          history,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload?.success) {
+        throw new Error(payload?.error || 'The portfolio assistant is temporarily unavailable.');
+      }
+      const reply = payload.data?.reply || 'No response generated.';
       clientCacheRef.current.set(cacheKey, reply);
 
       const assistantMsgId = `ai-${Date.now()}`;
@@ -259,7 +313,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
           sender: 'assistant',
           text: '',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          fromCache: (res as any).fromCache || false,
+          fromCache: false,
         },
       ]);
 
@@ -278,6 +332,9 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setLoading(false);
+      if (handsFreeRef.current && !autoVoice) {
+        setTimeout(() => { if (handsFreeRef.current) startRecording(); }, 300);
+      }
     }
   };
 
@@ -340,6 +397,46 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     }
   };
 
+  const contactEmail = profile?.email || 'sirroshan999@gmail.com';
+  const contactPhoneRaw = profile?.phone || '+91 7892570634';
+  const contactPhone = String(contactPhoneRaw).replace(/[^\d+]/g, '');
+  const waNumber = contactPhone.replace(/^\+/, '');
+  const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(contactForm.subject || 'Portfolio inquiry')}`;
+  const telHref = `tel:${contactPhone}`;
+  const waHref = `https://wa.me/${waNumber}`;
+
+  const sendContact = async () => {
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
+      setContactDone('Please fill in your name, email and message.');
+      return;
+    }
+    setContactSending(true);
+    setContactDone(null);
+    try {
+      await api.sendMessage({
+        name: contactForm.name.trim(),
+        email: contactForm.email.trim(),
+        subject: contactForm.subject.trim() || 'Portfolio inquiry',
+        message: contactForm.message.trim(),
+      });
+      setContactDone('Your message was sent to Sagar. He can reply by email.');
+      setContactForm((f) => ({ ...f, message: '' }));
+    } catch (err: any) {
+      setContactDone(err?.message || 'Could not send your message right now. Please try email instead.');
+    } finally {
+      setContactSending(false);
+    }
+  };
+
+  const speaking = ttsLoading !== null || messages.some((m) => m.isAudioPlaying);
+  const orbState: VoiceOrbState = isRecording
+    ? 'listening'
+    : loading
+      ? 'processing'
+      : speaking
+        ? 'speaking'
+        : 'idle';
+
   if (!isOpen) return null;
 
   return (
@@ -349,38 +446,18 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
         {/* Header Bar */}
         <div className="px-5 py-3.5 border-b border-stone-800 flex items-center justify-between bg-stone-950/90 backdrop-blur">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-600 to-rose-700 flex items-center justify-center text-white shadow-lg shrink-0">
-              <Bot className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl overflow-hidden shadow-lg shrink-0 border border-amber-500/30 bg-stone-950">
+              <VoiceOrbVisualizer state={orbState} getEnergy={() => 0} isDark reducedMotion={false} className="w-10 h-10" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold text-sm text-white truncate">Sagar Singh's AI Assistant</h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  OmniVoice & Groq Free Tier
+                  Verified Portfolio Data
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-stone-400">
-                <span>Fast T2T • TTS • STT • 11+ Languages</span>
-                <span className="text-stone-600">|</span>
-                <a
-                  href="http://127.0.0.1:5173"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-amber-400 hover:text-amber-300 underline font-mono flex items-center gap-1"
-                  title="Open live Speech-to-Speech Voice Studio"
-                >
-                  <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
-                  <span>OmniVoice Studio (5173) ↗</span>
-                </a>
-                <a
-                  href="http://127.0.0.1:8000/docs"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sky-400 hover:text-sky-300 underline font-mono hidden md:inline"
-                  title="FastAPI Swagger documentation"
-                >
-                  Swagger Docs (8000) ↗
-                </a>
+                <span>Grounded answers • Speak-to-speak voice • 11+ Languages</span>
               </div>
             </div>
           </div>
@@ -407,6 +484,39 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
             >
               {autoVoice ? <Volume2 className="w-3.5 h-3.5 text-amber-400" /> : <VolumeX className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">Voice</span>
+            </button>
+
+            {/* Hands-free real-time speak-to-speak */}
+            <button
+              onClick={() => {
+                const next = !handsFree;
+                setHandsFree(next);
+                if (next) { setAutoVoice(true); startRecording(); }
+                else { stopRecording(); }
+              }}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer border ${
+                handsFree
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                  : 'bg-stone-900 text-stone-400 border-stone-800 hover:text-stone-200'
+              }`}
+              title="Hands-free real-time voice conversation"
+            >
+              <Headphones className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Hands-free</span>
+            </button>
+
+            {/* Real-time contact */}
+            <button
+              onClick={() => { setContactOpen((v) => !v); setContactDone(null); }}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer border ${
+                contactOpen
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/50'
+                  : 'bg-stone-900 text-stone-400 border-stone-800 hover:text-stone-200'
+              }`}
+              title="Contact Sagar — email, WhatsApp or call"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Contact</span>
             </button>
 
             {/* Close Modal Button */}
@@ -477,6 +587,30 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
             ))}
           </div>
         </div>
+
+        {/* Real-time contact panel */}
+        {contactOpen && (
+          <div className="mx-5 my-2 rounded-2xl border border-stone-700 bg-stone-950/80 p-3 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <a href={mailtoHref} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-700 text-[11px] text-amber-300 hover:bg-stone-800"><Mail className="w-3.5 h-3.5" /> {contactEmail}</a>
+              <a href={telHref} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-700 text-[11px] text-emerald-300 hover:bg-stone-800"><Phone className="w-3.5 h-3.5" /> {contactPhoneRaw}</a>
+              <a href={waHref} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-700 text-[11px] text-sky-300 hover:bg-stone-800"><MessageCircle className="w-3.5 h-3.5" /> WhatsApp</a>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2">
+              <input value={contactForm.name} onChange={(e) => setContactForm((f) => ({ ...f, name: e.target.value }))} placeholder="Your name" className="h-9 px-2.5 rounded-xl border border-stone-700 bg-stone-900 text-xs text-stone-100" />
+              <input value={contactForm.email} onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))} placeholder="Your email" className="h-9 px-2.5 rounded-xl border border-stone-700 bg-stone-900 text-xs text-stone-100" />
+              <input value={contactForm.subject} onChange={(e) => setContactForm((f) => ({ ...f, subject: e.target.value }))} placeholder="Subject" className="h-9 px-2.5 rounded-xl border border-stone-700 bg-stone-900 text-xs text-stone-100 sm:col-span-2" />
+              <textarea value={contactForm.message} onChange={(e) => setContactForm((f) => ({ ...f, message: e.target.value }))} placeholder="Message to Sagar" rows={2} className="px-2.5 py-1.5 rounded-xl border border-stone-700 bg-stone-900 text-xs text-stone-100 resize-y sm:col-span-2" />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-stone-400">{contactDone || 'Your message goes to Sagar’s real inbox.'}</span>
+              <button onClick={sendContact} disabled={contactSending} className="h-8 px-3 rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-300 text-[11px] font-semibold flex items-center gap-1.5 disabled:opacity-50">
+                {contactSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <SendIcon className="w-3.5 h-3.5" />} Send
+              </button>
+            </div>
+            {contactDone && contactDone.startsWith('Your message was sent') && <span className="flex items-center gap-1 text-[10px] text-emerald-400"><CheckIcon className="w-3 h-3" /> sent</span>}
+          </div>
+        )}
 
         {/* Message Thread */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">

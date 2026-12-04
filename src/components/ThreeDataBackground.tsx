@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { VideoScrubber } from '../utils/videoScrubber';
+import { Light3DBackground } from './Light3DBackground';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -86,22 +87,7 @@ export const ThreeDataBackground: React.FC<{ isDark?: boolean }> = ({ isDark = t
   }, [isDark]);
 
   if (!isDark) {
-    return (
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#fcfaf7] transition-opacity duration-500"
-      >
-        <div
-          className="absolute inset-0 w-full h-full"
-          style={{
-            backgroundImage: "url('/light-figma-bg.svg')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center center',
-            backgroundRepeat: 'no-repeat',
-          }}
-        />
-      </div>
-    );
+    return <Light3DBackground />;
   }
 
   return (

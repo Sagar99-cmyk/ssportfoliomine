@@ -58,6 +58,7 @@ import {
   Clock,
   Calendar,
   ChevronLeft,
+  Bot,
   ChevronRight,
   Filter,
   Copy,
@@ -66,6 +67,7 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
+import { AdminChatbot } from './AdminChatbot';
 import { useTheme } from '../../context/ThemeContext';
 import {
   Profile,
@@ -88,7 +90,7 @@ interface AdminDashboardProps {
   onDataChanged: () => void;
 }
 
-type TabType = 'overview' | 'projects' | 'skills' | 'profile' | 'education' | 'resume' | 'inbox' | 'appearance' | 'subscribers' | 'database';
+type TabType = 'overview' | 'projects' | 'skills' | 'profile' | 'education' | 'resume' | 'inbox' | 'appearance' | 'subscribers' | 'database' | 'ai-copilot';
 
 const PRESET_TECH_ICONS = [
   'HTML', 'CSS', 'JavaScript', 'C', 'Java', 'Python',
@@ -144,8 +146,9 @@ const getProjectThumbnailDisplayName = (url?: string, customName?: string): stri
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataChanged }) => {
   const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const isDark = true; // Luxury Dark Obsidian Admin Mode (Light Mode removed)
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [isCopilotDrawerOpen, setIsCopilotDrawerOpen] = useState(false);
 
   // Project Image Upload & Sub-tab States
   const [projectSubTab, setProjectSubTab] = useState<'list' | 'editor'>('list');
@@ -836,78 +839,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
         isDark ? 'bg-[#060810]' : 'bg-[#f8fafc]'
       }`}
     >
-      {!isDark && (
-        <style>{`
-          [data-admin-theme="light"] aside,
-          [data-admin-theme="light"] header {
-            background-color: rgba(255, 255, 255, 0.96) !important;
-            border-color: #e2e8f0 !important;
-            color: #0f172a !important;
-          }
-          [data-admin-theme="light"] .bg-black\\/35,
-          [data-admin-theme="light"] .bg-black\\/30,
-          [data-admin-theme="light"] .bg-black\\/40,
-          [data-admin-theme="light"] .bg-black\\/45,
-          [data-admin-theme="light"] .bg-black\\/20,
-          [data-admin-theme="light"] .bg-black\\/25 {
-            background-color: #ffffff !important;
-            border-color: #e2e8f0 !important;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
-          }
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.04\\],
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.05\\],
-          [data-admin-theme="light"] .bg-white\\/\\[0\\.03\\],
-          [data-admin-theme="light"] .bg-white\\/5 {
-            background-color: #f1f5f9 !important;
-            border-color: #e2e8f0 !important;
-          }
-          [data-admin-theme="light"] .text-white,
-          [data-admin-theme="light"] .text-stone-100,
-          [data-admin-theme="light"] .text-stone-200 {
-            color: #0f172a !important;
-          }
-          [data-admin-theme="light"] .text-stone-300,
-          [data-admin-theme="light"] .text-stone-400,
-          [data-admin-theme="light"] .text-stone-500 {
-            color: #475569 !important;
-          }
-          [data-admin-theme="light"] input,
-          [data-admin-theme="light"] textarea,
-          [data-admin-theme="light"] select {
-            background-color: #f8fafc !important;
-            color: #0f172a !important;
-            border-color: #cbd5e1 !important;
-          }
-          [data-admin-theme="light"] .border-white\\/15,
-          [data-admin-theme="light"] .border-white\\/\\[0\\.06\\],
-          [data-admin-theme="light"] .border-white\\/\\[0\\.1\\] {
-            border-color: #e2e8f0 !important;
-          }
-        `}</style>
-      )}
+      {/* Luxury Dark Obsidian Theme Styles: Red, Green, Golden & Crisp White Accents */}
+      <style>{`
+        [data-admin-theme="dark"] button {
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease;
+        }
+        [data-admin-theme="dark"] button:hover:not(:disabled) {
+          transform: translateY(-1px);
+        }
+        [data-admin-theme="dark"] button:active:not(:disabled) {
+          transform: scale(0.97);
+        }
+      `}</style>
 
-      {/* Dark Mode Only: 8K Futuristic Obsidian Texture Backdrop (Hidden in Light Mode) */}
-      {isDark && (
+      {/* Three.js Data Particles Backdrop (Active in both Dark & Light Mode) */}
+      {isDark ? (
         <>
           <div
-            className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-90"
+            className="absolute inset-0 z-0 bg-cover bg-center pointer-events-none opacity-85 scale-105"
             style={{
-              backgroundImage: "url('/admin-dash-bg.jpg')",
-              filter: 'contrast(1.06) brightness(0.95) saturate(1.1)',
+              backgroundImage: "url('/admin-luxury-bg.jpg')",
+              filter: 'blur(3px) contrast(1.08) brightness(0.88) saturate(1.12)',
             }}
           />
           <div
             className="absolute inset-0 z-0 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at 65% 25%, rgba(225,29,72,0.08) 0%, rgba(10,12,22,0.18) 55%, rgba(6,8,16,0.42) 95%)',
+              background: 'radial-gradient(circle at 70% 20%, rgba(251,191,36,0.06) 0%, rgba(225,29,72,0.06) 35%, rgba(16,185,129,0.04) 65%, rgba(6,8,14,0.62) 100%)',
             }}
           />
           <ThreeDataBackground isDark={true} />
         </>
+      ) : (
+        <ThreeDataBackground isDark={false} />
       )}
 
       <div className={`relative z-10 w-full h-full flex flex-col md:flex-row overflow-hidden ${
-        isDark ? 'bg-black/10 backdrop-blur-[1px] text-stone-100' : 'bg-[#f8fafc] text-stone-900'
+        isDark ? 'bg-black/20 backdrop-blur-[2px] text-stone-100' : 'bg-white/75 backdrop-blur-[2px] text-stone-900'
       }`}>
         
         {/* MOBILE TOP BAR (Visible only on screens < md) */}
@@ -926,13 +894,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
             {/* Quick Notification Permission Bell */}
             <button
               onClick={requestNotificationPermission}
@@ -968,6 +929,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
               { id: 'inbox', label: 'Inbox', badge: messages.filter(m => !m.read).length },
               { id: 'subscribers', label: `Subs (${subscribers.length})` },
               { id: 'database', label: 'MySQL' },
+              { id: 'ai-copilot', label: 'AI Copilot' },
             ].map(item => (
               <button
                 key={item.id}
@@ -1006,6 +968,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                   { id: 'inbox', label: 'Contact Inbox', icon: <Mail className="w-4 h-4" />, badge: messages.filter(m => !m.read).length },
                   { id: 'subscribers', label: `Subscribers (${subscribers.length})`, icon: <Mail className="w-4 h-4" /> },
                   { id: 'database', label: 'MySQL & Workbench', icon: <Database className="w-4 h-4 text-sky-400" />, indicator: dbStatus?.connected },
+                  { id: 'ai-copilot', label: 'AI Copilot (Voice)', icon: <Bot className="w-4 h-4 text-indigo-400" /> },
                 ].map(item => (
                   <button
                     key={item.id}
@@ -1044,16 +1007,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
             </div>
 
             <div className="pt-4 border-t border-white/15 space-y-2">
-              <a
-                href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 text-xs font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                title="Open Public User Portfolio"
-              >
-                <ExternalLink className="w-4 h-4 text-rose-400" />
-                <span>View Public Portfolio ↗</span>
-              </a>
               <button
                 onClick={onClose}
                 className="w-full py-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-semibold text-xs border border-rose-500/40 flex items-center justify-center gap-2 cursor-pointer"
@@ -1125,23 +1078,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           </div>
 
           <div className="pt-4 border-t border-white/15 space-y-2">
-            <button
-              onClick={toggleTheme}
-              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-amber-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span>{isDark ? 'Light Mode (Clean White)' : 'Dark Mode (8K Glass)'}</span>
-            </button>
-            <a
-              href={typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? (window.location.port === '3001' ? 'http://localhost:5175/' : '/') : 'https://ssportfoliomines.vercel.app/'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-rose-300 hover:text-white border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              title="Open Public User Portfolio"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-rose-400" />
-              <span>View Public Portfolio ↗</span>
-            </a>
             <button
               onClick={handleTestNotification}
               className="w-full py-2 px-3 text-[11px] font-mono rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-stone-300 hover:text-white border border-white/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -1226,16 +1162,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
 
           {/* Top Bar Action Message */}
           {actionMessage && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs flex items-center justify-between animate-fadeIn">
               <div className="flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-amber-300 cursor-pointer"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-stone-700" />}
-            </button>
-                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                <CheckCircle className="w-4 h-4 text-emerald-400" />
                 <span>{actionMessage}</span>
               </div>
             </div>
@@ -3818,6 +3747,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
           )}
 
           {/* TAB: MYSQL & WORKBENCH */}
+          {activeTab === 'ai-copilot' && (
+            <AdminChatbot
+              isDark={isDark}
+              portfolioContext={{
+                projectsCount: projects.length,
+                skillsCount: skills.length,
+                unreadMessagesCount: messages.filter(m => !m.read).length,
+                subscribersCount: subscribers.length,
+                projects: projects.map(p => ({ id: p.id, title: p.title, category: p.category, featured: p.featured })),
+                skills: skills.map(s => ({ id: s.id, name: s.name, category: s.category, proficiencyLevel: s.proficiencyLevel })),
+                profileName: profile?.name,
+                profileTitle: profile?.designation,
+                resumeUrl: profile?.resumeUrl,
+                educationCount: education.length,
+                achievementsCount: achievements.length,
+                dbConnected: Boolean(dbStatus?.connected),
+                messages: messages.slice(0, 10).map(m => ({ id: m.id, name: m.name, email: m.email, subject: m.subject, read: m.read })),
+              }}
+              onRefreshData={loadAllAdminData}
+              onNavigateTab={(tab) => setActiveTab(tab as TabType)}
+            />
+          )}
+
           {activeTab === 'database' && (
             <div className="space-y-6">
               
@@ -4254,6 +4206,84 @@ MYSQL_DATABASE=sagar_portfolio_db`}
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating AI Copilot Quick-Launch Button (visible across all tabs) */}
+      {activeTab !== 'ai-copilot' && !isCopilotDrawerOpen && (
+        <button
+          onClick={() => setIsCopilotDrawerOpen(true)}
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:from-indigo-500 hover:to-rose-500 text-white text-xs font-bold shadow-2xl shadow-indigo-500/40 border border-white/20 transition-all hover:scale-105 cursor-pointer"
+          title="Open Full-Flex Admin AI Copilot (Voice + CRUD)"
+        >
+          <Bot className="w-4 h-4 animate-pulse" />
+          <span>AI Copilot</span>
+        </button>
+      )}
+
+      {/* Slide-Over AI Copilot Drawer */}
+      <AnimatePresence>
+        {isCopilotDrawerOpen && activeTab !== 'ai-copilot' && (
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 40 }}
+            className={`fixed inset-y-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-2xl flex flex-col rounded-3xl shadow-2xl border backdrop-blur-2xl overflow-hidden ${
+              isDark ? 'border-cyan-400/25 bg-slate-950/55' : 'border-slate-300/80 bg-white/75'
+            }`}
+          >
+            <div className={`flex items-center justify-between px-4 py-2.5 border-b ${
+              isDark ? 'border-white/10 bg-slate-900/45' : 'border-slate-200/80 bg-white/60'
+            }`}>
+              <span className={`text-xs font-bold flex items-center gap-2 ${isDark ? 'text-indigo-200' : 'text-slate-900'}`}>
+                <Bot className={`w-4 h-4 ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`} />
+                Quick Admin AI Copilot
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setIsCopilotDrawerOpen(false);
+                    setActiveTab('ai-copilot');
+                  }}
+                  className={`text-[11px] px-2.5 py-1 rounded-lg cursor-pointer ${
+                    isDark ? 'bg-white/10 hover:bg-white/20 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                  }`}
+                >
+                  Full View
+                </button>
+                <button
+                  onClick={() => setIsCopilotDrawerOpen(false)}
+                  className={`p-1 rounded-lg cursor-pointer ${
+                    isDark ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
+                  }`}
+                  aria-label="Close AI Copilot"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 min-h-0 p-2 overflow-hidden">
+              <AdminChatbot
+                isDark={isDark}
+                portfolioContext={{
+                  projectsCount: projects.length,
+                  skillsCount: skills.length,
+                  unreadMessagesCount: messages.filter(m => !m.read).length,
+                  subscribersCount: subscribers.length,
+                  projects: projects.map(p => ({ id: p.id, title: p.title, category: p.category, featured: p.featured })),
+                  skills: skills.map(s => ({ id: s.id, name: s.name, category: s.category, proficiencyLevel: s.proficiencyLevel })),
+                  profileName: profile?.name,
+                  profileTitle: profile?.designation,
+                  messages: messages.slice(0, 10).map(m => ({ id: m.id, name: m.name, email: m.email, subject: m.subject, read: m.read })),
+                }}
+                onRefreshData={loadAllAdminData}
+                onNavigateTab={(tab) => {
+                  setActiveTab(tab as TabType);
+                  setIsCopilotDrawerOpen(false);
+                }}
+              />
             </div>
           </motion.div>
         )}
