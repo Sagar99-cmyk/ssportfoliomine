@@ -26,7 +26,7 @@ export const CURATED_PROJECT_IMAGES: CuratedProjectImage[] = [
     label: 'AI Reasoning & SQL Copilot',
     category: 'Generative AI',
     url: '/projects/ai-reasoning.png',
-    keywords: ['ai', 'deepseek', 'llm', 'gpt', 'gemini', 'chatbot', 'reasoning', 'neural', 'copilot', 'nlp', 'sarvam'],
+    keywords: ['ai', 'deepseek', 'llm', 'gpt', 'gemini', 'reasoning', 'neural', 'copilot', 'nlp', 'sarvam'],
   },
   {
     id: 'weather-app',
