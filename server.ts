@@ -250,6 +250,20 @@ app.use('/api/uploads', express.static(publicUploads));
 // 1. MySQL Database Health & Management Endpoints
 // ==============================================================================
 
+// Lightweight liveness probe used by Render (render.yaml healthCheckPath) and
+// uptime monitors. Intentionally free of database/provider calls so a slow
+// dependency never marks the service unhealthy.
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    service: 'ssportfoliomine-api',
+    environment: process.env.NODE_ENV || 'development',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/database/status', async (req: Request, res: Response) => {
   try {
     const health = await checkDatabaseConnection();
