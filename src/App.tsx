@@ -222,8 +222,7 @@ const PortfolioContent: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
-        const isAdminLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-        const adminUrl = isAdminLocal ? 'http://localhost:3001' : 'https://chimerical-entremet-dc12c3.netlify.app/';
+        const adminUrl = `${window.location.origin}/admin`;
         window.open(adminUrl, '_blank');
       }
     };

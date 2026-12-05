@@ -190,7 +190,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
     ]);
     setInput('');
     try {
-      await fetch('/api/ai/clear-cache', { method: 'POST' });
+      const baseUrl = api.getApiBaseUrl();
+      await fetch(`${baseUrl}/ai/clear-cache`, { method: 'POST' });
     } catch {
       // ignore
     }
@@ -210,7 +211,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
 
     setTtsLoading(messageId);
     try {
-      const res = await fetch('/api/assistant/tts', {
+      const baseUrl = api.getApiBaseUrl();
+      const res = await fetch(`${baseUrl}/assistant/tts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, languageCode: selectedLanguage.code }),
@@ -288,7 +290,8 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
         .filter((m) => m.sender === 'user' || m.sender === 'assistant')
         .slice(-8)
         .map((m) => ({ role: m.sender, content: m.text }));
-      const response = await fetch('/api/assistant/chat', {
+      const baseUrl = api.getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/assistant/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

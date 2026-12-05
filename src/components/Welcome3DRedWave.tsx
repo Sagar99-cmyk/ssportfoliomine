@@ -218,6 +218,20 @@ export const Welcome3DRedWave: React.FC<{ isEntering?: boolean }> = ({ isEnterin
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
 
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch (error) {
+      // Some browsers/environments have no WebGL context. Skip the 3D scene
+      // instead of throwing and crashing the whole page.
+      console.warn('[Welcome3D] WebGL is unavailable; using static fallback.', error);
+      return;
+    }
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05060c);
     scene.fog = new THREE.FogExp2(0x05060c, 0.0022);
@@ -227,11 +241,6 @@ export const Welcome3DRedWave: React.FC<{ isEntering?: boolean }> = ({ isEnterin
     // Start far back for a short 3D cinematic fly-through intro sequence
     camera.position.set(-22, 36, baseCamDist + 46);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

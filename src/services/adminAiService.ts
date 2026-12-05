@@ -166,10 +166,11 @@ export async function streamChatWithFallback(
     onToken,
   } = options;
 
+  const baseUrl = api.getApiBaseUrl();
   const token = api.getAuthToken() || '';
   let res: Response;
   try {
-    res = await fetch('/api/admin/ai/chat', {
+    res = await fetch(`${baseUrl}/admin/ai/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

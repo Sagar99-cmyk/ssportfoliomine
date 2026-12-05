@@ -186,8 +186,18 @@ export function normalizeAchievement(raw: any): Achievement {
 export const RENDER_BACKEND_URL = 'https://ssportfoliomine.onrender.com/api';
 export const NETLIFY_BACKEND_URL = 'https://chimerical-entremet-dc12c3.netlify.app/api';
 
+const isLocalRuntime = (): boolean =>
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 const getBaseUrl = (): string => {
-  // 1. Explicit Vite Environment Variable (e.g. from Vercel / Netlify / .env: VITE_API_URL)
+  // 1. Local development: always use the same-origin proxy so Vite forwards
+  //    /api requests to the local backend (http://localhost:3000).
+  if (isLocalRuntime()) {
+    return '/api';
+  }
+
+  // 2. Explicit Vite Environment Variable (e.g. from Vercel / Netlify / .env: VITE_API_URL)
   if (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) {
     const envUrl = ((import.meta as any).env.VITE_API_URL as string).trim().replace(/\/+$/, '');
     if (envUrl.startsWith('http://') || envUrl.startsWith('https://')) {
@@ -195,7 +205,7 @@ const getBaseUrl = (): string => {
     }
   }
 
-  // 2. Direct Cloud Database Backend (Render hosted database server)
+  // 3. Direct Cloud Database Backend (Render hosted database server)
   return RENDER_BACKEND_URL;
 };
 
@@ -280,8 +290,12 @@ class ApiService {
     }
 
     const candidateUrls: string[] = [primaryUrl];
-    if (!candidateUrls.includes(netlifyUrl)) candidateUrls.push(netlifyUrl);
-    if (!candidateUrls.includes(relativeUrl)) candidateUrls.push(relativeUrl);
+    // On localhost the primary URL is the relative proxy path. Do not fall back
+    // to remote deployments: that hides local backend failures and adds latency.
+    if (!isLocalRuntime()) {
+      if (!candidateUrls.includes(netlifyUrl)) candidateUrls.push(netlifyUrl);
+      if (!candidateUrls.includes(relativeUrl)) candidateUrls.push(relativeUrl);
+    }
 
     const method = (options?.method || 'GET').toUpperCase();
     const timeoutMs = method === 'GET' ? 7000 : 15000;
@@ -319,11 +333,13 @@ class ApiService {
 
   // Admin Authentication with MySQL PBKDF2 Hashed Credentials
   async adminLogin(email: string, password: string): Promise<{ token: string; user: any }> {
-    const urls = [
-      `${RENDER_BACKEND_URL}/admin/login`,
-      `${NETLIFY_BACKEND_URL}/admin/login`,
-      '/api/admin/login'
-    ];
+    const urls = isLocalRuntime()
+      ? ['/api/admin/login']
+      : [
+          `${RENDER_BACKEND_URL}/admin/login`,
+          `${NETLIFY_BACKEND_URL}/admin/login`,
+          '/api/admin/login',
+        ];
 
     let lastError: any = null;
     for (const url of urls) {
@@ -600,12 +616,14 @@ class ApiService {
   }
 
   async uploadResume(pdfBase64: string, filename?: string): Promise<{ url: string; filename: string; message: string }> {
-    const urls = [
-      `${RENDER_BACKEND_URL}/admin/upload-resume`,
-      `${NETLIFY_BACKEND_URL}/admin/upload-resume`,
-      '/api/admin/upload-resume',
-      '/api/upload-resume',
-    ];
+    const urls = isLocalRuntime()
+      ? ['/api/admin/upload-resume', '/api/upload-resume']
+      : [
+          `${RENDER_BACKEND_URL}/admin/upload-resume`,
+          `${NETLIFY_BACKEND_URL}/admin/upload-resume`,
+          '/api/admin/upload-resume',
+          '/api/upload-resume',
+        ];
 
     const body = JSON.stringify({ pdfBase64, filename });
     const headers: Record<string, string> = {

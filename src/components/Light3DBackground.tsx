@@ -26,11 +26,19 @@ export const Light3DBackground: React.FC = () => {
     );
     camera.position.set(0, 0, 34);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (error) {
+      // No WebGL context available: keep the static page background instead of
+      // letting the renderer error crash the app.
+      console.warn('[Light3D] WebGL is unavailable; using static fallback.', error);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
