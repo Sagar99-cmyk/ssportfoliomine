@@ -1,16 +1,29 @@
+# ==============================================================================
+# Canonical Render blueprint for the Sagar Singh portfolio API.
+#
+# IMPORTANT: the complete Jarvis platform (free multi-model router, research,
+# voice/TTS engines, SSE visitor<->admin live chat) lives in the repository
+# ROOT: server.ts + services/** + database/**. The legacy backend/ folder only
+# exposes the older /api/ai/chat surface, so rootDir stays "." to keep the
+# deployed API identical to localhost.
+# ==============================================================================
 services:
   - type: web
     name: ssportfoliomine
     runtime: node
     plan: free
     region: oregon
-    rootDir: backend
+    rootDir: .
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: APP_URL
+        value: https://ssportfoliomine.onrender.com
       - key: MYSQL_HOST
         sync: false
       - key: MYSQL_PORT
@@ -25,11 +38,29 @@ services:
         value: "true"
       - key: JWT_SECRET
         generateValue: true
+      - key: JARVIS_ADMIN_TOKEN
+        generateValue: true
+      - key: JARVIS_DEFAULT_VOICE
+        value: sagar-clone
       - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GROQ_API_KEY
         sync: false
       - key: SARVAM_API_KEY
         sync: false
-      - key: GROQ_API_KEY
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: HUGGINGFACE_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: INWORLD_API_KEY
+        sync: false
+      - key: CARTESIA_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
         sync: false
       - key: SMTP_HOST
         value: smtp.gmail.com
@@ -43,4 +74,3 @@ services:
         sync: false
       - key: EMAIL_FROM
         value: "Sagar Singh <sirroshan999@gmail.com>"
-

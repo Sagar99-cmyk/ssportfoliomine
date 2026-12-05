@@ -58,6 +58,7 @@ import {
   downloadSessions,
 } from '../../services/chatSessionStore';
 import { VoiceOrbVisualizer, VoiceOrbState } from './VoiceOrbVisualizer';
+import { AdminLiveChatPanel } from './AdminLiveChatPanel';
 import { AdminChatSettings } from './AdminChatSettings';
 import { ChatHistoryPanel } from './ChatHistoryPanel';
 
@@ -136,6 +137,7 @@ export const AdminChatbot: React.FC<AdminChatbotProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [liveOpen, setLiveOpen] = useState(false);
 
   const [liveVoiceMode, setLiveVoiceMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -1140,6 +1142,23 @@ ACTION PROTOCOL (include at the end when user asks to add, update, delete, or op
           <button
             type="button"
             onClick={() => {
+              setLiveOpen(true);
+              setHistoryOpen(false);
+              setSettingsOpen(false);
+            }}
+            className={`h-8 px-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              chatIsDark
+                ? 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-400/30 text-emerald-300'
+                : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-700'
+            }`}
+            title="Live visitor chat"
+          >
+            <Radio className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Live</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setHistoryOpen(true);
               setSettingsOpen(false);
             }}
@@ -1587,6 +1606,12 @@ ACTION PROTOCOL (include at the end when user asks to add, update, delete, or op
           onExport={() => downloadSessions(sessions)}
           onClose={() => setHistoryOpen(false)}
         />
+      )}
+
+      {liveOpen && (
+        <div className="absolute inset-0 z-50">
+          <AdminLiveChatPanel isDark={chatIsDark} onClose={() => setLiveOpen(false)} />
+        </div>
       )}
     </div>
   );

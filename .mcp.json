@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "jarvis-voice": {
+      "command": "node",
+      "args": ["--import", "tsx", "scripts/jarvis-mcp.ts"],
+      "env": {
+        "JARVIS_API_BASE": "http://localhost:3000/api"
+      }
+    }
+  }
+}

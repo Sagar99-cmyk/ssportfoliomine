@@ -45,3 +45,7 @@ ai-multimodal-assistant/backend/.venv/
 ai-multimodal-assistant/backend/temp_audio/
 ai-multimodal-assistant/frontend/node_modules/
 ai-multimodal-assistant/frontend/dist/
+
+# Extracted reference archives and scratch verification scripts
+_incoming/
+tmp/

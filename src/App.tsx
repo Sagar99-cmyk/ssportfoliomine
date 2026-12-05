@@ -12,7 +12,7 @@ import { ResumeSection } from './components/ResumeSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { AiAssistantModal } from './components/AiAssistantModal';
+import JarvisAssistant from './components/JarvisAssistant';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { StitchLightBackground } from './components/StitchLightBackground';
@@ -325,20 +325,21 @@ const PortfolioContent: React.FC = () => {
     <WelcomeScreen onEnter={() => setHasEntered(true)} />
   ) : null;
 
-  // Embedded user-side assistant (no separate page/server; same app, real-time
-  // grounded portfolio Q&A + speak-to-speak voice + contact).
+  // Embedded user-side JARVIS: grounded portfolio answers, general knowledge
+  // with Wikipedia sources, multi-voice speech and a live bridge to the admin.
   const assistant = (
     <>
       <button
         type="button"
         onClick={() => setAiOpen(true)}
-        aria-label="Open AI assistant"
-        title="AI Assistant"
-        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 to-rose-600 text-white shadow-2xl shadow-amber-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        aria-label="Open JARVIS assistant"
+        title="Ask JARVIS"
+        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-500 via-sky-500 to-blue-600 text-white shadow-2xl shadow-cyan-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
       >
-        <span className="w-6 h-6 rounded-full bg-white/25 animate-pulse" />
+        <span className="absolute inset-0 rounded-full border border-cyan-300/40 animate-ping opacity-40" />
+        <span className="w-6 h-6 rounded-full bg-white/30" />
       </button>
-      <AiAssistantModal isOpen={aiOpen} onClose={() => setAiOpen(false)} />
+      <JarvisAssistant isOpen={aiOpen} onClose={() => setAiOpen(false)} />
     </>
   );
 
