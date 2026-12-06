@@ -343,16 +343,19 @@ const PortfolioContent: React.FC = () => {
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className={`fixed bottom-5 right-5 z-40 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative overflow-hidden ${
-          isLight
-            ? 'bg-stone-900/90 backdrop-blur-md border border-stone-700 shadow-2xl shadow-black/60'
-            : 'bg-white/15 backdrop-blur-md border border-white/25 shadow-2xl shadow-black/40'
-        }`}
+        className="fixed bottom-5 right-5 z-50 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative overflow-hidden"
+        style={{
+          background: 'transparent',
+          border: 'none',
+          boxShadow: 'none',
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+        }}
       >
-        {/* ambient glow ring */}
+        {/* ambient glow ring — subtle, theme-aware */}
         <span
           className={`absolute inset-0 rounded-full border transition-colors duration-300 ${
-            isLight ? 'border-stone-600/40 group-hover:border-rose-400/60' : 'border-white/10 group-hover:border-rose-400/60'
+            isLight ? 'border-stone-300/40 group-hover:border-rose-400/60' : 'border-white/20 group-hover:border-rose-400/60'
           }`}
         />
         {/* shimmer sweep on hover */}

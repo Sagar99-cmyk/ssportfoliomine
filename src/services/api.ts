@@ -191,13 +191,7 @@ const isLocalRuntime = (): boolean =>
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 const getBaseUrl = (): string => {
-  // 1. Local development: always use the same-origin proxy so Vite forwards
-  //    /api requests to the local backend (http://localhost:3000).
-  if (isLocalRuntime()) {
-    return '/api';
-  }
-
-  // 2. Explicit Vite Environment Variable (e.g. from Vercel / Netlify / .env: VITE_API_URL)
+  // 1. Explicit Vite Environment Variable (highest priority — works on Vercel/Netlify/Render)
   if (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_URL) {
     const envUrl = ((import.meta as any).env.VITE_API_URL as string).trim().replace(/\/+$/, '');
     if (envUrl.startsWith('http://') || envUrl.startsWith('https://')) {
@@ -205,7 +199,12 @@ const getBaseUrl = (): string => {
     }
   }
 
-  // 3. Direct Cloud Database Backend (Render hosted database server)
+  // 2. Local development: use the same-origin proxy so Vite forwards /api to localhost:3000.
+  if (isLocalRuntime()) {
+    return '/api';
+  }
+
+  // 3. Production fallback: Render-hosted backend (Vercel frontend → Render API)
   return RENDER_BACKEND_URL;
 };
 
@@ -277,7 +276,6 @@ class ApiService {
 
   private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     const primaryUrl = `${getBaseUrl()}${endpoint}`;
-    const netlifyUrl = `${NETLIFY_BACKEND_URL}${endpoint}`;
     const relativeUrl = `/api${endpoint}`;
 
     const headers: Record<string, string> = {
@@ -289,12 +287,19 @@ class ApiService {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
 
-    const candidateUrls: string[] = [primaryUrl];
-    // On localhost the primary URL is the relative proxy path. Do not fall back
-    // to remote deployments: that hides local backend failures and adds latency.
-    if (!isLocalRuntime()) {
-      if (!candidateUrls.includes(netlifyUrl)) candidateUrls.push(netlifyUrl);
-      if (!candidateUrls.includes(relativeUrl)) candidateUrls.push(relativeUrl);
+    // Build the candidate URL list. On production, only try the configured backend
+    // (never the relative path — that would hit Vercel/Netlify serverless routes
+    // which don't have the assistant endpoints). On localhost, try relative first
+    // (Vite proxy) then the remote Render backend as a fallback.
+    const candidateUrls: string[] = [];
+    if (isLocalRuntime()) {
+      candidateUrls.push(relativeUrl, primaryUrl);
+    } else {
+      candidateUrls.push(primaryUrl);
+      // Only add Netlify as a secondary fallback if it differs from primary
+      if (!primaryUrl.includes(NETLIFY_BACKEND_URL)) {
+        candidateUrls.push(`${NETLIFY_BACKEND_URL}${endpoint}`);
+      }
     }
 
     const method = (options?.method || 'GET').toUpperCase();

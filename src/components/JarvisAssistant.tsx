@@ -896,8 +896,8 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
         {/* Voice body: the audio object exists only while JARVIS talks or listens. */}
         {mode === 'voice' && (
-          <div className="relative flex-1 min-h-0 flex flex-col">
-            <div className="relative flex-1 min-h-0 flex items-center justify-center px-6">
+          <div className="relative flex-1 min-h-0 flex flex-col items-center">
+            <div className="relative flex-1 min-h-0 w-full flex items-center justify-center px-4">
               <div
                 className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${stageActive ? 'opacity-100' : 'opacity-45'}`}
                 style={{
@@ -926,7 +926,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
                   type="button"
                   onClick={startVoice}
                   aria-label="Tap to talk"
-                  className="group relative flex h-44 w-44 items-center justify-center rounded-full transition-transform duration-300 active:scale-[0.97]"
+                  className="group relative flex h-48 w-48 items-center justify-center rounded-full transition-transform duration-300 active:scale-[0.97] self-center"
                 >
                   <span
                     className="absolute inset-0 rounded-full border"
@@ -950,7 +950,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
                     }}
                   />
                   <span className="relative flex flex-col items-center gap-2.5">
-                    <Mic className={`h-7 w-7 ${isLight ? 'text-[#a31228]' : 'text-rose-300'}`} />
+                    <Mic className={`h-8 w-8 ${isLight ? 'text-[#a31228]' : 'text-rose-300'}`} />
                     <span className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${isLight ? 'text-stone-600' : 'text-slate-300'}`}>
                       Tap to talk
                     </span>
@@ -965,18 +965,20 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
                     stopVoice();
                     stopSpeaking();
                   }}
-                  className={`absolute bottom-1 flex h-8 items-center gap-1.5 rounded-full border px-3 text-[10px] font-semibold ${
-                    isLight ? 'border-rose-700/25 bg-rose-500/10 text-rose-800' : 'border-rose-400/30 bg-rose-500/10 text-rose-200'
-                  }`}
+                  className="self-center mt-4 flex h-10 items-center gap-1.5 rounded-full border px-4 text-[10px] font-semibold transition-all duration-300"
+                  style={{
+                    borderColor: isLight ? 'rgba(180,35,58,0.25)' : 'rgba(255,90,120,0.30)',
+                    background: isLight ? 'rgba(180,35,58,0.08)' : 'rgba(255,90,120,0.10)',
+                  }}
                 >
                   <Square className="w-3 h-3" />
-                  Stop
+                  <span className={isLight ? 'text-stone-700' : 'text-rose-200'}>Stop</span>
                 </button>
               )}
             </div>
 
             {/* The only text on screen — and only while it is speaking. */}
-            <div className="relative min-h-[92px] px-6 pb-3">
+            <div className="relative min-h-[92px] px-6 pb-3 w-full flex flex-col items-center">
               {speaking && caption ? (
                 <p
                   data-lenis-prevent
@@ -1217,7 +1219,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               {bridgeOnline ? 'admin bridge online' : 'ai only'}
             </span>
           </div>
-          <div className="flex items-end gap-2">
+          <div className="flex items-center gap-2 justify-center">
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
