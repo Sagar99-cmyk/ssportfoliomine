@@ -195,7 +195,11 @@ const getBaseUrl = (): string => {
     }
   }
 
-  // 2. Direct Cloud Database Backend (Render hosted database server)
+  // 2. Local development -> relative URL so Vite dev proxy (/api -> backend) handles it
+  const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  if (isLocalHost) return '';
+
+  // 3. Production -> Render-hosted backend (CORS is open on the server)
   return RENDER_BACKEND_URL;
 };
 

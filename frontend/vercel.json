@@ -5,6 +5,8 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://ssportfoliomine.onrender.com/api/$1" },
     { "source": "/uploads/(.*)", "destination": "https://ssportfoliomine.onrender.com/uploads/$1" },
-    { "source": "/((?!api/|uploads/|projects/|video/|videos/|audio/|assets/).*)", "destination": "/index.html" }
+    { "source": "/assistant/(.*)", "destination": "https://ssportfoliomine.onrender.com/api/assistant/$1" },
+    { "source": "/admin/ai/(.*)", "destination": "https://ssportfoliomine.onrender.com/api/admin/ai/$1" },
+    { "source": "/((?!api/|uploads/|projects/|video/|videos/|audio/|assets/|assistant/|admin/ai/).*)", "destination": "/index.html" }
   ]
 }

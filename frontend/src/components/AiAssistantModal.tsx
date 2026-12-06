@@ -362,24 +362,43 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ isOpen, onCl
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-stone-400">
                 <span>Fast T2T • TTS • STT • 11+ Languages</span>
                 <span className="text-stone-600">|</span>
+                {/* Local-dev-only links to the separate OmniVoice Studio & Swagger docs.
+                     Hidden on production (Vercel) so visitors never hit dead localhost URLs. */}
+                {typeof window !== 'undefined' &&
+                  (window.location.hostname === 'localhost' ||
+                    window.location.hostname === '127.0.0.1') && (
+                  <>
+                    <a
+                      href="http://127.0.0.1:5173"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-amber-400 hover:text-amber-300 underline font-mono flex items-center gap-1"
+                      title="Open live Speech-to-Speech Voice Studio"
+                    >
+                      <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
+                      <span>OmniVoice Studio (5173) ↗</span>
+                    </a>
+                    <span className="text-stone-600">|</span>
+                    <a
+                      href="http://127.0.0.1:8000/docs"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sky-400 hover:text-sky-300 underline font-mono hidden md:inline"
+                      title="FastAPI Swagger documentation"
+                    >
+                      Swagger Docs (8000) ↗
+                    </a>
+                  </>
+                )}
                 <a
-                  href="http://127.0.0.1:5173"
+                  href="/api"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-amber-400 hover:text-amber-300 underline font-mono flex items-center gap-1"
-                  title="Open live Speech-to-Speech Voice Studio"
+                  className="text-stone-400 hover:text-amber-400 underline font-mono flex items-center gap-1"
+                  title="Backend health check"
                 >
-                  <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
-                  <span>OmniVoice Studio (5173) ↗</span>
-                </a>
-                <a
-                  href="http://127.0.0.1:8000/docs"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sky-400 hover:text-sky-300 underline font-mono hidden md:inline"
-                  title="FastAPI Swagger documentation"
-                >
-                  Swagger Docs (8000) ↗
+                  <Globe className="w-3 h-3 text-stone-400" />
+                  <span>Backend ↗</span>
                 </a>
               </div>
             </div>

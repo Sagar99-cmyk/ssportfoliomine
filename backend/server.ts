@@ -1565,6 +1565,287 @@ app.post('/api/sarvam/stt', async (req: Request, res: Response) => {
 });
 
 // ==============================================================================
+// 15. PUBLIC ASSISTANT (JARVIS) - User-facing chatbot endpoints
+//    Called by frontend src/components/JarvisAssistant.tsx via api.getApiBaseUrl()
+//    (production: https://ssportfoliomine.onrender.com/api/assistant/*)
+// ==============================================================================
+
+const assistantSessions = new Map<string, { createdAt: number }>();
+const assistantSseClients = new Map<string, Response>();
+
+function makeAssistantSessionKey(): string {
+  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function broadcastToAssistantSession(sessionKey: string, payload: any): void {
+  const res = assistantSseClients.get(sessionKey);
+  if (!res) return;
+  try {
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  } catch {
+    assistantSseClients.delete(sessionKey);
+  }
+}
+
+app.post('/api/assistant/session', (req: Request, res: Response) => {
+  const { sessionKey } = req.body || {};
+  const key =
+    typeof sessionKey === 'string' && sessionKey.length > 0 ? sessionKey : makeAssistantSessionKey();
+  assistantSessions.set(key, { createdAt: Date.now() });
+  res.json({ success: true, sessionKey: key });
+});
+
+app.post('/api/assistant/chat', async (req: Request, res: Response) => {
+  const { message, sessionKey, languageCode = 'en-IN', languageName = 'English' } = req.body || {};
+  if (!message || typeof message !== 'string') {
+    return res.status(400).json({ success: false, error: 'A text message is required.' });
+  }
+  const key = typeof sessionKey === 'string' && sessionKey.length > 0 ? sessionKey : makeAssistantSessionKey();
+  assistantSessions.set(key, { createdAt: Date.now() });
+
+  try {
+    const result = await generateAiChatResponse(message, languageCode, languageName);
+    res.json({
+      success: true,
+      sessionKey: key,
+      reply: result.reply,
+      provider: result.provider,
+      model: result.model,
+      intent: 'general',
+      grounded: result.provider !== 'knowledge-engine',
+      sources: [],
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message || 'Assistant chat failed' });
+  }
+});
+
+app.get('/api/assistant/voices', (_req: Request, res: Response) => {
+  const voices = [
+    { id: 'sagar-clone', label: 'Sagar (real voice clone)', engine: 'inworld', character: 'Warm, natural, conversational', gender: 'male', available: true },
+    { id: 'gemini:Charon', label: 'Charon', engine: 'gemini', character: 'Composed baritone', gender: 'male', available: true },
+    { id: 'gemini:Zephyr', label: 'Zephyr', engine: 'gemini', character: 'Warm conversational', gender: 'female', available: true },
+    { id: 'gemini:Kore', label: 'Kore', engine: 'gemini', character: 'Crisp neutral assistant', gender: 'female', available: true },
+    { id: 'sarvam:abhilash', label: 'Abhilash', engine: 'sarvam', character: 'Indian male, natural', gender: 'male', available: true },
+    { id: 'browser', label: 'Device voice', engine: 'browser', character: 'Offline fallback voice', gender: 'neutral', available: true },
+  ];
+  res.json({ success: true, voices });
+});
+
+app.post('/api/assistant/tts', async (req: Request, res: Response) => {
+  const { text, languageCode = 'en-IN', voiceId = 'sagar-clone', speakingRate = 1 } = req.body || {};
+  if (!text || typeof text !== 'string') {
+    return res.status(400).json({ success: false, error: 'Text is required for TTS.' });
+  }
+  const engine =
+    voiceId === 'browser' || !SARVAM_API_KEY ? 'browser' : voiceId.startsWith('sarvam') ? 'sarvam' : voiceId.startsWith('gemini') ? 'gemini' : 'browser';
+
+  if (engine === 'browser') {
+    return res.json({ success: true, engine: 'browser', voiceId, audioBase64: null, mimeType: null });
+  }
+
+  try {
+    const cleanText = String(text)
+      .replace(/[*#_`>]/g, '')
+      .replace(/https?:\/\/\S+/g, '')
+      .slice(0, 1500)
+      .trim();
+    const ttsRes = await fetch('https://api.sarvam.ai/text-to-speech', {
+      method: 'POST',
+      headers: {
+        'api-subscription-key': SARVAM_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        inputs: [cleanText],
+        target_language_code: languageCode,
+        model: 'bulbul:v3',
+        speaker: 'abhilash',
+        enable_preprocessing: true,
+      }),
+    });
+    if (!ttsRes.ok) {
+      return res.json({ success: true, engine: 'browser', voiceId, audioBase64: null, mimeType: null });
+    }
+    const data: any = await ttsRes.json();
+    const audioBase64 = data.audios?.[0];
+    if (!audioBase64) {
+      return res.json({ success: true, engine: 'browser', voiceId, audioBase64: null, mimeType: null });
+    }
+    res.json({ success: true, engine: 'sarvam', voiceId, audioBase64, mimeType: 'audio/wav' });
+  } catch {
+    res.json({ success: true, engine: 'browser', voiceId, audioBase64: null, mimeType: null });
+  }
+});
+
+app.get('/api/assistant/transcribe', (_req: Request, res: Response) => {
+  res.json({ success: true, engine: SARVAM_API_KEY ? 'sarvam' : 'browser' });
+});
+
+app.post('/api/assistant/transcribe', async (req: Request, res: Response) => {
+  const languageCode = (req.query.language as string) || 'en-IN';
+  let audioBase64: string | undefined =
+    req.body && req.body.audio && typeof req.body.audio === 'string' ? req.body.audio : undefined;
+
+  if (!audioBase64) {
+    // Raw body (webm blob) sent directly by the voice recorder.
+    try {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req as any) {
+        chunks.push(Buffer.from(chunk));
+      }
+      const buf = Buffer.concat(chunks);
+      if (buf.length) audioBase64 = buf.toString('base64');
+    } catch {}
+  }
+
+  if (!audioBase64) {
+    return res.status(400).json({ success: false, error: 'No audio provided for transcription.' });
+  }
+
+  if (!SARVAM_API_KEY) {
+    return res.json({ success: true, transcript: '', languageCode });
+  }
+
+  try {
+    const audioBuffer = Buffer.from(audioBase64, 'base64');
+    const formData = new FormData();
+    formData.append('file', new Blob([audioBuffer], { type: 'audio/webm' }), 'audio.webm');
+    formData.append('model', 'saaras:v4');
+    formData.append('mode', 'transcribe');
+    if (languageCode && languageCode !== 'auto') {
+      formData.append('language_code', languageCode);
+    }
+    const sttRes = await fetch('https://api.sarvam.ai/speech-to-text', {
+      method: 'POST',
+      headers: { 'api-subscription-key': SARVAM_API_KEY },
+      body: formData,
+    });
+    if (!sttRes.ok) {
+      const errText = await sttRes.text().catch(() => '');
+      return res.status(sttRes.status).json({ success: false, error: errText || 'STT failed' });
+    }
+    const data: any = await sttRes.json();
+    res.json({
+      success: true,
+      data: { text: data.transcript || '', languageCode: data.language_code || languageCode },
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message || 'Transcription failed' });
+  }
+});
+
+// SSE bridge: visitor connects here; admin can push live messages into the session.
+app.get('/api/assistant/stream', (req: Request, res: Response) => {
+  const sessionKey = (req.query.sessionKey as string) || `anon_${Date.now()}`;
+  assistantSessions.set(sessionKey, { createdAt: Date.now() });
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no',
+    'Access-Control-Allow-Origin': '*',
+  });
+  res.write(
+    `data: ${JSON.stringify({
+      type: 'system',
+      title: 'Bridge Connected',
+      body: 'Assistant stream connected',
+      timestamp: new Date().toISOString(),
+    })}\n\n`,
+  );
+  assistantSseClients.set(sessionKey, res);
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(heartbeat);
+      assistantSseClients.delete(sessionKey);
+    }
+  }, 25000);
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    assistantSseClients.delete(sessionKey);
+  });
+});
+
+export { broadcastToAssistantSession };
+
+// ==============================================================================
+// 16. ADMIN AI COPILOT (server-side multi-provider chat)
+//    Called by frontend src/services/adminAiService.ts (relative /api/admin/ai/*)
+//    which routes through the Vercel/Vite proxy to this backend.
+// ==============================================================================
+
+app.post('/api/admin/ai/chat', async (req: Request, res: Response) => {
+  const { messages } = req.body || {};
+  if (!Array.isArray(messages) || messages.length === 0) {
+    res.writeHead(400, {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+    });
+    return res.end(JSON.stringify({ success: false, error: 'Messages are required.' }));
+  }
+
+  const userMessage = messages[messages.length - 1]?.content || '';
+  let result: { reply: string; provider: string; model: string };
+  try {
+    result = await generateAiChatResponse(userMessage, 'en-IN', 'English');
+  } catch {
+    result = {
+      reply: 'Sorry, I could not reach the AI provider right now. Please try again.',
+      provider: 'server',
+      model: 'knowledge-engine',
+    };
+  }
+
+  const fullText = result.reply;
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no',
+    'Access-Control-Allow-Origin': '*',
+    'X-AI-Provider': result.provider,
+    'X-AI-Model': result.model,
+  });
+
+  const chunkSize = 60;
+  for (let i = 0; i < fullText.length; i += chunkSize) {
+    try {
+      res.write(
+        `data: ${JSON.stringify({
+          choices: [{ delta: { content: fullText.slice(i, i + chunkSize) }, index: 0 }],
+        })}\n\n`,
+      );
+    } catch {
+      break;
+    }
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((r) => setTimeout(r, 15));
+  }
+  try {
+    res.write('data: [DONE]\n\n');
+  } catch {}
+  res.end();
+});
+
+app.get('/api/admin/ai/voices', (_req: Request, res: Response) => {
+  res.json({ success: true, voices: [] });
+});
+
+app.post('/api/admin/ai/tts', async (_req: Request, res: Response) => {
+  // No server voice configured for admin copilot by default; return empty audio
+  // so the client falls back to browser speech synthesis (no broken connection).
+  res.writeHead(200, {
+    'Content-Type': 'audio/mpeg',
+    'X-TTS-Engine': 'browser',
+    'Access-Control-Allow-Origin': '*',
+  });
+  return res.end(Buffer.alloc(0));
+});
+
+// ==============================================================================
 // 14. Server Startup & Automated Migration Execution
 // ==============================================================================
 
