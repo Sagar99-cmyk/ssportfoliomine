@@ -111,6 +111,7 @@ export interface StreamChatOptions {
   allowPaid?: boolean;
   skillSlug?: string;
   onToken?: (token: string, fullText: string) => void;
+  signal?: AbortSignal;
 }
 
 async function readSseStream(res: Response, onToken?: (token: string, fullText: string) => void): Promise<string> {
@@ -176,6 +177,7 @@ export async function streamChatWithFallback(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ messages, model, infraProvider, autoResearch, useMemory, allowPaid, skillSlug }),
+      signal: options.signal,
     });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);

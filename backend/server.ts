@@ -1704,7 +1704,7 @@ app.post('/api/assistant/transcribe', async (req: Request, res: Response) => {
   }
 
   if (!SARVAM_API_KEY) {
-    return res.json({ success: true, transcript: '', languageCode });
+    return res.json({ success: true, data: { text: '', languageCode } });
   }
 
   try {
@@ -1777,7 +1777,7 @@ export { broadcastToAssistantSession };
 //    which routes through the Vercel/Vite proxy to this backend.
 // ==============================================================================
 
-app.post('/api/admin/ai/chat', async (req: Request, res: Response) => {
+app.post('/api/admin/ai/chat', requireAdminAuth, async (req: Request, res: Response) => {
   const { messages } = req.body || {};
   if (!Array.isArray(messages) || messages.length === 0) {
     res.writeHead(400, {
@@ -1830,11 +1830,11 @@ app.post('/api/admin/ai/chat', async (req: Request, res: Response) => {
   res.end();
 });
 
-app.get('/api/admin/ai/voices', (_req: Request, res: Response) => {
+app.get('/api/admin/ai/voices', requireAdminAuth, (_req: Request, res: Response) => {
   res.json({ success: true, voices: [] });
 });
 
-app.post('/api/admin/ai/tts', async (_req: Request, res: Response) => {
+app.post('/api/admin/ai/tts', requireAdminAuth, async (_req: Request, res: Response) => {
   // No server voice configured for admin copilot by default; return empty audio
   // so the client falls back to browser speech synthesis (no broken connection).
   res.writeHead(200, {
@@ -1877,6 +1877,15 @@ async function startServer() {
         metrics: '/api/metrics',
         adminLogin: '/api/admin/login',
         notificationsStream: '/api/admin/notifications/stream',
+        assistantSession: '/api/assistant/session',
+        assistantChat: '/api/assistant/chat',
+        assistantVoices: '/api/assistant/voices',
+        assistantTts: '/api/assistant/tts',
+        assistantTranscribe: '/api/assistant/transcribe',
+        assistantStream: '/api/assistant/stream',
+        adminAiChat: '/api/admin/ai/chat',
+        adminAiVoices: '/api/admin/ai/voices',
+        adminAiTts: '/api/admin/ai/tts',
       },
       database: 'MySQL 8.0 Active (Permanent Source of Truth)',
       timestamp: new Date().toISOString(),

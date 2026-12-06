@@ -34,6 +34,16 @@ export default defineConfig(() => {
           changeOrigin: true,
           secure: true,
         },
+        '/assistant': {
+          target: 'https://ssportfoliomine.onrender.com',
+          changeOrigin: true,
+          secure: true,
+        },
+        '/admin/ai': {
+          target: 'https://ssportfoliomine.onrender.com',
+          changeOrigin: true,
+          secure: true,
+        },
       },
     },
   };

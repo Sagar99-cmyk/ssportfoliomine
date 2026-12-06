@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Send, Loader2, RotateCcw, Bot, X, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../../services/api';
+import { streamChatWithFallback, ChatMessage as AIChatMessage } from '../../services/adminAiService';
 import { useTheme } from '../../context/ThemeContext';
 
 interface AdminChatbotProps {
@@ -77,12 +78,23 @@ export const AdminChatbot: React.FC<AdminChatbotProps> = ({
       abortRef.current = () => controller.abort();
 
       try {
-        const res = await api.askAi(message);
-        const reply = res.reply || 'No response generated.';
+        const history: AIChatMessage[] = [
+          { role: 'system', content: 'You are JARVIS, Sagar Singh admin AI copilot. Answer concisely about portfolio data.' },
+          { role: 'user', content: message },
+        ];
+        const reply = await streamChatWithFallback(history, {
+          model: 'openrouter/free',
+          infraProvider: 'auto',
+          autoResearch: false,
+          useMemory: false,
+          allowPaid: false,
+          signal: controller.signal,
+          onToken: () => {},
+        });
         const assistantMsg: ChatMessage = {
           id: `a-${Date.now()}`,
           sender: 'assistant',
-          text: reply,
+          text: reply.reply || 'No response generated.',
           at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
         setMessages((prev) => [...prev, assistantMsg]);
