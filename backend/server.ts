@@ -167,17 +167,18 @@ Respond fluently and naturally in ${languageName} (${languageCode}). Keep techni
   }
 
   // 4. Intelligent grounded fallback (Guarantees 100% uptime with ZERO errors even offline)
-  const q = userMessage.toLowerCase();
-  let fallbackReply = `Sagar Singh is a BCA Graduate (Presidency College, 2026) specializing in Data Analytics, Power BI, MySQL, and Python. Contact him at sirroshan999@gmail.com or +91 7892570634.`;
+  try {
+    const q = userMessage.toLowerCase();
+    let fallbackReply = `Sagar Singh is a BCA Graduate (Presidency College, 2026) specializing in Data Analytics, Power BI, MySQL, and Python. Contact him at sirroshan999@gmail.com or +91 7892570634.`;
 
-  if (q.includes('skill') || q.includes('tool') || q.includes('stack')) {
-    fallbackReply = `### Sagar Singh's Core Technical Skills:
+    if (q.includes('skill') || q.includes('tool') || q.includes('stack')) {
+      fallbackReply = `### Sagar Singh's Core Technical Skills:
 - **Data Analytics & BI**: Power BI, DAX Measures, Advanced Excel, Interactive Dashboards, KPI Reporting.
 - **Databases**: MySQL, Complex SQL Joins, Window Functions, Aggregate Queries, Relational Schema Design.
 - **Programming & Libraries**: Python (Pandas, NumPy, Matplotlib, Seaborn), Data Cleansing & ETL.
 - **Web Development**: React, TypeScript, Supabase PostgreSQL cloud database, Tailwind CSS.`;
-  } else if (q.includes('project') || q.includes('dashboard') || q.includes('sales')) {
-    fallbackReply = `### Sagar Singh's Key Projects:
+    } else if (q.includes('project') || q.includes('dashboard') || q.includes('sales')) {
+      fallbackReply = `### Sagar Singh's Key Projects:
 1. **Sales Performance & Customer Analytics Dashboard (Flagship)**:
    - Analyzed **$2.4M revenue** across **50,000+ sales transactions**.
    - Built with **Power BI, DAX, MySQL, and Advanced Excel**.
@@ -185,26 +186,32 @@ Respond fluently and naturally in ${languageName} (${languageCode}). Keep techni
 2. **PG Rental Management System (Final Year Major Project)**:
    - Full-stack web application built using **React, TypeScript, and Supabase PostgreSQL**.
    - Role-based authorization for Property Owners and Tenants with billing and room management.`;
-  } else if (q.includes('education') || q.includes('college') || q.includes('bca')) {
-    fallbackReply = `### Sagar Singh's Education:
+    } else if (q.includes('education') || q.includes('college') || q.includes('bca')) {
+      fallbackReply = `### Sagar Singh's Education:
 - **Bachelor of Computer Applications (BCA)**: Presidency College, Bengaluru (2023 - 2026).
 - Core focus on Database Management Systems, Data Structures, Python Programming, and Business Intelligence.`;
-  } else if (q.includes('achievement') || q.includes('quiz') || q.includes('ncc')) {
-    fallbackReply = `### Notable Achievements & Leadership:
+    } else if (q.includes('achievement') || q.includes('quiz') || q.includes('ncc')) {
+      fallbackReply = `### Notable Achievements & Leadership:
 - 🏆 **2nd Place Winner** in the Inter-College IT Quiz Competition, competing against 50+ college teams.
 - 🎖️ **NCC Sergeant Rank** and recipient of the prestigious **NCC 'B' Certificate**, demonstrating dedication, discipline, and team leadership.`;
-  } else if (q.includes('contact') || q.includes('hire') || q.includes('email') || q.includes('phone')) {
-    fallbackReply = `### Contact Sagar Singh:
+    } else if (q.includes('contact') || q.includes('hire') || q.includes('email') || q.includes('phone')) {
+      fallbackReply = `### Contact Sagar Singh:
 - **Email**: sirroshan999@gmail.com
 - **Phone**: +91 7892570634
 - **Location**: Bengaluru, Karnataka, India
 - **LinkedIn**: [linkedin.com/in/sagar-singh-612666270/](https://linkedin.com/in/sagar-singh-612666270/)
 - **GitHub**: [github.com/Sagar00888](https://github.com/Sagar00888)`;
-  }
+    }
 
-  const result = { reply: fallbackReply, model: 'knowledge-engine', provider: 'Sagar Portfolio Verified AI' };
-  aiResponseCache.set(normalizedKey, result);
-  return result;
+    const result = { reply: fallbackReply, model: 'knowledge-engine', provider: 'Sagar Portfolio Verified AI' };
+    aiResponseCache.set(normalizedKey, result);
+    return result;
+  } catch (fallbackErr) {
+    const emergencyReply = `Sagar Singh is a BCA Graduate specializing in Data Analytics. Contact: sirroshan999@gmail.com or +91 7892570634.`;
+    const emergencyResult = { reply: emergencyReply, model: 'knowledge-engine', provider: 'Sagar Portfolio Verified AI' };
+    aiResponseCache.set(normalizedKey, emergencyResult);
+    return emergencyResult;
+  }
 }
 
 app.use(express.json({ limit: '25mb' }));
