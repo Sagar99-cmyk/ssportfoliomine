@@ -87,6 +87,33 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
+/* Reference-counted scroll lock for overlays (JARVIS chat, modals).
+   Keeps the parallax page perfectly still while an overlay is open. */
+html.page-scroll-locked,
+html.page-scroll-locked body {
+  overflow: hidden;
+}
+
+html.page-scroll-locked body {
+  padding-right: var(--page-scrollbar, 0px);
+}
+
+/* JARVIS speaking stage — expanding halo rings driven by real audio energy */
+@keyframes jarvisHalo {
+  0%   { transform: scale(0.82); opacity: 0.5; }
+  70%  { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+.jarvis-halo {
+  animation: jarvisHalo 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.jarvis-halo-delayed {
+  animation: jarvisHalo 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  animation-delay: 0.85s;
+}
+
 /* Custom Scrollbar - Dark */
 ::-webkit-scrollbar {
   width: 6px;

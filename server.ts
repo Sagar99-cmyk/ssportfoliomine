@@ -2531,6 +2531,97 @@ app.post('/api/assistant/chat', async (req: Request, res: Response) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Speech-to-text: local faster-whisper first, hosted Whisper as the fallback.
+// The browser records a short clip and posts the raw bytes here; nothing is
+// stored on disk beyond the local service's single temporary file.
+// ---------------------------------------------------------------------------
+const WHISPER_LOCAL_URL = process.env.WHISPER_LOCAL_URL || 'http://127.0.0.1:5050';
+const transcribeRaw = express.raw({ type: ['audio/*', 'application/octet-stream'], limit: '15mb' });
+
+app.get('/api/assistant/transcribe', async (_req: Request, res: Response) => {
+  let local = false;
+  try {
+    const probe = await fetch(`${WHISPER_LOCAL_URL}/health`, { signal: AbortSignal.timeout(1500) });
+    local = probe.ok;
+  } catch {
+    local = false;
+  }
+  res.json({
+    success: true,
+    data: {
+      local,
+      hosted: Boolean(process.env.OPENAI_API_KEY),
+      engine: local ? 'faster-whisper' : process.env.OPENAI_API_KEY ? 'openai-whisper' : 'browser',
+    },
+  });
+});
+
+app.post('/api/assistant/transcribe', transcribeRaw, async (req: Request, res: Response) => {
+  const audio = req.body as Buffer;
+  if (!Buffer.isBuffer(audio) || audio.length < 512) {
+    return res.status(400).json({ success: false, error: 'Audio payload is required.' });
+  }
+  if (!publicRateLimit(req, 120, 60 * 60 * 1000)) {
+    return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+  }
+
+  const language = String(req.query.language || '').split('-')[0].slice(0, 2).toLowerCase();
+  const query = language ? `?language=${encodeURIComponent(language)}` : '';
+
+  // 1) Local faster-whisper (free, private, CPU int8).
+  try {
+    const localRes = await fetch(`${WHISPER_LOCAL_URL}/transcribe${query}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: new Uint8Array(audio),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (localRes.ok) {
+      const json: any = await localRes.json();
+      const text = String(json?.text || '').trim();
+      if (text) {
+        return res.json({ success: true, data: { text, language: json?.language || language, engine: 'faster-whisper' } });
+      }
+    }
+  } catch {
+    // fall through to the hosted model
+  }
+
+  // 2) Hosted Whisper (only when a key exists).
+  const openAiKey = process.env.OPENAI_API_KEY;
+  if (openAiKey) {
+    try {
+      const form = new FormData();
+      const mime = String(req.headers['content-type'] || 'audio/webm');
+      form.append('file', new Blob([new Uint8Array(audio)], { type: mime }), 'speech.webm');
+      form.append('model', process.env.OPENAI_WHISPER_MODEL || 'whisper-1');
+      if (language) form.append('language', language.slice(0, 2));
+
+      const hostedRes = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${openAiKey}` },
+        body: form,
+        signal: AbortSignal.timeout(30000),
+      });
+      if (hostedRes.ok) {
+        const json: any = await hostedRes.json();
+        const text = String(json?.text || '').trim();
+        if (text) {
+          return res.json({ success: true, data: { text, language, engine: 'openai-whisper' } });
+        }
+      }
+    } catch {
+      // fall through to the error below
+    }
+  }
+
+  return res.status(503).json({
+    success: false,
+    error: 'Speech recognition is unavailable right now. Please type your question instead.',
+  });
+});
+
 // Live channel: the visitor receives human replies from the admin console instantly.
 app.get('/api/assistant/stream', (req: Request, res: Response) => {
   const sessionKey = String(req.query.sessionKey || '').trim();

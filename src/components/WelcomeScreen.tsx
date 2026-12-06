@@ -1,8 +1,8 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import gsap from 'gsap';
 import { SoundButton } from './BackgroundMusic';
-import { Welcome3DRedWave } from './Welcome3DRedWave';
 
 const startGalaxyWarpSound = (): (() => void) => {
   const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -245,25 +245,72 @@ const WelcomeTypewriter: React.FC<{
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
   const [isEntering, setIsEntering] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const stopSoundRef = useRef<(() => void) | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const enteredRef = useRef(false);
 
-  // 4.5s Slow-Motion Snow & Galaxy Soundscape Transition (No Black Screen)
+  // Small screens get the 854x480 encode so the intro starts instantly on mobile data.
+  const videoSource =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
+      ? '/video/moonlight-welcome-mobile.mp4'
+      : '/video/moonlight-welcome.mp4';
+
+  // The footage always opens at 1.20x; entering accelerates it to 1.30x.
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.playbackRate = 1.2;
+    const tryPlay = () => video.play().catch(() => undefined);
+    tryPlay();
+    video.addEventListener('canplay', tryPlay);
+    return () => video.removeEventListener('canplay', tryPlay);
+  }, []);
+
+  const finish = useCallback(() => {
+    if (enteredRef.current) return;
+    enteredRef.current = true;
+    stopSoundRef.current?.();
+    stopSoundRef.current = null;
+    onEnter();
+  }, [onEnter]);
+
   const handleEnter = useCallback(() => {
     if (isEntering) return;
     setIsEntering(true);
     stopSoundRef.current = startGalaxyWarpSound();
-    timerRef.current = window.setTimeout(() => {
-      stopSoundRef.current?.();
-      stopSoundRef.current = null;
-      onEnter();
-    }, 4500);
-  }, [onEnter, isEntering]);
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const video = videoRef.current;
+    const tl = gsap.timeline({ onComplete: finish });
+    timelineRef.current = tl;
+
+    if (reduceMotion) {
+      tl.to({}, { duration: 0.35 });
+      return;
+    }
+
+    // 3.6s cinematic ramp: 1.20x -> 1.30x while the shot slowly pushes in.
+    if (video) {
+      tl.to(video, { playbackRate: 1.3, duration: 3.6, ease: 'power2.inOut' }, 0);
+      tl.fromTo(video, { scale: 1 }, { scale: 1.075, duration: 3.9, ease: 'power1.in' }, 0);
+    } else {
+      tl.to({}, { duration: 3.6 });
+    }
+
+    // The veil closes over the last beat so the hand-off never shows a hard cut.
+    if (veilRef.current) {
+      tl.fromTo(veilRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 3.0);
+    }
+  }, [finish, isEntering]);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      timelineRef.current?.kill();
+      timelineRef.current = null;
       stopSoundRef.current?.();
+      stopSoundRef.current = null;
     };
   }, []);
 
@@ -286,21 +333,47 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       className="fixed inset-0 h-[100dvh] z-[100] flex flex-col justify-between overflow-hidden select-none"
-      style={{
-        background: '#09090b',
-        color: '#f5f0eb',
-      }}
+      style={{ background: '#05060a', color: '#f5f0eb' }}
     >
-      {/* 3D Hybrid Milky Way Universe (4.5s slow-motion snow glide directly into portfolio, no black screen) */}
-      <Welcome3DRedWave isEntering={isEntering} />
+      {/* Moonlight live wallpaper — the whole atmospheric bed of the intro */}
+      <div className="absolute inset-0 overflow-hidden">
+        <video
+          ref={videoRef}
+          className="absolute inset-0 w-full h-full object-cover will-change-transform"
+          style={{ transformOrigin: '50% 52%' }}
+          poster="/video/moonlight-welcome-poster.jpg"
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          disablePictureInPicture
+        >
+          <source src={videoSource} type="video/mp4" />
+        </video>
+      </div>
 
-      {/* Subtle warm atmospheric radial glow without dimming the surrounding stars */}
+      {/* Cinematic grade: cool moonlight lift, crimson ambience, deep vignette */}
       <div
         className="absolute inset-0 pointer-events-none z-10"
         style={{
-          background: 'radial-gradient(circle at 50% 45%, rgba(225,29,72,0.06) 0%, rgba(5,6,12,0.18) 65%, rgba(5,6,12,0.45) 100%)',
+          background:
+            'radial-gradient(ellipse 90% 70% at 50% 38%, rgba(120,150,190,0.10) 0%, rgba(5,6,10,0.05) 42%, rgba(4,5,8,0.55) 100%)',
         }}
       />
+      <div
+        className="absolute inset-0 pointer-events-none z-10 mix-blend-soft-light"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 55% at 78% 82%, rgba(163,18,40,0.35) 0%, rgba(163,18,40,0.06) 55%, transparent 78%)',
+        }}
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-[42%] pointer-events-none z-10"
+        style={{ background: 'linear-gradient(to top, rgba(3,4,7,0.92) 0%, rgba(3,4,7,0.45) 45%, transparent 100%)' }}
+      />
+      {/* Very fine grain keeps the video from looking like a flat video file */}
+      <div className="absolute inset-0 pointer-events-none z-10 opacity-[0.06] mix-blend-overlay" style={{ backgroundImage: 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'140\'><filter id=\'n\'><feTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'2\'/></filter><rect width=\'140\' height=\'140\' filter=\'url(%23n)\'/></svg>")' }} />
 
       {/* TOP HEADER - Icon-only Ambient Music Control (Zero text) */}
       <motion.header
@@ -314,36 +387,60 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
         </div>
       </motion.header>
 
-      {/* Open 3D Cosmic Viewport (Zero Center Text) */}
+      {/* Open viewport — the footage stays the hero */}
       <div className="flex-1 pointer-events-none" />
 
-      {/* BOTTOM CONTROL (Stylish Climax Reveal of Enter Portfolio Button) */}
+      {/* BOTTOM CONTROL — transparent glass Enter pill */}
       <motion.footer
-        initial={{ opacity: 0, y: 24, scale: 0.92 }}
-        animate={
-          isEntering
-            ? { opacity: 0, y: 18, scale: 0.96 }
-            : { opacity: 1, y: 0, scale: 1 }
-        }
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={isEntering ? { opacity: 0, y: 18, scale: 0.97 } : { opacity: 1, y: 0, scale: 1 }}
         transition={{
-          duration: isEntering ? 0.2 : 0.75,
-          delay: isEntering ? 0 : 1.65,
+          duration: isEntering ? 0.3 : 0.9,
+          delay: isEntering ? 0 : 1.2,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="relative z-30 w-full px-5 sm:px-12 pb-8 sm:pb-12 flex items-center justify-center max-w-6xl mx-auto pointer-events-none"
+        className="relative z-30 w-full px-5 sm:px-12 pb-8 sm:pb-12 flex flex-col items-center gap-5 max-w-6xl mx-auto pointer-events-none"
         style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
       >
-        {/* Minimal Text-Only Enter Portfolio (No background, no border, compact) */}
+        <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.5em] text-white/45">
+          Moonlight
+        </p>
+
         <button
           onClick={handleEnter}
-          className="pointer-events-auto group relative px-3 py-1.5 bg-transparent border-0 shadow-none outline-none flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-white/85 hover:text-white active:translate-y-[1px] transition-all duration-150 cursor-pointer focus-visible:outline-none"
+          aria-label="Enter portfolio"
+          className="pointer-events-auto group relative isolate inline-flex items-center gap-3 rounded-full px-7 sm:px-9 py-3.5 sm:py-4 cursor-pointer transition-all duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black/40"
+          style={{
+            background: 'transparent',
+            border: 'none',
+            boxShadow:
+              '0 18px 48px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -12px 24px rgba(255,255,255,0.04)',
+            backdropFilter: '',
+            WebkitBackdropFilter: '',
+          }}
         >
-          <span className="relative drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.65)] transition-all duration-150">
+          {/* sheen sweep on hover — no glowing border, just light */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            style={{
+              background:
+                'radial-gradient(ellipse 60% 120% at 50% 0%, rgba(255,255,255,0.28) 0%, transparent 70%)',
+            }}
+          />
+          <span className="relative text-[11px] sm:text-xs font-semibold uppercase tracking-[0.3em] text-white/90 group-hover:text-white transition-colors duration-300">
             Enter Portfolio
           </span>
-          <ArrowRight className="relative w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
+          <ArrowRight className="relative w-3.5 h-3.5 text-white/75 group-hover:text-white group-hover:translate-x-1.5 transition-all duration-300" />
         </button>
+
+        <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-white/30">
+          {isEntering ? 'Entering' : 'Click or press enter'}
+        </p>
       </motion.footer>
+
+      {/* Hand-off veil */}
+      <div ref={veilRef} className="absolute inset-0 z-40 bg-[#05060a] opacity-0 pointer-events-none" />
     </motion.div>
   );
 };

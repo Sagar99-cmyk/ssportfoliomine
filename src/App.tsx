@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { ThreeDataBackground } from './components/ThreeDataBackground';
+import { CinematicParallax } from './components/parallax/CinematicParallax';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { SkillsSection } from './components/SkillsSection';
@@ -15,7 +16,6 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import JarvisAssistant from './components/JarvisAssistant';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeScreen } from './components/WelcomeScreen';
-import { StitchLightBackground } from './components/StitchLightBackground';
 import { ExecutiveLightPortfolio } from './components/ExecutiveLightPortfolio';
 import { Home, Cpu, FolderGit2, FileText, Send } from 'lucide-react';
 import { api, broadcastPortfolioSync, subscribePortfolioSync } from './services/api';
@@ -182,6 +182,9 @@ const AdminPortalApp: React.FC = () => {
 const PortfolioContent: React.FC = () => {
   const { theme } = useTheme();
 
+  // Lenis smooth scrolling drives every parallax layer through ScrollTrigger.
+  useSmoothScroll();
+
   // State
   const [hasEntered, setHasEntered] = useState<boolean>(false);
   const [aiOpen, setAiOpen] = useState<boolean>(false);
@@ -325,6 +328,10 @@ const PortfolioContent: React.FC = () => {
     <WelcomeScreen onEnter={() => setHasEntered(true)} />
   ) : null;
 
+  // One shared WebGL scene for both themes: switching theme only re-lights and
+  // re-colours it, so scroll position, camera and layer speeds never reset.
+  const parallax = <CinematicParallax theme={theme} paused={!hasEntered} />;
+
   // Embedded user-side JARVIS: grounded portfolio answers, general knowledge
   // with Wikipedia sources, multi-voice speech and a live bridge to the admin.
   const assistant = (
@@ -334,9 +341,9 @@ const PortfolioContent: React.FC = () => {
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-500 via-sky-500 to-blue-600 text-white shadow-2xl shadow-cyan-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-[#c2263f] via-[#a31228] to-[#5c0f1c] text-white shadow-2xl shadow-rose-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
       >
-        <span className="absolute inset-0 rounded-full border border-cyan-300/40 animate-ping opacity-40" />
+        <span className="absolute inset-0 rounded-full border border-rose-200/40 animate-ping opacity-40" />
         <span className="w-6 h-6 rounded-full bg-white/30" />
       </button>
       <JarvisAssistant isOpen={aiOpen} onClose={() => setAiOpen(false)} />
@@ -347,10 +354,11 @@ const PortfolioContent: React.FC = () => {
   if (theme === 'light') {
     return (
       <>
+        {parallax}
         {welcomeOverlay}
         <div
           key="executive-light-root"
-          className="w-full overflow-x-hidden"
+          className="relative z-10 w-full overflow-x-hidden"
         >
           <ExecutiveLightPortfolio
             profile={profile || DEFAULT_PROFILE}
@@ -368,6 +376,7 @@ const PortfolioContent: React.FC = () => {
 
   return (
     <>
+      {parallax}
       {welcomeOverlay}
       <div
         key="executive-dark-root"
@@ -377,9 +386,6 @@ const PortfolioContent: React.FC = () => {
           color: '#f4f1e8',
         }}
       >
-      {/* Clean ambient background (Dark Mode) */}
-      <ThreeDataBackground isDark={true} />
-
       {/* Main Content */}
       <div className="relative z-10 flex flex-col min-h-screen">
 

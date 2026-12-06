@@ -1269,7 +1269,7 @@ ACTION PROTOCOL (include at the end when user asks to add, update, delete, or op
       </div>
 
       {/* Transcript */}
-      <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 min-h-0">
+      <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-3.5 py-3 space-y-2.5 min-h-0">
         {messages.length === 0 && !streamText && (
           <div className="flex justify-start">
             <div

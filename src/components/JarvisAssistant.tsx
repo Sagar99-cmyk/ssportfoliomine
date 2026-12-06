@@ -3,7 +3,9 @@ import {
   Check,
   Globe2,
   Headphones,
+  History,
   Loader2,
+  MessageSquare,
   Mic,
   MicOff,
   Radio,
@@ -15,7 +17,10 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { VoiceOrbVisualizer, VoiceOrbState } from './admin/VoiceOrbVisualizer';
+import { useTheme } from '../context/ThemeContext';
+import { lockPageScroll } from '../services/scrollLock';
+import { JarvisVoiceStage } from './JarvisVoiceStage';
+import type { VoiceOrbState } from './admin/VoiceOrbVisualizer';
 
 interface JarvisAssistantProps {
   isOpen: boolean;
@@ -123,6 +128,8 @@ function stripForSpeech(text: string): string {
 
 const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) => {
   const base = api.getApiBaseUrl();
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
 
   const [messages, setMessages] = useState<ChatTurn[]>([
     {
@@ -151,8 +158,21 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
   const [interim, setInterim] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Voice-first chrome: voice mode hides the transcript (it stays in History),
+  // text mode is the old transcript view. The audio object only appears while
+  // JARVIS is genuinely listening or speaking.
+  const [mode, setMode] = useState<'voice' | 'text'>('voice');
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [sttEngine, setSttEngine] = useState<'faster-whisper' | 'openai-whisper' | 'browser'>('browser');
+  const [transcribing, setTranscribing] = useState(false);
+  const [caption, setCaption] = useState('');
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const startVoiceRef = useRef<() => void>(() => undefined);
   const liveModeRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -305,6 +325,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
     audioRef.current = null;
     stopEnergy();
     setSpeaking(false);
+    setCaption('');
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -331,10 +352,14 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
       }, 90);
       utterance.onend = () => {
         stopEnergy();
+        setSpeaking(false);
+        setCaption('');
         onDone?.();
       };
       utterance.onerror = () => {
         stopEnergy();
+        setSpeaking(false);
+        setCaption('');
         onDone?.();
       };
       setSpeaking(true);
@@ -354,6 +379,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
       const text = stripForSpeech(rawText);
       if (!text || muted) return;
       stopSpeaking();
+      setCaption(text);
       const token = abortSpeechRef.current;
 
       const startBrowser = () => {
@@ -408,6 +434,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
             audio.onended = () => {
               stopEnergy();
               setSpeaking(false);
+              setCaption('');
               if (liveModeRef.current) startListeningRef.current?.();
             };
             await audio.play();
@@ -483,9 +510,121 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
     }
   }, [languageCode, stopSpeaking]);
 
+  // -------------------------------------------------------------------------
+  // Whisper speech-to-text
+  // Local faster-whisper first, hosted Whisper second, native Web Speech last.
+  // A short clip is recorded only when a server engine is actually reachable,
+  // so unsupported browsers keep working with zero setup.
+  // -------------------------------------------------------------------------
   useEffect(() => {
-    startListeningRef.current = startListening;
-  }, [startListening]);
+    if (!isOpen) return undefined;
+    let active = true;
+    fetch(`${base}/assistant/transcribe`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const engine = json?.data?.engine;
+        setSttEngine(engine === 'faster-whisper' || engine === 'openai-whisper' ? engine : 'browser');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [base, isOpen]);
+
+  const transcribeClip = useCallback(
+    async (clip: Blob) => {
+      setTranscribing(true);
+      setError(null);
+      try {
+        const res = await fetch(`${base}/assistant/transcribe?language=${encodeURIComponent(languageCode)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': clip.type || 'audio/webm' },
+          body: clip,
+        });
+        const json = await res.json().catch(() => null);
+        const text = String(json?.data?.text || '').trim();
+        if (!res.ok || !text) throw new Error(json?.error || 'I could not catch that. Please try again.');
+        sendRef.current(text);
+      } catch (err: any) {
+        setError(err?.message || 'Speech recognition failed. Please type instead.');
+      } finally {
+        setTranscribing(false);
+      }
+    },
+    [base, languageCode]
+  );
+
+  const stopRecording = useCallback(() => {
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    if (!recorder) return;
+    try {
+      if (recorder.state !== 'inactive') recorder.stop();
+    } catch {}
+  }, []);
+
+  const startRecording = useCallback(async () => {
+    const Recorder: any = typeof window !== 'undefined' ? (window as any).MediaRecorder : null;
+    if (!Recorder || !navigator.mediaDevices?.getUserMedia) {
+      startListening();
+      return;
+    }
+    stopSpeaking();
+    setError(null);
+    setInterim('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      mediaStreamRef.current = stream;
+      const mime = Recorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+      const recorder = new Recorder(stream, { mimeType: mime });
+      chunksRef.current = [];
+      recorder.ondataavailable = (event: BlobEvent) => {
+        if (event.data?.size) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        mediaStreamRef.current = null;
+        mediaRecorderRef.current = null;
+        setListening(false);
+        const clip = new Blob(chunksRef.current, { type: 'audio/webm' });
+        chunksRef.current = [];
+        if (clip.size > 1500) void transcribeClip(clip);
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setListening(true);
+      window.setTimeout(() => {
+        if (mediaRecorderRef.current === recorder) stopRecording();
+      }, 20000);
+    } catch {
+      setError('Microphone permission is required. You can also type your question.');
+      startListening();
+    }
+  }, [startListening, stopRecording, stopSpeaking, transcribeClip]);
+
+  const startVoice = useCallback(() => {
+    if (sttEngine === 'browser') {
+      startListening();
+      return;
+    }
+    void startRecording();
+  }, [startListening, startRecording, sttEngine]);
+
+  const stopVoice = useCallback(() => {
+    if (mediaRecorderRef.current) {
+      stopRecording();
+      return;
+    }
+    stopListening();
+  }, [stopListening, stopRecording]);
+
+  useEffect(() => {
+    startVoiceRef.current = startVoice;
+    startListeningRef.current = startVoice;
+  }, [startVoice]);
 
   // -------------------------------------------------------------------------
   // Send message
@@ -535,7 +674,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               at: new Date().toISOString(),
             },
           ]);
-          if (autoSpeak || liveModeRef.current) speak(reply);
+          if (mode === 'voice' || autoSpeak || liveModeRef.current) speak(reply);
         }
       } catch (err: any) {
         setError(err?.message || 'Something went wrong. Please try again.');
@@ -547,7 +686,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
         }
       }
     },
-    [autoSpeak, base, input, languageCode, sending, sessionKey, speak, speaking, stopSpeaking]
+    [autoSpeak, base, input, languageCode, mode, sending, sessionKey, speak, speaking, stopSpeaking]
   );
 
   useEffect(() => {
@@ -559,11 +698,12 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
     setLiveMode(next);
     if (next) {
       setAutoSpeak(true);
-      startListening();
+      setMode('voice');
+      startVoice();
     } else {
-      stopListening();
+      stopVoice();
     }
-  }, [liveMode, startListening, stopListening]);
+  }, [liveMode, startVoice, stopVoice]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -573,17 +713,29 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
   };
 
   useEffect(() => {
+    if (!isOpen) return undefined;
+    // Freeze the parallax page while the assistant owns the screen; the message
+    // list below opts out of Lenis via data-lenis-prevent so only it scrolls.
+    return lockPageScroll();
+  }, [isOpen]);
+
+  useEffect(() => {
     if (!isOpen) {
-      stopListening();
+      stopVoice();
       stopSpeaking();
       setLiveMode(false);
+      setMode('voice');
+      setHistoryOpen(false);
     }
-  }, [isOpen, stopListening, stopSpeaking]);
+  }, [isOpen, stopSpeaking, stopVoice]);
 
   useEffect(() => {
     return () => {
-      stopListening();
+      stopVoice();
       stopSpeaking();
+      try {
+        mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+      } catch {}
       try {
         audioCtxRef.current?.close();
       } catch {}
@@ -593,47 +745,133 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
   if (!isOpen) return null;
 
+  // Theme-aware translucent surfaces: pearl-white glass in light mode, smoked
+  // crimson glass in dark mode. Only colour/opacity change — structure is shared.
+  const surface = {
+    overlay: isLight ? 'bg-white/25 backdrop-blur-[3px]' : 'bg-black/55 backdrop-blur-sm',
+    panel: isLight
+      ? 'border-white/70 text-stone-800'
+      : 'border-white/10 text-stone-100',
+    panelStyle: isLight
+      ? {
+          background:
+            'linear-gradient(165deg, rgba(255,255,255,0.66) 0%, rgba(246,244,241,0.44) 55%, rgba(235,237,241,0.54) 100%)',
+          backdropFilter: 'blur(30px) saturate(150%)',
+          WebkitBackdropFilter: 'blur(30px) saturate(150%)',
+          boxShadow:
+            '0 34px 90px rgba(15,23,42,0.16), 0 2px 10px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.85)',
+        }
+      : {
+          background:
+            'linear-gradient(165deg, rgba(20,11,14,0.86) 0%, rgba(9,7,9,0.76) 60%, rgba(12,8,10,0.82) 100%)',
+          backdropFilter: 'blur(28px) saturate(130%)',
+          WebkitBackdropFilter: 'blur(28px) saturate(130%)',
+          boxShadow:
+            '0 34px 96px rgba(0,0,0,0.66), inset 0 1px 0 rgba(255,255,255,0.07)',
+        },
+    hairline: isLight ? 'border-stone-900/10' : 'border-white/10',
+    headerBg: isLight ? 'bg-white/20' : 'bg-black/25',
+    chromeBtn: isLight
+      ? 'border-stone-900/10 bg-white/45 hover:bg-white/75 text-stone-600'
+      : 'border-white/10 bg-white/5 hover:bg-white/10 text-slate-300',
+    pill: isLight
+      ? 'border-[#b4233a]/25 bg-[#b4233a]/[0.08] text-[#8e1b2d]'
+      : 'border-rose-400/25 bg-rose-400/10 text-rose-200/90',
+    mutedText: isLight ? 'text-stone-500' : 'text-slate-400',
+    faintText: isLight ? 'text-stone-400' : 'text-slate-500',
+    accentText: isLight ? 'text-[#8e1b2d]' : 'text-rose-300/80',
+    input: isLight
+      ? 'bg-white/55 border-stone-900/10 focus:border-[#b4233a]/40 text-stone-800 placeholder:text-stone-400'
+      : 'bg-[#070506] border-white/10 focus:border-rose-400/35 text-slate-100 placeholder:text-slate-500',
+    footerBg: isLight ? 'bg-white/25' : 'bg-black/30',
+  };
+
+  const stageActive = listening || speaking;
+  const stageCaption = transcribing ? 'Transcribing' : listening ? 'Listening' : speaking ? 'Speaking' : 'Standby';
+  const statusLabel = transcribing
+    ? 'transcribing'
+    : listening
+      ? 'listening'
+      : speaking
+        ? 'speaking'
+        : sending || thinking
+          ? 'thinking'
+          : 'ready';
+  const transcriptTurns = messages.filter((message) => message.id !== 'welcome');
+
+  const startNewSession = () => {
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        content: 'Fresh session. Ask me anything about Sagar, or just start talking.',
+        at: new Date().toISOString(),
+      },
+    ]);
+    const next = createLocalSessionKey();
+    setSessionKey(next);
+    writeStored(SESSION_STORAGE_KEY, next);
+    setHistoryOpen(false);
+    setError(null);
+  };
+
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-end p-0 sm:p-6">
       <button
         type="button"
         aria-label="Close assistant"
-        className="absolute inset-0 bg-black/55 backdrop-blur-sm"
+        className={`absolute inset-0 ${surface.overlay}`}
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-label="JARVIS assistant"
-        className="relative w-full sm:w-[440px] h-[92vh] sm:h-[min(760px,88vh)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-cyan-400/20 bg-[#05080f]/95 text-slate-100 shadow-[0_30px_90px_rgba(0,0,0,0.65)] overflow-hidden"
+        className={`relative w-full sm:w-[440px] h-[92dvh] sm:h-[min(780px,90dvh)] flex flex-col rounded-t-3xl sm:rounded-[28px] border ${surface.panel} overflow-hidden`}
+        style={surface.panelStyle}
       >
-        {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10 bg-slate-950/60">
-          <div className="relative w-11 h-11 rounded-full overflow-hidden border border-cyan-300/25 bg-[#03060d] shrink-0">
-            <VoiceOrbVisualizer state={orbState} getEnergy={() => energyRef.current} isDark className="w-full h-full" />
-          </div>
+        {/* Header: identity only — no ornament, no persistent 3D object */}
+        <div className={`relative z-10 flex items-center gap-2.5 px-4 py-3 border-b ${surface.hairline} ${surface.headerBg}`}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold tracking-wide">JARVIS</h2>
-              <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-cyan-400/25 text-cyan-200/90 bg-cyan-400/10">
-                {listening ? 'listening' : speaking ? 'speaking' : sending ? 'thinking' : 'ready'}
+              <h2 className="text-[12px] font-semibold tracking-[0.24em] uppercase">JARVIS</h2>
+              <span className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${surface.pill}`}>
+                {statusLabel}
               </span>
               {bridgeOnline && (
-                <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-emerald-400/25 text-emerald-300/90 bg-emerald-400/10 flex items-center gap-1">
-                  <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse" />
+                <span
+                  className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border flex items-center gap-1 ${
+                    isLight
+                      ? 'border-emerald-700/25 text-emerald-700 bg-emerald-500/10'
+                      : 'border-emerald-400/25 text-emerald-300/90 bg-emerald-400/10'
+                  }`}
+                >
+                  <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
                   live
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-slate-400 truncate">
-              {handoffSeen ? 'Sagar replied in this chat' : `${selectedVoice.label} · ${LANGUAGE_OPTIONS.find((l) => l.code === languageCode)?.label}`}
+            <p className={`mt-0.5 text-[10px] truncate ${surface.mutedText}`}>
+              {handoffSeen
+                ? 'Sagar replied in this chat'
+                : sttEngine === 'browser'
+                  ? 'Voice assistant · device microphone'
+                  : `Voice assistant · ${sttEngine}`}
             </p>
           </div>
           <div className="flex items-center gap-1">
             <button
               type="button"
+              onClick={() => setHistoryOpen(true)}
+              aria-label="Session history"
+              className={`w-8 h-8 rounded-lg border transition-colors flex items-center justify-center ${surface.chromeBtn}`}
+            >
+              <History className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => setMuted((prev) => !prev)}
               aria-label={muted ? 'Unmute voice' : 'Mute voice'}
-              className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300"
+              className={`w-8 h-8 rounded-lg border transition-colors flex items-center justify-center ${surface.chromeBtn}`}
             >
               {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             </button>
@@ -641,7 +879,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               type="button"
               onClick={() => setVoicePanelOpen((prev) => !prev)}
               aria-label="Voice settings"
-              className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300"
+              className={`w-8 h-8 rounded-lg border transition-colors flex items-center justify-center ${surface.chromeBtn}`}
             >
               <Headphones className="w-3.5 h-3.5" />
             </button>
@@ -649,22 +887,138 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-300"
+              className={`w-8 h-8 rounded-lg border transition-colors flex items-center justify-center ${surface.chromeBtn}`}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
+        {/* Voice body: the audio object exists only while JARVIS talks or listens. */}
+        {mode === 'voice' && (
+          <div className="relative flex-1 min-h-0 flex flex-col">
+            <div className="relative flex-1 min-h-0 flex items-center justify-center px-6">
+              <div
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${stageActive ? 'opacity-100' : 'opacity-45'}`}
+                style={{
+                  background: isLight
+                    ? 'radial-gradient(circle at 50% 42%, rgba(180,35,58,0.08), transparent 62%)'
+                    : 'radial-gradient(circle at 50% 42%, rgba(163,18,40,0.26), transparent 66%)',
+                }}
+              />
+
+              <div
+                className={`relative flex items-center justify-center transition-all duration-500 ${
+                  stageActive ? 'opacity-100 scale-100' : 'pointer-events-none absolute opacity-0 scale-90'
+                }`}
+              >
+                <JarvisVoiceStage
+                  state={orbState}
+                  getEnergy={() => energyRef.current}
+                  isDark={!isLight}
+                  caption={stageCaption}
+                  active={stageActive}
+                />
+              </div>
+
+              {!stageActive && (
+                <button
+                  type="button"
+                  onClick={startVoice}
+                  aria-label="Tap to talk"
+                  className="group relative flex h-44 w-44 items-center justify-center rounded-full transition-transform duration-300 active:scale-[0.97]"
+                >
+                  <span
+                    className="absolute inset-0 rounded-full border"
+                    style={{ borderColor: isLight ? 'rgba(180,35,58,0.16)' : 'rgba(255,90,120,0.20)' }}
+                  />
+                  <span
+                    className="absolute inset-[10px] rounded-full border"
+                    style={{ borderColor: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.09)' }}
+                  />
+                  <span
+                    className="absolute inset-[18px] rounded-full"
+                    style={{
+                      background: isLight
+                        ? 'linear-gradient(160deg, rgba(255,255,255,0.78), rgba(244,241,238,0.5))'
+                        : 'linear-gradient(160deg, rgba(38,16,22,0.9), rgba(12,8,10,0.85))',
+                      boxShadow: isLight
+                        ? '0 18px 50px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.9)'
+                        : '0 22px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)',
+                      backdropFilter: 'blur(18px) saturate(140%)',
+                      WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+                    }}
+                  />
+                  <span className="relative flex flex-col items-center gap-2.5">
+                    <Mic className={`h-7 w-7 ${isLight ? 'text-[#a31228]' : 'text-rose-300'}`} />
+                    <span className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${isLight ? 'text-stone-600' : 'text-slate-300'}`}>
+                      Tap to talk
+                    </span>
+                  </span>
+                </button>
+              )}
+
+              {stageActive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopVoice();
+                    stopSpeaking();
+                  }}
+                  className={`absolute bottom-1 flex h-8 items-center gap-1.5 rounded-full border px-3 text-[10px] font-semibold ${
+                    isLight ? 'border-rose-700/25 bg-rose-500/10 text-rose-800' : 'border-rose-400/30 bg-rose-500/10 text-rose-200'
+                  }`}
+                >
+                  <Square className="w-3 h-3" />
+                  Stop
+                </button>
+              )}
+            </div>
+
+            {/* The only text on screen — and only while it is speaking. */}
+            <div className="relative min-h-[92px] px-6 pb-3">
+              {speaking && caption ? (
+                <p
+                  data-lenis-prevent
+                  className={`mx-auto max-h-[104px] max-w-[360px] overflow-y-auto overscroll-contain text-center text-[13px] leading-relaxed ${
+                    isLight ? 'text-stone-700' : 'text-slate-200'
+                  }`}
+                >
+                  {caption}
+                </p>
+              ) : transcribing ? (
+                <p className={`text-center text-[11px] font-mono uppercase tracking-[0.2em] ${surface.mutedText}`}>
+                  Transcribing your voice…
+                </p>
+              ) : listening ? (
+                <p className={`text-center text-[11px] font-mono uppercase tracking-[0.2em] ${surface.accentText}`}>
+                  {sttEngine === 'browser' ? interim || 'Listening…' : 'Recording · tap Stop when done'}
+                </p>
+              ) : sending || thinking ? (
+                <p className={`text-center text-[11px] font-mono uppercase tracking-[0.2em] ${surface.mutedText}`}>
+                  Thinking…
+                </p>
+              ) : (
+                <p className={`text-center text-[11px] ${surface.mutedText}`}>Speak naturally — JARVIS answers out loud.</p>
+              )}
+              {error && (
+                <p className={`mt-1.5 text-center text-[10px] ${isLight ? 'text-rose-700' : 'text-rose-300'}`}>{error}</p>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Voice settings */}
         {voicePanelOpen && (
-          <div className="px-4 py-3 border-b border-white/10 bg-slate-900/70 space-y-3 text-[11px]">
+          <div className={`px-4 py-3 border-b ${surface.hairline} ${isLight ? 'bg-white/35' : 'bg-black/35'} space-y-3 text-[11px]`}>
             <div>
-              <p className="text-slate-400 mb-1">Voice</p>
+              <p className={`mb-1 ${surface.mutedText}`}>Voice</p>
               <select
                 value={voiceId}
                 onChange={(event) => setVoiceId(event.target.value)}
-                className="w-full rounded-lg bg-[#060b14] border border-white/10 px-2 py-1.5 text-slate-200"
+                className={`w-full rounded-lg border px-2 py-1.5 ${
+                  isLight ? 'bg-white/70 border-stone-900/10 text-stone-700' : 'bg-[#060b14] border-white/10 text-slate-200'
+                }`}
               >
                 {voices.map((voice) => (
                   <option key={voice.id} value={voice.id} disabled={!voice.available}>
@@ -675,11 +1029,13 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
             </div>
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                <p className="text-slate-400 mb-1">Language</p>
+                <p className={`mb-1 ${surface.mutedText}`}>Language</p>
                 <select
                   value={languageCode}
                   onChange={(event) => setLanguageCode(event.target.value)}
-                  className="w-full rounded-lg bg-[#060b14] border border-white/10 px-2 py-1.5 text-slate-200"
+                  className={`w-full rounded-lg border px-2 py-1.5 ${
+                    isLight ? 'bg-white/70 border-stone-900/10 text-stone-700' : 'bg-[#060b14] border-white/10 text-slate-200'
+                  }`}
                 >
                   {LANGUAGE_OPTIONS.map((option) => (
                     <option key={option.code} value={option.code}>
@@ -693,52 +1049,70 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
                 onClick={() => setAutoSpeak((prev) => !prev)}
                 className={`mt-4 h-8 px-2.5 rounded-lg border flex items-center gap-1.5 transition-colors ${
                   autoSpeak
-                    ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
-                    : 'border-white/10 bg-white/5 text-slate-400'
+                    ? isLight
+                      ? 'border-emerald-700/30 bg-emerald-500/10 text-emerald-700'
+                      : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
+                    : surface.chromeBtn
                 }`}
               >
                 {autoSpeak ? <Check className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
                 Auto-speak
               </button>
             </div>
-            <p className="text-[10px] text-slate-500 flex items-center gap-1">
+            <p className={`text-[10px] flex items-center gap-1 ${surface.faintText}`}>
               <Globe2 className="w-3 h-3" /> General answers use free Wikipedia / web research with cited sources.
             </p>
           </div>
         )}
 
-        {/* Messages */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+        {/* Messages — opt out of Lenis so wheel/touch scroll stays inside the panel */}
+        <div
+          ref={scrollRef}
+          data-lenis-prevent
+          className={
+            mode === 'text'
+              ? 'flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 py-4 space-y-3'
+              : 'hidden'
+          }
+        >
           {messages.map((message) => {
             const isUser = message.role === 'user';
             const isAdmin = message.role === 'admin';
             return (
               <div key={message.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${
+                  className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words backdrop-blur-md ${
                     isUser
-                      ? 'bg-gradient-to-br from-cyan-500/25 to-blue-600/25 border border-cyan-400/25 text-cyan-50'
+                      ? isLight
+                        ? 'bg-[#b4233a]/[0.085] border border-[#b4233a]/20 text-[#4d1520] shadow-[0_2px_12px_rgba(180,35,58,0.08)]'
+                        : 'bg-gradient-to-br from-rose-500/20 to-[#5c0f1c]/25 border border-rose-400/25 text-rose-50'
                       : isAdmin
-                        ? 'bg-amber-400/10 border border-amber-300/25 text-amber-50'
-                        : 'bg-white/[0.045] border border-white/10 text-slate-100'
+                        ? isLight
+                          ? 'bg-amber-50/80 border border-amber-600/20 text-amber-900'
+                          : 'bg-amber-400/10 border border-amber-300/25 text-amber-50'
+                        : isLight
+                          ? 'bg-white/65 border border-white/85 text-stone-800 shadow-[0_2px_12px_rgba(15,23,42,0.05)]'
+                          : 'bg-white/[0.045] border border-white/10 text-slate-100'
                   }`}
                 >
                   {!isUser && (
-                    <p className={`text-[9px] font-mono uppercase tracking-wider mb-1 ${isAdmin ? 'text-amber-300' : 'text-cyan-300/70'}`}>
+                    <p className={`text-[9px] font-mono uppercase tracking-wider mb-1 ${isAdmin ? (isLight ? 'text-amber-700' : 'text-amber-300') : surface.accentText}`}>
                       {isAdmin ? 'Sagar · live' : 'Jarvis'}
                     </p>
                   )}
                   {message.content}
                   {!!message.sources?.length && (
-                    <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Sources</p>
+                    <div className={`mt-2 pt-2 border-t space-y-1 ${surface.hairline}`}>
+                      <p className={`text-[9px] font-mono uppercase tracking-wider ${surface.faintText}`}>Sources</p>
                       {message.sources.slice(0, 4).map((source, index) => (
                         <a
                           key={`${source.url}-${index}`}
                           href={source.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block text-[10px] text-cyan-300/80 hover:text-cyan-200 truncate"
+                          className={`block text-[10px] truncate transition-colors ${
+                            isLight ? 'text-[#8e1b2d] hover:text-[#b4233a]' : 'text-rose-300/80 hover:text-rose-200'
+                          }`}
                         >
                           [{index + 1}] {source.title}
                         </a>
@@ -752,8 +1126,8 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
           {(sending || thinking) && (
             <div className="flex justify-start">
-              <div className="rounded-2xl px-3.5 py-2.5 bg-white/[0.045] border border-white/10 text-slate-300 flex items-center gap-2 text-[12px]">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-300" />
+              <div className={`rounded-2xl px-3.5 py-2.5 border flex items-center gap-2 text-[12px] ${isLight ? 'bg-white/60 border-white/80 text-stone-600' : 'bg-white/[0.045] border-white/10 text-slate-300'}`}>
+                <Loader2 className={`w-3.5 h-3.5 animate-spin ${isLight ? 'text-[#b4233a]' : 'text-rose-300'}`} />
                 Jarvis is thinking…
               </div>
             </div>
@@ -761,7 +1135,13 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
           {listening && (
             <div className="flex justify-end">
-              <div className="rounded-2xl px-3.5 py-2 text-[11px] font-mono bg-emerald-400/10 border border-emerald-400/25 text-emerald-200 flex items-center gap-2">
+              <div
+                className={`rounded-2xl px-3.5 py-2 text-[11px] font-mono border flex items-center gap-2 ${
+                  isLight
+                    ? 'bg-emerald-500/10 border-emerald-700/25 text-emerald-700'
+                    : 'bg-emerald-400/10 border-emerald-400/25 text-emerald-200'
+                }`}
+              >
                 <Radio className="w-3 h-3 animate-pulse" />
                 {interim || 'Listening…'}
               </div>
@@ -769,21 +1149,29 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-200">
+            <div
+              className={`rounded-xl border px-3 py-2 text-[11px] ${
+                isLight ? 'border-rose-700/25 bg-rose-500/10 text-rose-800' : 'border-rose-400/25 bg-rose-500/10 text-rose-200'
+              }`}
+            >
               {error}
             </div>
           )}
         </div>
 
         {/* Quick prompts */}
-        {messages.length <= 1 && (
+        {mode === 'text' && messages.length <= 1 && (
           <div className="px-4 pb-2 flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 onClick={() => void send(prompt)}
-                className="text-[10px] px-2.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-400/30 hover:text-cyan-200 transition-colors"
+                className={`text-[10px] px-2.5 py-1.5 rounded-full border backdrop-blur-md transition-colors ${
+                  isLight
+                    ? 'border-stone-900/10 bg-white/50 text-stone-600 hover:border-[#b4233a]/35 hover:text-[#8e1b2d]'
+                    : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-rose-400/30 hover:text-rose-200'
+                }`}
               >
                 {prompt}
               </button>
@@ -791,16 +1179,19 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
           </div>
         )}
 
-        {/* Composer */}
-        <div className="px-3 pb-3 pt-2 border-t border-white/10 bg-slate-950/60">
+        {/* Composer — text mode only; voice mode keeps a single caption */}
+        {mode === 'text' && (
+        <div className={`px-3 pb-3 pt-2 border-t ${surface.hairline} ${surface.footerBg}`}>
           <div className="flex items-center gap-2 mb-2">
             <button
               type="button"
               onClick={toggleLiveMode}
               className={`h-7 px-2.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 border transition-colors ${
                 liveMode
-                  ? 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
-                  : 'border-white/10 bg-white/5 text-slate-400 hover:text-slate-200'
+                  ? isLight
+                    ? 'border-emerald-700/30 bg-emerald-500/10 text-emerald-700'
+                    : 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
+                  : surface.chromeBtn
               }`}
             >
               <Sparkles className="w-3 h-3" />
@@ -813,12 +1204,16 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
                   stopListening();
                   stopSpeaking();
                 }}
-                className="h-7 px-2.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 border border-rose-400/30 bg-rose-500/10 text-rose-200"
+                className={`h-7 px-2.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5 border ${
+                  isLight
+                    ? 'border-rose-700/25 bg-rose-500/10 text-rose-800'
+                    : 'border-rose-400/30 bg-rose-500/10 text-rose-200'
+                }`}
               >
                 <Square className="w-3 h-3" /> Stop
               </button>
             )}
-            <span className="ml-auto text-[9px] font-mono text-slate-500">
+            <span className={`ml-auto text-[9px] font-mono ${surface.faintText}`}>
               {bridgeOnline ? 'admin bridge online' : 'ai only'}
             </span>
           </div>
@@ -829,16 +1224,18 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               onKeyDown={handleKeyDown}
               rows={1}
               placeholder="Ask JARVIS anything…"
-              className="flex-1 resize-none max-h-28 rounded-xl bg-[#070d16] border border-white/10 focus:border-cyan-400/40 focus:outline-none px-3 py-2 text-[13px] text-slate-100 placeholder:text-slate-500"
+              className={`flex-1 resize-none max-h-28 rounded-xl border focus:outline-none px-3 py-2 text-[13px] ${surface.input}`}
             />
             <button
               type="button"
-              onClick={() => (listening ? stopListening() : startListening())}
+              onClick={() => (listening ? stopVoice() : startVoice())}
               aria-label={listening ? 'Stop listening' : 'Speak'}
               className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors ${
                 listening
-                  ? 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
-                  : 'border-white/10 bg-white/5 text-slate-300 hover:text-white'
+                  ? isLight
+                    ? 'border-emerald-700/30 bg-emerald-500/10 text-emerald-700'
+                    : 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
+                  : surface.chromeBtn
               }`}
             >
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -848,12 +1245,131 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
               onClick={() => void send()}
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#c2263f] to-[#7d1226] text-white flex items-center justify-center shadow-lg shadow-rose-900/25 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </button>
           </div>
         </div>
+        )}
+
+        {/* Mode switch — always available, never scrolls the page */}
+        <div className={`flex items-center gap-2 border-t px-3 py-2.5 ${surface.hairline} ${surface.footerBg}`}>
+          <div className={`flex rounded-full border p-0.5 ${isLight ? 'border-stone-900/10 bg-white/45' : 'border-white/10 bg-white/5'}`}>
+            <button
+              type="button"
+              onClick={() => setMode('voice')}
+              className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold transition-colors ${
+                mode === 'voice'
+                  ? isLight
+                    ? 'bg-[#b4233a] text-white'
+                    : 'bg-rose-500/85 text-white'
+                  : surface.mutedText
+              }`}
+            >
+              <Mic className="w-3 h-3" /> Voice
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopVoice();
+                setMode('text');
+              }}
+              className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-[10px] font-semibold transition-colors ${
+                mode === 'text'
+                  ? isLight
+                    ? 'bg-[#b4233a] text-white'
+                    : 'bg-rose-500/85 text-white'
+                  : surface.mutedText
+              }`}
+            >
+              <MessageSquare className="w-3 h-3" /> Type
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={toggleLiveMode}
+            className={`flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold transition-colors ${
+              liveMode
+                ? isLight
+                  ? 'border-emerald-700/30 bg-emerald-500/10 text-emerald-700'
+                  : 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
+                : surface.chromeBtn
+            }`}
+          >
+            <Sparkles className="w-3 h-3" />
+            {liveMode ? 'Hands-free on' : 'Hands-free'}
+          </button>
+          <span className={`ml-auto text-[9px] font-mono uppercase tracking-wider ${surface.faintText}`}>
+            {sttEngine === 'browser' ? 'device mic' : 'whisper'}
+          </span>
+        </div>
+
+        {/* Session history — the transcript lives here, not in the voice view */}
+        {historyOpen && (
+          <div
+            className="absolute inset-0 z-30 flex flex-col"
+            style={{
+              background: isLight ? 'rgba(252,251,249,0.93)' : 'rgba(8,6,8,0.95)',
+              backdropFilter: 'blur(26px)',
+              WebkitBackdropFilter: 'blur(26px)',
+            }}
+          >
+            <div className={`flex items-center justify-between border-b px-4 py-3 ${surface.hairline}`}>
+              <div>
+                <p className={`text-[10px] font-mono uppercase tracking-[0.24em] ${surface.mutedText}`}>Session history</p>
+                <p className={`mt-0.5 text-[10px] ${surface.faintText}`}>{transcriptTurns.length} turns · this session</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close history"
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${surface.chromeBtn}`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div data-lenis-prevent className="flex-1 min-h-0 space-y-2 overflow-y-auto overscroll-contain px-4 py-3">
+              {transcriptTurns.length === 0 && (
+                <p className={`text-[12px] ${surface.mutedText}`}>Nothing yet. Start talking and the transcript lands here.</p>
+              )}
+              {transcriptTurns.map((turn) => (
+                <div
+                  key={turn.id}
+                  className={`rounded-xl border px-3 py-2 ${
+                    turn.role === 'user'
+                      ? isLight
+                        ? 'border-[#b4233a]/15 bg-[#b4233a]/[0.06]'
+                        : 'border-rose-400/15 bg-rose-400/[0.07]'
+                      : isLight
+                        ? 'border-white/80 bg-white/60'
+                        : 'border-white/10 bg-white/[0.04]'
+                  }`}
+                >
+                  <p
+                    className={`text-[9px] font-mono uppercase tracking-wider ${
+                      turn.role === 'user' ? surface.accentText : turn.role === 'admin' ? (isLight ? 'text-amber-700' : 'text-amber-300') : surface.faintText
+                    }`}
+                  >
+                    {turn.role === 'user' ? 'You' : turn.role === 'admin' ? 'Sagar · live' : 'Jarvis'}
+                  </p>
+                  <p className={`mt-0.5 line-clamp-4 text-[12px] leading-relaxed ${isLight ? 'text-stone-700' : 'text-slate-300'}`}>
+                    {turn.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className={`border-t px-3 py-3 ${surface.hairline}`}>
+              <button
+                type="button"
+                onClick={startNewSession}
+                className="h-9 w-full rounded-xl bg-gradient-to-tr from-[#c2263f] to-[#7d1226] text-[11px] font-semibold text-white shadow-lg shadow-rose-900/25"
+              >
+                Start a new session
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
