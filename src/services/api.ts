@@ -875,6 +875,29 @@ class ApiService {
     });
   }
 
+  // Public Portfolio Assistant (JARVIS) — uses the same request() fallback chain
+  // so on production it hits the configured Render backend (VITE_API_URL or
+  // RENDER_BACKEND_URL), and on localhost it uses the Vite proxy.
+  async askAssistant(payload: {
+    message: string;
+    sessionKey?: string;
+    languageCode: string;
+    languageName: string;
+  }): Promise<{
+    sessionKey: string;
+    reply: string;
+    provider: string;
+    model: string;
+    intent: string;
+    grounded: boolean;
+    sources: Array<{ title: string; url: string; snippet?: string }>;
+  }> {
+    return this.request('/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
   // Sarvam AI Multilingual Suite (Text-to-Text, TTS, STT, Speech-to-Speech)
   async getSarvamStatus(): Promise<{
     isConfigured: boolean;

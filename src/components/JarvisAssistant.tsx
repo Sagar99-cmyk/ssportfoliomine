@@ -643,21 +643,15 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
       try {
         const language = LANGUAGE_OPTIONS.find((option) => option.code === languageCode) || LANGUAGE_OPTIONS[0];
-        const res = await fetch(`${base}/assistant/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: text,
-            sessionKey: sessionKey || undefined,
-            languageCode,
-            languageName: language.name,
-          }),
+        const data = await api.askAssistant({
+          message: text,
+          sessionKey: sessionKey || undefined,
+          languageCode,
+          languageName: language.name,
         });
-        const json = await res.json();
-        if (!res.ok || json?.success === false) {
-          throw new Error(json?.error || 'The assistant is unavailable right now.');
+        if (!data || !data.reply) {
+          throw new Error('The assistant is unavailable right now.');
         }
-        const data = json.data || {};
         if (typeof data.sessionKey === 'string' && data.sessionKey && data.sessionKey !== sessionKey) {
           setSessionKey(data.sessionKey);
           writeStored(SESSION_STORAGE_KEY, data.sessionKey);
