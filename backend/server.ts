@@ -54,7 +54,13 @@ async function generateAiChatResponse(userMessage: string, languageCode = 'en-IN
     return { ...aiResponseCache.get(normalizedKey)!, fromCache: true };
   }
 
-  const profile = await profileService.getProfile();
+  let profile = null;
+  try {
+    profile = await profileService.getProfile();
+  } catch (profileErr) {
+    console.warn('[Assistant profile fetch fallback]:', profileErr?.message || profileErr);
+    profile = FALLBACK_PROFILE;
+  }
   const systemPrompt = `You are the AI Portfolio Assistant for Sagar Singh, a dedicated BCA graduate from Presidency College, Bengaluru (Class of 2026).
 Your goal is to answer recruiters, tech leads, hiring managers, and visitors professionally, accurately, and enthusiastically.
 
