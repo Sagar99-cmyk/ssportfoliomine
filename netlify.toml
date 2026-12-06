@@ -6,12 +6,21 @@
   VITE_API_URL = "https://ssportfoliomine.onrender.com"
   VITE_IS_ADMIN = "true"
 
+# Proxy all API routes to Render backend (includes /api/admin/ai/* for admin chatbot)
 [[redirects]]
   from = "/api/*"
   to = "https://ssportfoliomine.onrender.com/api/:splat"
   status = 200
   force = true
 
+# Proxy assistant routes to Render backend (user chatbot endpoints)
+[[redirects]]
+  from = "/assistant/*"
+  to = "https://ssportfoliomine.onrender.com/api/assistant/:splat"
+  status = 200
+  force = true
+
+# SPA fallback for client-side routing
 [[redirects]]
   from = "/*"
   to = "/index.html"
