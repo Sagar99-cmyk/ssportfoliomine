@@ -334,6 +334,8 @@ const PortfolioContent: React.FC = () => {
 
   // Embedded user-side JARVIS: grounded portfolio answers, general knowledge
   // with Wikipedia sources, multi-voice speech and a live bridge to the admin.
+  const isLight = theme === 'light';
+
   const assistant = (
     <>
       <button
@@ -341,53 +343,65 @@ const PortfolioContent: React.FC = () => {
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className="fixed bottom-5 right-5 z-40 w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl shadow-black/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative overflow-hidden"
+        className={`fixed bottom-5 right-5 z-40 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative overflow-hidden ${
+          isLight
+            ? 'bg-stone-900/90 backdrop-blur-md border border-stone-700 shadow-2xl shadow-black/60'
+            : 'bg-white/15 backdrop-blur-md border border-white/25 shadow-2xl shadow-black/40'
+        }`}
       >
         {/* ambient glow ring */}
         <span
-          className="absolute inset-0 rounded-full border border-white/10 group-hover:border-rose-400/60 transition-colors duration-300"
+          className={`absolute inset-0 rounded-full border transition-colors duration-300 ${
+            isLight ? 'border-stone-600/40 group-hover:border-rose-400/60' : 'border-white/10 group-hover:border-rose-400/60'
+          }`}
         />
         {/* shimmer sweep on hover */}
         <span
           className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           style={{
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)',
+            background: `linear-gradient(90deg, transparent, ${isLight ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.35)'}, transparent)`,
           }}
         />
         {/* robot chatbot icon */}
         <svg
-          className="w-8 h-8 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.6)] group-hover:animate-ping"
+          className={`w-8 h-8 group-hover:animate-ping transition-all duration-300 ${
+            isLight ? 'drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]' : 'drop-shadow-[0_0_12px_rgba(255,255,255,0.6)]'
+          }`}
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* robot head */}
-          <rect x="6" y="3" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#CBD5E1" strokeWidth="1"/>
+          <rect
+            x="6" y="3" width="12" height="8" rx="2"
+            fill={isLight ? '#E2E8F0' : '#E2E8F0'}
+            stroke={isLight ? '#94A3B8' : '#CBD5E1'} strokeWidth="1"
+          />
           {/* face screen */}
-          <rect x="7.5" y="5" width="9" height="5" rx="1" fill="#0F172A"/>
+          <rect x="7.5" y="5" width="9" height="5" rx="1" fill={isLight ? '#334155' : '#0F172A'}/>
           {/* eyes */}
           <circle cx="10" cy="7.5" r="0.8" fill="#38BDF8"/>
           <circle cx="14" cy="7.5" r="0.8" fill="#38BDF8"/>
           {/* antennae */}
-          <line x1="9" y1="3" x2="9" y2="1" stroke="#94A3B8" strokeWidth="0.8"/>
-          <line x1="15" y1="3" x2="15" y2="1" stroke="#94A3B8" strokeWidth="0.8"/>
+          <line x1="9" y1="3" x2="9" y2="1" stroke={isLight ? '#64748B' : '#94A3B8'} strokeWidth="0.8"/>
+          <line x1="15" y1="3" x2="15" y2="1" stroke={isLight ? '#64748B' : '#94A3B8'} strokeWidth="0.8"/>
           {/* body */}
-          <rect x="7" y="12" width="10" height="7" rx="1.5" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1"/>
+          <rect x="7" y="12" width="10" height="7" rx="1.5" fill={isLight ? '#F8FAFC' : '#F1F5F9'} stroke={isLight ? '#94A3B8' : '#CBD5E1'} strokeWidth="1"/>
           {/* chest circle */}
-          <circle cx="12" cy="14.5" r="1.2" fill="#E2E8F0" stroke="#CBD5E1" strokeWidth="0.8"/>
+          <circle cx="12" cy="14.5" r="1.2" fill={isLight ? '#E2E8F0' : '#E2E8F0'} stroke={isLight ? '#94A3B8' : '#CBD5E1'} strokeWidth="0.8"/>
           {/* wheels */}
-          <circle cx="9" cy="20" r="2.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1"/>
-          <circle cx="15" cy="20" r="2.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1"/>
+          <circle cx="9" cy="20" r="2.5" fill={isLight ? '#FFFFFF' : '#F8FAFC'} stroke={isLight ? '#94A3B8' : '#CBD5E1'} strokeWidth="1"/>
+          <circle cx="15" cy="20" r="2.5" fill={isLight ? '#FFFFFF' : '#F8FAFC'} stroke={isLight ? '#94A3B8' : '#CBD5E1'} strokeWidth="1"/>
           <circle cx="9" cy="20" r="1" fill="#38BDF8"/>
           <circle cx="15" cy="20" r="1" fill="#38BDF8"/>
           {/* arms */}
-          <path d="M7 15 L5 16 L5 18" stroke="#94A3B8" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
-          <path d="M17 15 L19 16 L19 18" stroke="#94A3B8" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+          <path d="M7 15 L5 16 L5 18" stroke={isLight ? '#64748B' : '#94A3B8'} strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+          <path d="M17 15 L19 16 L19 18" stroke={isLight ? '#64748B' : '#94A3B8'} strokeWidth="1.2" fill="none" strokeLinecap="round"/>
           {/* speech bubble */}
           <path d="M4 7 L7 7 L7 4 C7 3 9 3 10 4 L10 7 L12 7 L12 10" fill="#38BDF8" opacity="0.9"/>
-          <rect x="5.5" y="5" width="2" height="0.5" fill="white" rx="0.25"/>
-          <rect x="5.5" y="6" width="2" height="0.5" fill="white" rx="0.25"/>
-          <rect x="5.5" y="7" width="2" height="0.5" fill="white" rx="0.25"/>
+          <rect x="5.5" y="5" width="2" height="0.5" fill={isLight ? '#FFFFFF' : 'white'} rx="0.25"/>
+          <rect x="5.5" y="6" width="2" height="0.5" fill={isLight ? '#FFFFFF' : 'white'} rx="0.25"/>
+          <rect x="5.5" y="7" width="2" height="0.5" fill={isLight ? '#FFFFFF' : 'white'} rx="0.25"/>
         </svg>
       </button>
       <JarvisAssistant isOpen={aiOpen} onClose={() => setAiOpen(false)} />
