@@ -2,16 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import type { Theme } from '../../context/ThemeContext';
 
 /**
- * Simple image-based backgrounds for dark and light modes with subtle motion.
+ * Premium image-based backgrounds for dark and light modes.
  *
  * Replaces the previous Three.js 5-layer parallax engine with lightweight CSS
- * background images plus a slow CSS drift so the page still feels alive without
- * the heavy WebGL runtime.
+ * background images plus subtle drift motion and depth overlays for a high-end
+ * portfolio feel without the WebGL runtime cost.
  *
- * Dark mode  → carbon texture with slow diagonal drift
- * Light mode → clean light Figma-style SVG with slow opposite drift
+ * Dark mode  → luxury carbon texture with crimson vignette overlay
+ * Light mode → clean Figma-style SVG with soft pearl gradient overlay
  */
-const DARK_BG = '/admin-carbon-bg.jpg';
+const DARK_BG = '/admin-luxury-bg.jpg';
 const LIGHT_BG = '/light-figma-bg.svg';
 
 interface CinematicParallaxProps {
@@ -38,12 +38,12 @@ const styles: Record<string, React.CSSProperties> = {
 const keyframes = `
   @keyframes darkBgDrift {
     0%   { background-position: 0% 0%; }
-    50%  { background-position: 15% 10%; }
+    50%  { background-position: 12% 8%; }
     100% { background-position: 0% 0%; }
   }
   @keyframes lightBgDrift {
     0%   { background-position: 100% 100%; }
-    50%  { background-position: 85% 90%; }
+    50%  { background-position: 88% 92%; }
     100% { background-position: 100% 100%; }
   }
 `;
@@ -79,8 +79,8 @@ export const CinematicParallax: React.FC<CinematicParallaxProps> = ({
         ...(theme === 'light' ? styles.light : styles.dark),
         background:
           theme === 'light'
-            ? `linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%), url(${LIGHT_BG})`
-            : `linear-gradient(135deg, #0b0c10 0%, #1a1a2e 100%), url(${DARK_BG})`,
+            ? `linear-gradient(135deg, rgba(248,250,252,0.92) 0%, rgba(241,245,249,0.92) 100%), url(${LIGHT_BG})`
+            : `linear-gradient(135deg, rgba(11,12,16,0.90) 0%, rgba(26,26,46,0.92) 60%, rgba(11,12,16,0.96) 100%), radial-gradient(ellipse 60% 40% at 50% 30%, rgba(163,18,40,0.18) 0%, transparent 55%), url(${DARK_BG})`,
       }}
     />
   );
