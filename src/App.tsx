@@ -343,7 +343,7 @@ const PortfolioContent: React.FC = () => {
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className="fixed bottom-5 left-5 z-50 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative"
+        className="fixed bottom-6 left-6 z-[9999] w-18 h-18 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative pointer-events-auto"
         style={{
           background: 'transparent',
           border: 'none',
@@ -354,26 +354,26 @@ const PortfolioContent: React.FC = () => {
       >
         {/* subtle backdrop behind just the icon so it always pops */}
         <span
-          className="absolute inset-0 rounded-full flex items-center justify-center"
+          className="absolute inset-0 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-110"
           style={{
             background: isLight
-              ? 'radial-gradient(circle at 50% 50%, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.04) 70%)'
-              : 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 70%)',
+              ? 'radial-gradient(circle at 50% 50%, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.05) 70%)'
+              : 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 70%)',
             border: isLight
-              ? '1px solid rgba(15,23,42,0.08)'
-              : '1px solid rgba(255,255,255,0.12)',
+              ? '1px solid rgba(15,23,42,0.10)'
+              : '1px solid rgba(255,255,255,0.15)',
           }}
         />
         {/* shimmer sweep on hover */}
         <span
           className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           style={{
-            background: `linear-gradient(90deg, transparent, ${isLight ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.25)'}, transparent)`,
+            background: `linear-gradient(90deg, transparent, ${isLight ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.30)'}, transparent)`,
           }}
         />
-        {/* robot chatbot icon — bold, high contrast */}
+        {/* robot chatbot icon — bold, high contrast, always visible */}
         <svg
-          className="w-9 h-9 text-white drop-shadow-[0_0_16px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-all duration-300"
+          className="w-10 h-10 text-white drop-shadow-[0_0_20px_rgba(0,0,0,0.6)] group-hover:scale-105 transition-all duration-300"
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
