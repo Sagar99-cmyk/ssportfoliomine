@@ -207,15 +207,10 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
     if (existing) {
       setSessionKey(existing);
     }
-    fetch(`${base}/assistant/session`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionKey: existing || undefined }),
-    })
-      .then((res) => res.json())
+    api.createAssistantSession(existing || undefined)
       .then((json) => {
         if (!active) return;
-        const key = json?.data?.sessionKey;
+        const key = json?.sessionKey;
         if (typeof key === 'string' && key) {
           setSessionKey(key);
           writeStored(SESSION_STORAGE_KEY, key);
@@ -234,7 +229,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
     return () => {
       active = false;
     };
-  }, [base]);
+  }, []);
 
   useEffect(() => {
     if (!sessionKey) return;
@@ -272,14 +267,13 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
   }, [base, sessionKey]);
 
   useEffect(() => {
-    fetch(`${base}/assistant/voices`)
-      .then((res) => res.json())
+    api.getAssistantVoices()
       .then((json) => {
-        const list = json?.data?.voices;
+        const list = json?.voices;
         if (Array.isArray(list) && list.length) setVoices(list);
       })
       .catch(() => undefined);
-  }, [base]);
+  }, []);
 
   useEffect(() => {
     writeStored(VOICE_STORAGE_KEY, voiceId);
@@ -393,15 +387,9 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
         return;
       }
 
-      fetch(`${base}/assistant/tts`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voiceId: selectedVoice.id, languageCode }),
-      })
-        .then((res) => res.json())
-        .then(async (json) => {
+      api.assistantTts({ text, voiceId: selectedVoice.id, languageCode })
+        .then(async (data) => {
           if (token !== abortSpeechRef.current) return;
-          const data = json?.data;
           if (!data?.audioBase64 || data.engine === 'browser') {
             startBrowser();
             return;
@@ -444,7 +432,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
         })
         .catch(startBrowser);
     },
-    [base, languageCode, muted, selectedVoice, speakWithBrowser, stopEnergy, stopSpeaking]
+    [languageCode, muted, selectedVoice, speakWithBrowser, stopEnergy, stopSpeaking]
   );
 
   useEffect(() => {
@@ -519,18 +507,17 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
   useEffect(() => {
     if (!isOpen) return undefined;
     let active = true;
-    fetch(`${base}/assistant/transcribe`)
-      .then((res) => res.json())
+    api.getAssistantSttEngine()
       .then((json) => {
         if (!active) return;
-        const engine = json?.data?.engine;
+        const engine = json?.engine;
         setSttEngine(engine === 'faster-whisper' || engine === 'openai-whisper' ? engine : 'browser');
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [base, isOpen]);
+  }, [isOpen]);
 
   const transcribeClip = useCallback(
     async (clip: Blob) => {

@@ -343,7 +343,7 @@ const PortfolioContent: React.FC = () => {
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className="fixed bottom-5 right-5 z-50 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative"
+        className="fixed bottom-5 left-5 z-50 w-16 h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative"
         style={{
           background: 'transparent',
           border: 'none',

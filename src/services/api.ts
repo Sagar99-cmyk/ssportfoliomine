@@ -898,6 +898,48 @@ class ApiService {
     });
   }
 
+  async createAssistantSession(sessionKey?: string): Promise<{ sessionKey: string }> {
+    return this.request('/assistant/session', {
+      method: 'POST',
+      body: JSON.stringify({ sessionKey }),
+    });
+  }
+
+  async getAssistantVoices(): Promise<{ voices: Array<{ id: string; label: string; engine: string; character: string; gender: string; available: boolean }> }> {
+    return this.request('/assistant/voices', { method: 'GET' });
+  }
+
+  async assistantTts(payload: {
+    text: string;
+    languageCode: string;
+    voiceId: string;
+    speakingRate?: number;
+  }): Promise<{
+    engine: string;
+    voiceId: string;
+    audioBase64: string | null;
+    mimeType: string | null;
+  }> {
+    return this.request('/assistant/tts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async assistantStt(audioBase64: string, languageCode: string): Promise<{
+    transcript: string;
+    languageCode: string;
+  }> {
+    return this.request('/assistant/transcribe', {
+      method: 'POST',
+      body: JSON.stringify({ audio: audioBase64, languageCode }),
+    });
+  }
+
+  async getAssistantSttEngine(): Promise<{ engine: string }> {
+    return this.request('/assistant/transcribe', { method: 'GET' });
+  }
+
   // Sarvam AI Multilingual Suite (Text-to-Text, TTS, STT, Speech-to-Speech)
   async getSarvamStatus(): Promise<{
     isConfigured: boolean;
