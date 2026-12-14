@@ -137,7 +137,7 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
     const material = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
       uniforms: {
         uTime: { value: 0 },
         uVoice: { value: 0 },
@@ -145,6 +145,7 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
         uPixelRatio: { value: dpr },
         uTint: { value: new THREE.Color(STATE_TINT.idle) },
         uTintMix: { value: 0.04 },
+        uIsLight: { value: isDark ? 0.0 : 1.0 },
       },
       vertexShader: /* glsl */ `
         attribute vec3 aRandomDir;
@@ -183,6 +184,7 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
         varying float vHue;
         uniform vec3 uTint;
         uniform float uTintMix;
+        uniform float uIsLight;
 
         vec3 hsl2rgb(float h) {
           vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
@@ -194,19 +196,56 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
           if (dist > 0.5) discard;
 
           float alpha = pow(1.0 - dist * 2.0, 1.85);
-          vec3 pureWhite = vec3(1.0, 1.0, 1.0);
-          vec3 discoRgb = mix(pureWhite, hsl2rgb(vHue), 0.72);
+          vec3 baseCol = uIsLight > 0.5 ? vec3(0.28, 0.12, 0.16) : vec3(1.0, 1.0, 1.0);
+          vec3 discoRgb = mix(baseCol, hsl2rgb(vHue) * (uIsLight > 0.5 ? 0.72 : 1.0), 0.68);
           float sparkleMix = clamp(0.24 + vActivity * 0.6 + vFresnel * 0.22, 0.0, 0.92);
-          vec3 col = mix(pureWhite, discoRgb, sparkleMix);
+          vec3 col = mix(baseCol, discoRgb, sparkleMix);
           col = mix(col, uTint, uTintMix * (0.35 + vActivity * 0.65));
 
-          gl_FragColor = vec4(col, alpha * (0.56 + vFresnel * 0.42));
+          gl_FragColor = vec4(col, alpha * (uIsLight > 0.5 ? 0.78 : 0.56 + vFresnel * 0.42));
         }
       `,
     });
 
     const sphere = new THREE.Points(geometry, material);
     scene.add(sphere);
+
+    // Inner glowing 3D core
+    const coreGeo = new THREE.IcosahedronGeometry(0.76, 2);
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: STATE_TINT.idle,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    scene.add(coreMesh);
+
+    // Dual orbital energy rings
+    const ringGeo1 = new THREE.TorusGeometry(1.58, 0.012, 12, 96);
+    const ringMat1 = new THREE.MeshBasicMaterial({
+      color: STATE_TINT.idle,
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending,
+    });
+    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+    ring1.rotation.x = Math.PI * 0.36;
+    ring1.rotation.y = Math.PI * 0.14;
+    scene.add(ring1);
+
+    const ringGeo2 = new THREE.TorusGeometry(1.78, 0.008, 12, 96);
+    const ringMat2 = new THREE.MeshBasicMaterial({
+      color: STATE_TINT.idle,
+      transparent: true,
+      opacity: 0.14,
+      blending: THREE.AdditiveBlending,
+    });
+    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+    ring2.rotation.x = -Math.PI * 0.28;
+    ring2.rotation.z = Math.PI * 0.22;
+    scene.add(ring2);
 
     const resizeObserver = new ResizeObserver(() => {
       if (!renderer) return;
@@ -273,6 +312,25 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
       material.uniforms.uTintMix.value = smoothTintMix;
 
       sphere.rotation.y += dt * (reducedMotionRef.current ? 0.02 : 0.055 + smoothVoice * 0.2);
+
+      const coreScale = 0.9 + smoothVoice * 0.36 + burstRef.current * 0.18;
+      coreMesh.scale.setScalar(coreScale);
+      coreMesh.rotation.y -= dt * (0.22 + smoothVoice * 0.55);
+      coreMesh.rotation.x += dt * (0.12 + smoothVoice * 0.25);
+      coreMat.color.copy(tint);
+      coreMat.opacity = 0.12 + smoothVoice * 0.28;
+
+      const ringSpeed = reducedMotionRef.current ? 0.05 : 0.28 + smoothVoice * 0.75;
+      ring1.rotation.z += dt * ringSpeed;
+      ring1.scale.setScalar(1 + smoothVoice * 0.08);
+      ringMat1.color.copy(tint);
+      ringMat1.opacity = 0.16 + smoothVoice * 0.32;
+
+      ring2.rotation.z -= dt * ringSpeed * 0.7;
+      ring2.scale.setScalar(1 + smoothVoice * 0.12);
+      ringMat2.color.copy(tint);
+      ringMat2.opacity = 0.1 + smoothVoice * 0.22;
+
       controls.autoRotate = !reducedMotionRef.current;
       controls.update();
       renderer!.render(scene, camera);
@@ -287,6 +345,12 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
       controls.dispose();
       geometry.dispose();
       material.dispose();
+      coreGeo.dispose();
+      coreMat.dispose();
+      ringGeo1.dispose();
+      ringMat1.dispose();
+      ringGeo2.dispose();
+      ringMat2.dispose();
       renderer?.dispose();
     };
   }, [isDark]);

@@ -21,6 +21,7 @@ import { Project } from '../types';
 import { getTechLogo, hasTechLogo } from './TechLogos';
 import { resolveImageUrl } from '../services/api';
 import { getRelatedProjectImage } from '../utils/projectImages';
+import { lockPageScroll } from '../services/scrollLock';
 
 interface CaseStudyModalProps {
   project: Project | null;
@@ -32,15 +33,14 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
 
   useEffect(() => {
     if (!project) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockPageScroll();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [project, onClose]);
@@ -98,14 +98,17 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-5 sm:p-8 space-y-8 overflow-y-auto leading-relaxed text-sm">
+        <div
+          data-lenis-prevent
+          className="flex-1 min-h-0 p-5 sm:p-8 space-y-8 overflow-y-auto overscroll-contain touch-pan-y leading-relaxed text-sm"
+        >
 
           {/* Visual Project Banner */}
-          <div className="relative w-full h-48 sm:h-64 rounded-2xl overflow-hidden border border-white/10 bg-stone-900 shadow-lg">
+          <div className="relative w-full h-52 sm:h-72 rounded-2xl overflow-hidden border border-white/10 bg-stone-950/60 shadow-lg flex items-center justify-center">
             <img
               src={projectCover}
               alt={project.title}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-contain object-center"
               onError={(e) => {
                 const img = e.target as HTMLImageElement;
                 if (img.dataset.fallbackApplied) return;
@@ -113,17 +116,6 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ project, onClose
                 img.src = relatedFallback;
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent pointer-events-none" />
-            <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-[4px] text-stone-200 border border-white/10">
-                {project.category}
-              </span>
-              {project.dateCreated && (
-                <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-[4px] text-stone-400 border border-white/10">
-                  {project.dateCreated}
-                </span>
-              )}
-            </div>
           </div>
           
           {/* Quick Action Banner: Tech Stack & Live Links */}

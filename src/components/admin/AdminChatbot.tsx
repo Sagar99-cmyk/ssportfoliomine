@@ -1212,25 +1212,40 @@ ACTION PROTOCOL (include at the end when user asks to add, update, delete, or op
           isDark={chatIsDark}
         />
 
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-end pb-3">
           <span
-            className={`mt-24 sm:mt-28 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold uppercase tracking-wider border backdrop-blur-md ${
+            className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide border backdrop-blur-md flex items-center gap-2 shadow-sm ${
               chatIsDark
-                ? 'bg-black/35 text-slate-200 border-white/10'
-                : 'bg-white/70 text-slate-700 border-slate-200'
+                ? 'bg-black/50 text-slate-100 border-white/15'
+                : 'bg-white/80 text-slate-800 border-slate-200/80'
             }`}
           >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isListening
+                  ? 'bg-emerald-400 animate-pulse'
+                  : isThinking
+                    ? 'bg-violet-400 animate-pulse'
+                    : isSpeaking
+                      ? 'bg-cyan-400 animate-ping'
+                      : orbState === 'interrupted'
+                        ? 'bg-rose-400'
+                        : liveVoiceMode
+                          ? 'bg-emerald-400'
+                          : 'bg-slate-400'
+              }`}
+            />
             {isListening
               ? interimTranscript || 'Listening… speak naturally'
               : isThinking
                 ? 'Thinking…'
                 : isSpeaking
-                  ? 'Speaking'
+                  ? 'Speaking…'
                   : orbState === 'interrupted'
                     ? 'Interrupted'
                     : liveVoiceMode
-                      ? 'Live voice ready'
-                      : 'Tap the mic or type below'}
+                      ? 'Live Voice Ready'
+                      : 'Tap Mic or Type Below'}
           </span>
         </div>
 
@@ -1441,71 +1456,23 @@ ACTION PROTOCOL (include at the end when user asks to add, update, delete, or op
         </div>
       )}
 
-      {/* Live Voice Row */}
-      <div className={`px-3 pt-1.5 pb-1 flex items-center justify-between gap-2 shrink-0`}>
-        <button
-          type="button"
-          onClick={toggleLiveVoiceMode}
-          className={`h-7 px-2.5 rounded-lg text-[10px] font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
-            liveVoiceMode
-              ? 'bg-emerald-500 text-white border-emerald-400 shadow-md shadow-emerald-500/25'
-              : chatIsDark
-                ? 'bg-white/5 text-cyan-200 border-cyan-400/25 hover:bg-cyan-500/15'
-                : 'bg-cyan-50 text-cyan-700 border-cyan-300 hover:bg-cyan-100'
-          }`}
-          title="Hands-free continuous conversation"
-        >
-          <Headphones className="w-3.5 h-3.5" />
-          {liveVoiceMode ? 'Live Voice ON' : 'Live Voice'}
-        </button>
-
-        <div className="flex items-center gap-1.5">
+      {/* Diagnostics Row */}
+      {settings.showDiagnostics && (
+        <div className="px-3 pt-1.5 pb-1 flex items-center justify-end gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              const next = !settings.autoSpeak;
-              updateSettings({ autoSpeak: next });
-              if (!next) stopSpeaking();
-            }}
-            className={`h-7 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1 transition-colors cursor-pointer ${
-              settings.autoSpeak
-                ? chatIsDark
-                  ? 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
-                  : 'bg-cyan-50 text-cyan-700 border-cyan-300'
-                : chatIsDark
-                  ? 'bg-white/5 text-slate-400 border-white/10'
-                  : 'bg-slate-100 text-slate-500 border-slate-200'
+            onClick={() => setProviders(resetAllProviderStates())}
+            className={`h-7 w-7 rounded-lg grid place-items-center border cursor-pointer ${
+              chatIsDark
+                ? 'bg-white/5 text-slate-300 border-white/10'
+                : 'bg-slate-100 text-slate-600 border-slate-200'
             }`}
-            title={settings.autoSpeak ? 'Mute automatic voice replies' : 'Enable automatic voice replies'}
+            title="Reset provider quotas"
           >
-            {settings.autoSpeak ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-            {settings.autoSpeak ? 'Voice on' : 'Voice off'}
+            <RefreshCw className="w-3.5 h-3.5" />
           </button>
-          {isSpeaking && (
-            <button
-              type="button"
-              onClick={() => stopSpeaking()}
-              className="h-7 px-2 rounded-lg text-[10px] font-semibold border bg-rose-500/15 text-rose-300 border-rose-500/30 flex items-center gap-1 cursor-pointer"
-            >
-              <Square className="w-3 h-3 fill-current" /> Stop
-            </button>
-          )}
-          {settings.showDiagnostics && (
-            <button
-              type="button"
-              onClick={() => setProviders(resetAllProviderStates())}
-              className={`h-7 w-7 rounded-lg grid place-items-center border cursor-pointer ${
-                chatIsDark
-                  ? 'bg-white/5 text-slate-300 border-white/10'
-                  : 'bg-slate-100 text-slate-600 border-slate-200'
-              }`}
-              title="Reset provider quotas"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
-      </div>
+      )}
 
       {/* Input Bar */}
       <div

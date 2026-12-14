@@ -18,21 +18,21 @@ const BAR_COUNT = 27;
 const THEME = {
   dark: {
     shell: 'border-white/10',
-    shellBg: 'linear-gradient(160deg, rgba(24,12,16,0.72) 0%, rgba(9,6,8,0.58) 100%)',
-    ring: 'rgba(255,138,153,0.28)',
-    halo: 'rgba(198,38,63,0.30)',
-    bar: 'linear-gradient(180deg, #ff8b9b 0%, #c2263f 100%)',
-    caption: 'text-[#ffb3bf]',
+    shellBg: 'linear-gradient(160deg, rgba(13,16,26,0.90) 0%, rgba(9,11,18,0.85) 100%)',
+    ring: 'rgba(56,189,248,0.28)',
+    halo: 'rgba(56,189,248,0.22)',
+    bar: 'linear-gradient(180deg, #38bdf8 0%, #6366f1 100%)',
+    caption: 'text-cyan-200',
     hairline: 'rgba(255,255,255,0.08)',
   },
   light: {
-    shell: 'border-white/70',
-    shellBg: 'linear-gradient(160deg, rgba(255,255,255,0.72) 0%, rgba(244,242,239,0.5) 100%)',
-    ring: 'rgba(122,130,140,0.24)',
-    halo: 'rgba(180,35,58,0.18)',
+    shell: 'border-[#E6DDD0]',
+    shellBg: 'linear-gradient(160deg, rgba(252,249,244,0.94) 0%, rgba(246,240,231,0.88) 100%)',
+    ring: 'rgba(180,35,58,0.20)',
+    halo: 'rgba(180,35,58,0.16)',
     bar: 'linear-gradient(180deg, #d2566b 0%, #b4233a 100%)',
     caption: 'text-[#8e1b2d]',
-    hairline: 'rgba(15,23,42,0.08)',
+    hairline: 'rgba(120,100,80,0.12)',
   },
 } as const;
 

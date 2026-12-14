@@ -276,6 +276,21 @@ class MultiTrackAudioEngine {
 
 export const globalAudioEngine = new MultiTrackAudioEngine();
 
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const stopWhenLeaving = () => {
+    if (document.hidden && !globalAudioEngine.getIsMuted()) {
+      globalAudioEngine.setMuted(true);
+    }
+  };
+  document.addEventListener('visibilitychange', stopWhenLeaving);
+  window.addEventListener('pagehide', () => {
+    if (!globalAudioEngine.getIsMuted()) globalAudioEngine.setMuted(true);
+  });
+  window.addEventListener('blur', () => {
+    if (!globalAudioEngine.getIsMuted()) globalAudioEngine.setMuted(true);
+  });
+}
+
 /**
  * Interactive Icon-Only Music Control Button:
  * - Starts muted by default on initial load

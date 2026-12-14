@@ -336,14 +336,15 @@ const PortfolioContent: React.FC = () => {
   // with Wikipedia sources, multi-voice speech and a live bridge to the admin.
   const isLight = theme === 'light';
 
-  const assistant = (
+  const assistant = hasEntered ? (
     <>
+      {!aiOpen && (
       <button
         type="button"
         onClick={() => setAiOpen(true)}
         aria-label="Open JARVIS assistant"
         title="Ask JARVIS"
-        className="fixed bottom-6 left-6 z-[9999] w-18 h-18 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group relative pointer-events-auto"
+        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-[9999] w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-opacity duration-200 hover:opacity-90 group pointer-events-auto"
         style={{
           background: 'transparent',
           border: 'none',
@@ -371,48 +372,17 @@ const PortfolioContent: React.FC = () => {
             background: `linear-gradient(90deg, transparent, ${isLight ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.30)'}, transparent)`,
           }}
         />
-        {/* robot chatbot icon — bold, high contrast, always visible */}
-        <svg
-          className="w-10 h-10 text-white drop-shadow-[0_0_20px_rgba(0,0,0,0.6)] group-hover:scale-105 transition-all duration-300"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* robot head */}
-          <rect x="5" y="2" width="14" height="9" rx="2.5" fill="#1E293B" stroke="#334155" strokeWidth="1.2"/>
-          {/* face screen */}
-          <rect x="6.5" y="4" width="11" height="5" rx="1.5" fill="#0F172A"/>
-          {/* eyes - bright blue */}
-          <circle cx="9.5" cy="6.5" r="1.1" fill="#38BDF8"/>
-          <circle cx="14.5" cy="6.5" r="1.1" fill="#38BDF8"/>
-          {/* eye highlights */}
-          <circle cx="9.9" cy="6.1" r="0.3" fill="#FFFFFF"/>
-          <circle cx="14.9" cy="6.1" r="0.3" fill="#FFFFFF"/>
-          {/* antennae */}
-          <line x1="9" y1="2" x2="9" y2="0.5" stroke="#64748B" strokeWidth="1"/>
-          <line x1="15" y1="2" x2="15" y2="0.5" stroke="#64748B" strokeWidth="1"/>
-          {/* body */}
-          <rect x="6.5" y="12" width="11" height="8" rx="2" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1"/>
-          {/* chest circle */}
-          <circle cx="12" cy="15" r="1.5" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="0.8"/>
-          {/* wheels */}
-          <circle cx="8.5" cy="21.5" r="2.5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1"/>
-          <circle cx="15.5" cy="21.5" r="2.5" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1"/>
-          <circle cx="8.5" cy="21.5" r="1" fill="#38BDF8"/>
-          <circle cx="15.5" cy="21.5" r="1" fill="#38BDF8"/>
-          {/* arms */}
-          <path d="M6.5 15 L5 16 L5 18" stroke="#64748B" strokeWidth="1.4" fill="none" strokeLinecap="round"/>
-          <path d="M17.5 15 L19 16 L19 18" stroke="#64748B" strokeWidth="1.4" fill="none" strokeLinecap="round"/>
-          {/* speech bubble */}
-          <path d="M3.5 7 L7 7 L7 4 C7 3 9 3 10 4 L10 7 L12 7 L12 10" fill="#38BDF8"/>
-          <rect x="5" y="5.5" width="2" height="0.5" fill="#FFFFFF" rx="0.25"/>
-          <rect x="5" y="6.5" width="2" height="0.5" fill="#FFFFFF" rx="0.25"/>
-          <rect x="5" y="7.5" width="2" height="0.5" fill="#FFFFFF" rx="0.25"/>
-        </svg>
+        {/* professional suit-and-tie robot chatbot icon */}
+        <img
+          src="/chatbot-icon.png"
+          alt="Ask JARVIS"
+          className="relative w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow-[0_2px_10px_rgba(34,211,238,0.45)]"
+        />
       </button>
+      )}
       <JarvisAssistant isOpen={aiOpen} onClose={() => setAiOpen(false)} />
     </>
-  );
+  ) : null;
 
   // When Light Mode is active, render the dedicated Stitch Light Portfolio matching screen c46cca94309749f090e872abba44ee83
   if (theme === 'light') {

@@ -381,7 +381,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ profile }) => {
                 className="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>{loading ? 'Transmitting Message...' : 'Transmit Message'}</span>
+                <span>{loading ? 'Sending Message...' : 'Send Message'}</span>
               </button>
             </form>
           </div>

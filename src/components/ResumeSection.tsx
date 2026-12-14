@@ -100,28 +100,32 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
             </div>
           </div>
         ) : (
-          /* UNLOCKED STATE: Full Interactive Resume Document */
-          <div className={`p-6 sm:p-10 rounded-3xl border backdrop-blur-[4px] space-y-8 animate-in fade-in duration-300 relative ${
+          /* UNLOCKED STATE: Outer card matches website theme; only the embedded resume document is white paper */
+          <div className={`p-6 sm:p-10 rounded-3xl border backdrop-blur-[4px] space-y-6 animate-in fade-in duration-300 relative ${
             isLight
               ? 'bg-white border-stone-200 text-stone-900 shadow-xl'
               : 'bg-white/[0.015] border-white/[0.12] text-stone-200'
           }`}>
           
           {/* Action Bar inside the div */}
-          <div className={`flex flex-wrap items-center justify-between gap-4 pb-6 border-b ${
+          <div className={`flex flex-wrap items-center justify-between gap-4 pb-5 border-b ${
             isLight ? 'border-stone-200' : 'border-white/10'
           }`}>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Official Document Unlocked
+              <span className={`text-xs font-mono font-semibold uppercase tracking-wider ${
+                isLight ? 'text-emerald-700' : 'text-emerald-400'
+              }`}>
+                Official Resume Unlocked
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href="/api/resume/download-file"
+                href={profile.resumeUrl || '/api/resume/download-file'}
                 download="Sagar_Singh_Resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => onDownloadResume()}
                 className="px-4 py-2 rounded-xl bg-[#e11d48] hover:bg-[#be123c] text-white font-semibold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
               >
@@ -141,6 +145,15 @@ export const ResumeSection: React.FC<ResumeSectionProps> = ({
                 <span>Hide</span>
               </button>
             </div>
+          </div>
+
+          {/* Embedded Real PDF Viewer */}
+          <div className="w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-50">
+            <iframe
+              src={`${profile.resumeUrl || '/api/resume/download-file'}#view=FitH`}
+              title="Official Resume PDF"
+              className="w-full h-[70vh] min-h-[520px] bg-white"
+            />
           </div>
           
           {/* Header Row */}

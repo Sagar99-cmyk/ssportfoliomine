@@ -293,15 +293,15 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
 
     // 3.6s cinematic ramp: 1.20x -> 1.30x while the shot slowly pushes in.
     if (video) {
-      tl.to(video, { playbackRate: 1.3, duration: 3.6, ease: 'power2.inOut' }, 0);
-      tl.fromTo(video, { scale: 1 }, { scale: 1.075, duration: 3.9, ease: 'power1.in' }, 0);
+      tl.to(video, { playbackRate: 1.15, duration: 6.2, ease: 'power2.inOut' }, 0);
+      tl.fromTo(video, { scale: 1 }, { scale: 1.08, duration: 6.5, ease: 'power1.in' }, 0);
     } else {
-      tl.to({}, { duration: 3.6 });
+      tl.to({}, { duration: 6.2 });
     }
 
     // The veil closes over the last beat so the hand-off never shows a hard cut.
     if (veilRef.current) {
-      tl.fromTo(veilRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 3.0);
+      tl.fromTo(veilRef.current, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.out' }, 5.4);
     }
   }, [finish, isEntering]);
 
@@ -339,7 +339,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
       <div className="absolute inset-0 overflow-hidden">
         <video
           ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover will-change-transform"
+          className="absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           style={{ transformOrigin: '50% 52%' }}
           poster="/video/moonlight-welcome-poster.jpg"
           muted

@@ -4,6 +4,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { contentSyncService } from './src/services/contentSyncService';
+import { chatbotFeedbackService } from './src/services/chatbotFeedbackService';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -2510,11 +2512,23 @@ app.post('/api/assistant/chat', async (req: Request, res: Response) => {
       userAgent: String(req.headers['user-agent'] || ''),
     });
 
+    const rawReply = String(result.reply || '').trim();
+    let cleanReply = rawReply
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/^(?:Here's a thinking process:|Thinking Process:|\d+\.\s*\*\*?Analyze User Input[\s\S]*?)(?:\n\n(?=[A-Z0-9"'])|$)/i, '')
+      .trim();
+    if (cleanReply.includes('<think>')) {
+      cleanReply = cleanReply.split('<think>')[0].trim();
+    }
+    if (!cleanReply || /^(?:\d+\.\s*\*\*?Analyze User Input|Thinking Process:|Here's a thinking process:)/i.test(cleanReply)) {
+      cleanReply = "Hey! I'm here and ready to help—what would you like to know about Sagar's portfolio?";
+    }
+
     res.json({
       success: true,
       data: {
         sessionKey: key,
-        reply: result.reply,
+        reply: cleanReply,
         provider: result.provider,
         model: result.model,
         intent: result.intent,
@@ -3073,6 +3087,92 @@ async function startServer() {
       },
       database: 'MySQL 8.0 Active (Permanent Source of Truth)',
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Self-Learning Chatbot Feedback & Admin Approval API
+  app.post('/api/assistant/feedback', (req: Request, res: Response) => {
+    const { sessionKey, userQuestion, botReply, rating, correctionText } = req.body || {};
+    if (!userQuestion || !botReply || (rating !== 'helpful' && rating !== 'unhelpful')) {
+      res.status(400).json({ success: false, error: 'userQuestion, botReply, and rating (helpful|unhelpful) are required.' });
+      return;
+    }
+    const item = chatbotFeedbackService.addFeedback({
+      sessionKey,
+      userQuestion: String(userQuestion),
+      botReply: String(botReply),
+      rating,
+      correctionText: correctionText ? String(correctionText) : undefined,
+    });
+    res.json({ success: true, item });
+  });
+
+  app.get('/api/admin/chatbot/feedback', (req: Request, res: Response) => {
+    const status = req.query.status as 'pending' | 'approved' | 'rejected' | undefined;
+    res.json({
+      success: true,
+      feedback: chatbotFeedbackService.listFeedback(status),
+      approvedKnowledge: chatbotFeedbackService.getApprovedKnowledge(),
+    });
+  });
+
+  app.post('/api/admin/chatbot/feedback/:id/approve', (req: Request, res: Response) => {
+    const { editedAnswer } = req.body || {};
+    const result = chatbotFeedbackService.approveFeedback(req.params.id, editedAnswer);
+    if (!result) {
+      res.status(404).json({ success: false, error: 'Feedback item not found.' });
+      return;
+    }
+    contentSyncService.enqueueChange('system', 'publish', result.knowledge.id);
+    res.json({ success: true, ...result });
+  });
+
+  app.post('/api/admin/chatbot/feedback/:id/reject', (req: Request, res: Response) => {
+    const item = chatbotFeedbackService.rejectFeedback(req.params.id);
+    if (!item) {
+      res.status(404).json({ success: false, error: 'Feedback item not found.' });
+      return;
+    }
+    res.json({ success: true, item });
+  });
+
+  // Content Synchronization API (Versioned state, SSE real-time stream, manual publish & retry)
+  app.get('/api/sync/status', (_req: Request, res: Response) => {
+    res.json(contentSyncService.getSnapshot());
+  });
+
+  app.post('/api/sync/publish', (req: Request, res: Response) => {
+    const { entityType = 'system', action = 'publish', entityId } = req.body || {};
+    const event = contentSyncService.enqueueChange(entityType, action, entityId);
+    res.json({ success: true, event, snapshot: contentSyncService.getSnapshot() });
+  });
+
+  app.post('/api/sync/retry/:id', (req: Request, res: Response) => {
+    const job = contentSyncService.retryJob(req.params.id);
+    if (!job) {
+      res.status(404).json({ success: false, error: 'Sync job not found' });
+      return;
+    }
+    res.json({ success: true, job, snapshot: contentSyncService.getSnapshot() });
+  });
+
+  app.get('/api/sync/events', (req: Request, res: Response) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const sendFrame = (payload: unknown) => {
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    sendFrame({ type: 'init', snapshot: contentSyncService.getSnapshot() });
+    const unsubscribe = contentSyncService.subscribe((event, snapshot) => {
+      sendFrame({ type: 'sync', event, snapshot });
+    });
+
+    req.on('close', () => {
+      unsubscribe();
     });
   });
 

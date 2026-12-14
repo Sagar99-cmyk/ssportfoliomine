@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, FolderGit2, Trophy, ShieldCheck } from 'lucide-react';
+import { Download, ArrowRight, Linkedin, Github, Mail, Database, Award, Code2, CheckCircle2, GraduationCap, MapPin, FolderGit2, Trophy, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Profile, Skill, Project, Education } from '../types';
 import { ProfessionalPhotoAvatar } from './ProfessionalPhotoAvatar';
@@ -219,9 +219,6 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
                   : 'bg-emerald-950/20 border-emerald-800/40 text-emerald-400'
               }`}
             >
-              <span
-                className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse"
-              />
               <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
             </div>
           )}
@@ -303,9 +300,6 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
                       : 'bg-emerald-950/20 border-emerald-800/40 text-emerald-400'
                   }`}
                 >
-                  <span
-                    className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse"
-                  />
                   <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
                 </div>
               )}
@@ -324,24 +318,35 @@ export const Hero: React.FC<HeroProps> = ({ profile, skills = [], projects = [],
               </div>
             </div>
 
-            {/* Intro & Meta inside Transparent Glass Div matching other cards */}
-            <div className={`max-w-xl rounded-2xl p-4 sm:p-5 border backdrop-blur-[4px] space-y-3 ${
-              isLight
-                ? 'bg-white/20 border-stone-300/70'
-                : 'bg-white/[0.015] border-white/[0.12]'
-            }`}>
+            {/* Intro & Location/Credential Pills (clean, no external box) */}
+            <div className="max-w-xl space-y-3">
               <p className={`text-sm sm:text-base md:text-lg leading-relaxed ${
                 isLight ? 'text-stone-700 font-medium' : 'text-stone-200'
               }`}>
                 {profile.intro}
               </p>
 
-              <div className={`flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 text-xs sm:text-sm font-medium ${
-                isLight ? 'text-stone-600' : 'text-stone-300/90'
-              }`}>
-                <span>{profile.location}</span>
-                <span className={isLight ? 'text-stone-300' : 'text-stone-500'}>·</span>
-                <span>Presidency College (BCA 2026)</span>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-0.5 text-xs font-medium">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border backdrop-blur-md ${
+                    isLight
+                      ? 'bg-white/60 border-stone-200 text-stone-700'
+                      : 'bg-white/[0.04] border-white/15 text-stone-200'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 text-rose-400" />
+                  <span>{profile.location}</span>
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border backdrop-blur-md ${
+                    isLight
+                      ? 'bg-white/60 border-stone-200 text-stone-700'
+                      : 'bg-white/[0.04] border-white/15 text-stone-200'
+                  }`}
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-rose-400" />
+                  <span>Presidency College (BCA 2026)</span>
+                </span>
               </div>
             </div>
 

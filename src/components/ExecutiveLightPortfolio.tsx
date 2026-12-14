@@ -336,12 +336,12 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-transparent text-[#231f1d] relative selection:bg-[#9a5534]/20 selection:text-[#9a5534] font-sans-inter">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-[#FCF9F4] via-[#F6F0E7] to-[#F0E8DC] text-[#231f1d] relative selection:bg-[#9a5534]/20 selection:text-[#9a5534] font-sans-inter">
       
       {/* ========================================================================= */}
-      {/* 1. TOP NAVBAR (TRANSPARENT EDITORIAL UI MATCHING DARK MODE)               */}
+      {/* 1. TOP NAVBAR (CREAMY EDITORIAL UI)                                       */}
       {/* ========================================================================= */}
-      <header className="sticky top-0 z-50 bg-transparent transition-colors duration-100">
+      <header className="sticky top-0 z-50 bg-[#FCF9F4]/80 backdrop-blur-md border-b border-[#E6DDD0]/60 transition-colors duration-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           
           {/* Identity: SS + Portfolio (no duplicate Sagar Singh) */}
@@ -433,7 +433,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
             {profile.isAvailable !== false && (
               <div>
                 <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-2xs font-mono">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse shrink-0"></span>
                   <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
                 </span>
               </div>
@@ -498,7 +497,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
               {profile.isAvailable !== false && (
                 <div className="hidden lg:block">
                   <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-2xs font-mono">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#22c55e] animate-pulse shrink-0"></span>
                     <span>{profile.availabilityStatus || 'Available for Data Analyst & Entry-Level Tech Roles'}</span>
                   </span>
                 </div>
@@ -551,10 +549,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-[#dfd5c6] shadow-2xs">
                   <GraduationCap className="w-3.5 h-3.5 text-[#9a5534]" />
                   <span>Presidency College (BCA 2026)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-[#dfd5c6] shadow-2xs font-mono font-bold text-[#231f1d]">
-                  <Award className="w-3.5 h-3.5 text-[#9a5534]" />
-                  <span>Power BI · MySQL · Python</span>
                 </span>
               </div>
 
@@ -932,14 +926,14 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                     }}
                     className="group relative w-[84vw] max-w-sm sm:w-[340px] md:w-[360px] shrink-0 flex flex-col cursor-pointer touch-manipulation space-y-3 focus-visible:outline-2 focus-visible:outline-[#b96346] rounded-[18px]"
                   >
-                    {/* Urchin-Style Rounded Visual Container */}
-                    <div className="relative h-56 sm:h-60 rounded-[18px] bg-[#dce5d9] overflow-hidden border border-[#cbd1c5]/70">
+                    {/* Clean Visual Container */}
+                    <div className="relative h-56 sm:h-60 rounded-[18px] bg-[#F5EFE6] overflow-hidden border border-[#E6DDD0]">
                       <img
                         src={coverUrl}
                         alt={proj.title}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-contain object-center"
                         onError={(e) => {
                           const img = e.target as HTMLImageElement;
                           if (img.dataset.fallbackApplied) return;
@@ -947,30 +941,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                           img.src = fallbackUrl;
                         }}
                       />
-                      <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
-                        {proj.category || (proj.technologies || ['Analytics'])[0]}
-                      </small>
-                      {proj.featured && (
-                        <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
-                          Featured
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavoriteProject(favKey);
-                        }}
-                        aria-label="Toggle favorite"
-                        aria-pressed={isFav}
-                        className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
-                          isFav
-                            ? 'bg-white text-[#b4414b] shadow-xs'
-                            : 'bg-white/65 hover:bg-white text-[#263b36]'
-                        }`}
-                      >
-                        {isFav ? '♥' : '♡'}
-                      </button>
                     </div>
 
                     {/* Clean Editorial Title & Description Below */}
@@ -1022,14 +992,14 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                   }}
                   className="flex flex-col group cursor-pointer touch-manipulation space-y-3 focus-visible:outline-2 focus-visible:outline-[#b96346] rounded-[18px]"
                 >
-                  {/* Urchin-Style Rounded Visual Container */}
-                  <div className="relative h-56 sm:h-60 rounded-[18px] bg-[#dce5d9] overflow-hidden border border-[#cbd1c5]/70">
+                  {/* Clean Visual Container */}
+                  <div className="relative h-56 sm:h-60 rounded-[18px] bg-[#F5EFE6] overflow-hidden border border-[#E6DDD0]">
                     <img
                       src={coverUrl}
                       alt={proj.title}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-contain object-center"
                       onError={(e) => {
                         const img = e.target as HTMLImageElement;
                         if (img.dataset.fallbackApplied) return;
@@ -1037,30 +1007,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                         img.src = fallbackUrl;
                       }}
                     />
-                    <small className="absolute bottom-2.5 left-3 text-[10px] font-medium text-[#263b36] bg-white/25 backdrop-blur-md backdrop-blur-xs px-2.5 py-0.5 rounded-full">
-                      {proj.category || (proj.technologies || ['Analytics'])[0]}
-                    </small>
-                    {proj.featured && (
-                      <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#b96346] text-white">
-                        Featured
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavoriteProject(favKey);
-                      }}
-                      aria-label="Toggle favorite"
-                      aria-pressed={isFav}
-                      className={`absolute right-2.5 top-2.5 w-9 h-9 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer ${
-                        isFav
-                          ? 'bg-white text-[#b4414b] shadow-xs'
-                          : 'bg-white/65 hover:bg-white text-[#263b36]'
-                      }`}
-                    >
-                      {isFav ? '♥' : '♡'}
-                    </button>
                   </div>
 
                   {/* Clean Editorial Title & Description Below */}
@@ -1308,7 +1254,7 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 className="px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md hover:bg-[#efe8dc] text-[#2d2723] font-semibold text-xs border border-[#d6cbb9] shadow-2xs transition-all duration-100 flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Preview Dossier</span>
+                <span>View Resume</span>
               </a>
 
               <button
