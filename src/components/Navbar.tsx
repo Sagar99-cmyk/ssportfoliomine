@@ -88,7 +88,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
               >
                 Portfolio
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
             </div>
           </a>
         </div>
