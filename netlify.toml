@@ -6,6 +6,13 @@
   VITE_API_URL = "https://ssportfoliomine.onrender.com"
   VITE_IS_ADMIN = "true"
 
+# Proxy uploaded assets to Render backend
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://ssportfoliomine.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
 # Proxy all API routes to Render backend (includes /api/admin/ai/* for admin chatbot)
 [[redirects]]
   from = "/api/*"
