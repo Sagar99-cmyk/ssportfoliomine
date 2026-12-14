@@ -2523,8 +2523,11 @@ app.post('/api/assistant/chat', async (req: Request, res: Response) => {
     if (cleanReply.includes('<think>')) {
       cleanReply = cleanReply.split('<think>')[0].trim();
     }
-    if (!cleanReply || /^(?:\d+\.\s*\*\*?Analyze User Input|Thinking Process:|Here's a thinking process:)/i.test(cleanReply)) {
-      cleanReply = "Hey! I'm here and ready to help—what would you like to know about Sagar's portfolio?";
+    if (
+      !cleanReply ||
+      /^(?:\d+\.\s*\*\*?Analyze User Input|Thinking Process:|Here's a thinking process:|The user is asking)/i.test(cleanReply)
+    ) {
+      cleanReply = "Sagar Singh is a BCA Graduate (Presidency College, 2026) specializing in Data Analytics, Power BI, MySQL, and Python. Feel free to ask about his projects, skills, or contact details!";
     }
 
     void recordLangSmithTrace({
