@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { contentSyncService } from './src/services/contentSyncService';
 import { chatbotFeedbackService } from './src/services/chatbotFeedbackService';
+import { getDbFailoverSnapshot } from './database/failoverRouter';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -3088,6 +3089,13 @@ async function startServer() {
       database: 'MySQL 8.0 Active (Permanent Source of Truth)',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  // Multi-Database Failover Status (MySQL -> Supabase -> SQLite)
+  app.get('/api/db/status', async (req: Request, res: Response) => {
+    const force = req.query.refresh === 'true';
+    const snapshot = await getDbFailoverSnapshot(force);
+    res.json({ success: true, ...snapshot });
   });
 
   // Self-Learning Chatbot Feedback & Admin Approval API
