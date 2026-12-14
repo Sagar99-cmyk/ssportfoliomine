@@ -55,7 +55,7 @@ async function checkSupabase(): Promise<DbProviderStatus> {
     if (!key.startsWith('sb_')) {
       headers.Authorization = `Bearer ${key}`;
     }
-    const res = await fetch(`${url}/rest/v1/`, {
+    const res = await fetch(`${url}/rest/v1/profile?select=id&limit=1`, {
       headers,
       signal: ctrl.signal,
     });
