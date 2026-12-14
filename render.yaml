@@ -24,7 +24,7 @@ services:
       - key: NODE_VERSION
         value: "20"
       - key: APP_URL
-        value: https://ssportfoliomine-1.onrender.com
+        value: https://ssportfoliomine.onrender.com
       - key: MYSQL_HOST
         sync: false
       - key: MYSQL_PORT

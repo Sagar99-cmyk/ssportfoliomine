@@ -3,27 +3,27 @@
   command = "npm run build"
 
 [build.environment]
-  VITE_API_URL = "https://ssportfoliomine-1.onrender.com"
+  VITE_API_URL = "https://ssportfoliomine.onrender.com"
   VITE_IS_ADMIN = "true"
 
 # Proxy uploaded assets to Render backend
 [[redirects]]
   from = "/uploads/*"
-  to = "https://ssportfoliomine-1.onrender.com/uploads/:splat"
+  to = "https://ssportfoliomine.onrender.com/uploads/:splat"
   status = 200
   force = true
 
 # Proxy all API routes to Render backend (includes /api/admin/ai/* for admin chatbot)
 [[redirects]]
   from = "/api/*"
-  to = "https://ssportfoliomine-1.onrender.com/api/:splat"
+  to = "https://ssportfoliomine.onrender.com/api/:splat"
   status = 200
   force = true
 
 # Proxy assistant routes to Render backend (user chatbot endpoints)
 [[redirects]]
   from = "/assistant/*"
-  to = "https://ssportfoliomine-1.onrender.com/api/assistant/:splat"
+  to = "https://ssportfoliomine.onrender.com/api/assistant/:splat"
   status = 200
   force = true
 
