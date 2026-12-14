@@ -184,7 +184,7 @@ export function normalizeAchievement(raw: any): Achievement {
 }
 
 export const RENDER_BACKEND_URL = 'https://ssportfoliomine.onrender.com/api';
-export const NETLIFY_BACKEND_URL = 'https://chimerical-entremet-dc12c3.netlify.app/api';
+export const NETLIFY_BACKEND_URL = 'https://mypf2.netlify.app/api';
 
 const isLocalRuntime = (): boolean =>
   typeof window !== 'undefined' &&

@@ -282,7 +282,7 @@ export async function sendNewInquiryNotificationToAdmin(inquiry: {
       <p style="margin:0 0 12px;"><strong>Subject:</strong> ${inquiry.subject || 'Portfolio Inquiry'}</p>
       <div style="margin:16px 0;padding:16px;background:#141724;border-left:3px solid #e11d48;border-radius:8px;font-size:13px;line-height:1.7;color:#f4f4f5;white-space:pre-wrap;">${inquiry.message}</div>
       <div style="margin-top:24px;text-align:center;">
-        <a href="https://chimerical-entremet-dc12c3.netlify.app/" style="display:inline-block;padding:11px 22px;background:#e11d48;color:#fff;text-decoration:none;font-weight:bold;border-radius:8px;font-size:13px;box-shadow:0 4px 15px rgba(225,29,72,0.4);">
+        <a href="https://mypf2.netlify.app/" style="display:inline-block;padding:11px 22px;background:#e11d48;color:#fff;text-decoration:none;font-weight:bold;border-radius:8px;font-size:13px;box-shadow:0 4px 15px rgba(225,29,72,0.4);">
           Open in Admin Command Center →
         </a>
       </div>
