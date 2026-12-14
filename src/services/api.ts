@@ -98,7 +98,7 @@ export function resolveImageUrl(
     ) {
       return trimmed;
     }
-    return `https://ssportfoliomine.onrender.com${trimmed}`;
+    return `https://ssportfoliomine-1.onrender.com${trimmed}`;
   }
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
@@ -183,7 +183,7 @@ export function normalizeAchievement(raw: any): Achievement {
   };
 }
 
-export const RENDER_BACKEND_URL = 'https://ssportfoliomine.onrender.com/api';
+export const RENDER_BACKEND_URL = 'https://ssportfoliomine-1.onrender.com/api';
 export const NETLIFY_BACKEND_URL = 'https://mypf2.netlify.app/api';
 
 const isLocalRuntime = (): boolean =>

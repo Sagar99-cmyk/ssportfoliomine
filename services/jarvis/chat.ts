@@ -223,7 +223,9 @@ export async function answerVisitor(input: VisitorInput): Promise<VisitorReply> 
   }
 
   const rawContext = intent === 'portfolio' ? await portfolioContext() : profileCard();
-  const context = intent === 'portfolio' ? trimPortfolioContext(rawContext, message) : rawContext;
+  const fallbackBio =
+    'Sagar Singh — BCA Graduate (Presidency College, Bengaluru, 2026) specializing in Data Analytics, Power BI, DAX, Advanced Excel, MySQL, and Python (Pandas, NumPy). Flagship projects: Sales Performance & Customer Analytics Dashboard ($2.4M revenue analyzed across 50,000+ transactions using Power BI, DAX, MySQL, and Excel) and PG Rental Management System (React, TypeScript, Supabase PostgreSQL). Contact: sirroshan999@gmail.com | +91 7892570634.';
+  const context = (intent === 'portfolio' ? trimPortfolioContext(rawContext, message) : rawContext) || fallbackBio;
 
   let sources: KnowledgeSource[] = [];
   if (intent === 'general' || intent === 'live') {
