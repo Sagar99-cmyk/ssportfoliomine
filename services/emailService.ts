@@ -49,9 +49,56 @@ export function getMailTransporter() {
  * Checks whether SMTP credentials are fully provided in environment variables.
  */
 export function isEmailConfigured(): boolean {
+  if (process.env.BREVO_API_KEY) return true;
   const user = process.env.SMTP_USER || process.env.EMAIL_USER || '';
   const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS || process.env.SMTP_PASSWORD || '';
   return Boolean(user && pass);
+}
+
+async function sendViaBrevoApi(params: {
+  toEmail: string;
+  toName?: string;
+  senderName: string;
+  senderEmail: string;
+  replyToEmail?: string;
+  subject: string;
+  htmlContent: string;
+}): Promise<SendEmailResult | null> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return null;
+
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'api-key': apiKey,
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: params.senderName, email: params.senderEmail },
+        to: [{ email: params.toEmail, name: params.toName || params.toEmail }],
+        ...(params.replyToEmail ? { replyTo: { email: params.replyToEmail } } : {}),
+        subject: params.subject,
+        htmlContent: params.htmlContent,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return { success: true, configured: true, messageId: data?.messageId };
+    }
+    return {
+      success: false,
+      configured: true,
+      error: data?.message || `Brevo API error (${res.status})`,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      configured: true,
+      error: err?.message || 'Brevo API request failed',
+    };
+  }
 }
 
 /**
@@ -217,16 +264,6 @@ export async function sendNewInquiryNotificationToAdmin(inquiry: {
   clientIp?: string;
 }): Promise<SendEmailResult> {
   const adminRecipient = process.env.ADMIN_ALERT_EMAIL || 'sirroshan999@gmail.com';
-  const transporter = getMailTransporter();
-
-  if (!transporter) {
-    return {
-      success: false,
-      configured: false,
-      error: 'SMTP not configured in environment (SMTP_USER & SMTP_PASS needed).',
-    };
-  }
-
   const subject = `🔔 New Portfolio Lead: ${inquiry.name} (${inquiry.subject || 'Inquiry'})`;
   const from = `"Sagar Portfolio Lead Bot" <${process.env.SMTP_USER || adminRecipient}>`;
 
@@ -254,6 +291,30 @@ export async function sendNewInquiryNotificationToAdmin(inquiry: {
 </body>
 </html>
   `.trim();
+
+  const brevoResult = await sendViaBrevoApi({
+    toEmail: adminRecipient,
+    toName: 'Sagar Singh',
+    senderName: 'Sagar Portfolio Lead Bot',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || adminRecipient,
+    replyToEmail: inquiry.email,
+    subject,
+    htmlContent,
+  });
+  if (brevoResult?.success) {
+    return brevoResult;
+  }
+
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    return (
+      brevoResult || {
+        success: false,
+        configured: false,
+        error: 'Email not configured in environment (BREVO_API_KEY or SMTP_USER & SMTP_PASS needed).',
+      }
+    );
+  }
 
   try {
     const info = await transporter.sendMail({
