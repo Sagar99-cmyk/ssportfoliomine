@@ -360,7 +360,6 @@ export const ExecutiveLightPortfolio: React.FC<ExecutiveLightPortfolioProps> = (
                 <span className="text-sm font-mono font-semibold tracking-wider uppercase text-[#231f1d]">
                   Portfolio
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
               </div>
             </a>
           </div>
