@@ -18,6 +18,7 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
+      - fromGroup: portfolio
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
