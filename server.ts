@@ -7,6 +7,7 @@ import { GoogleGenAI } from '@google/genai';
 import { contentSyncService } from './src/services/contentSyncService';
 import { chatbotFeedbackService } from './src/services/chatbotFeedbackService';
 import { getDbFailoverSnapshot } from './database/failoverRouter';
+import { recordLangSmithTrace, getLangSmithSnapshot } from './src/services/langsmithTracer';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -2502,6 +2503,7 @@ app.post('/api/assistant/chat', async (req: Request, res: Response) => {
   }
 
   const key = jarvisStore.isValidSessionKey(sessionKey) ? sessionKey : jarvisStore.createSessionKey();
+  const traceStartedAtMs = Date.now();
 
   try {
     const result = await jarvisChat.answerVisitor({
@@ -2524,6 +2526,16 @@ app.post('/api/assistant/chat', async (req: Request, res: Response) => {
     if (!cleanReply || /^(?:\d+\.\s*\*\*?Analyze User Input|Thinking Process:|Here's a thinking process:)/i.test(cleanReply)) {
       cleanReply = "Hey! I'm here and ready to help—what would you like to know about Sagar's portfolio?";
     }
+
+    void recordLangSmithTrace({
+      sessionKey: key,
+      userQuery: String(message || ''),
+      reply: cleanReply,
+      provider: String(result.provider || 'unknown'),
+      model: String(result.model || 'unknown'),
+      intent: String(result.intent || 'general'),
+      startedAtMs: traceStartedAtMs,
+    });
 
     res.json({
       success: true,
@@ -3089,6 +3101,11 @@ async function startServer() {
       database: 'MySQL 8.0 Active (Permanent Source of Truth)',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  // LangSmith LLMOps Real-Time Traces (Admin)
+  app.get('/api/admin/langsmith/traces', (_req: Request, res: Response) => {
+    res.json({ success: true, ...getLangSmithSnapshot() });
   });
 
   // Multi-Database Failover Status (MySQL -> Supabase -> SQLite)

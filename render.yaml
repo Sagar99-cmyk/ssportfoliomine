@@ -77,6 +77,12 @@ services:
         sync: false
       - key: SARVAM_SPEAKER
         value: ritu
+      - key: LANGCHAIN_TRACING_V2
+        value: "true"
+      - key: LANGCHAIN_PROJECT
+        value: sagar-portfolio-jarvis
+      - key: LANGCHAIN_API_KEY
+        sync: false
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
