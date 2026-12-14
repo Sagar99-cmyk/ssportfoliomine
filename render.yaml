@@ -87,6 +87,12 @@ services:
         sync: false
       - key: BREVO_SENDER_EMAIL
         value: sirroshan999@gmail.com
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT
