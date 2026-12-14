@@ -51,8 +51,12 @@ async function checkSupabase(): Promise<DbProviderStatus> {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3500);
+    const headers: Record<string, string> = { apikey: key };
+    if (!key.startsWith('sb_')) {
+      headers.Authorization = `Bearer ${key}`;
+    }
     const res = await fetch(`${url}/rest/v1/`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers,
       signal: ctrl.signal,
     });
     clearTimeout(timer);
