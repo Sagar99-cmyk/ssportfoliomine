@@ -115,16 +115,6 @@ export async function sendContactReplyEmail(options: EmailReplyOptions): Promise
     senderEmail = process.env.SMTP_USER || 'sirroshan999@gmail.com',
   } = options;
 
-  const transporter = getMailTransporter();
-
-  if (!transporter) {
-    return {
-      success: false,
-      configured: false,
-      error: 'SMTP credentials missing. Please define SMTP_USER and SMTP_PASS (Gmail 16-character App Password) in your server environment/.env file.',
-    };
-  }
-
   const subject = originalSubject.startsWith('Re:') ? originalSubject : `Re: ${originalSubject}`;
   const from = `"${senderName}" <${senderEmail}>`;
 
@@ -208,6 +198,30 @@ ${replyContent.trim()}
 </body>
 </html>
   `.trim();
+
+  const brevoResult = await sendViaBrevoApi({
+    toEmail: to,
+    toName: recipientName,
+    senderName,
+    senderEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
+    replyToEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
+    subject,
+    htmlContent,
+  });
+  if (brevoResult?.success) {
+    return brevoResult;
+  }
+
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    return (
+      brevoResult || {
+        success: false,
+        configured: false,
+        error: 'Email credentials missing. Set BREVO_API_KEY or SMTP_USER & SMTP_PASS.',
+      }
+    );
+  }
 
   // Plain Text Fallback
   const textContent = `
