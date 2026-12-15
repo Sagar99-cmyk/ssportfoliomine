@@ -696,7 +696,7 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
           setSending(true);
           setThinking(true);
           try {
-            await api.sendContactMessage(payload);
+            await api.sendMessage(payload);
             pushBotReply(`Sent! Your email to Sagar ("${payload.subject}") has been delivered.`);
           } catch {
             pushBotReply('Sorry, I could not send the email right now. You can also use the Contact form below.');
