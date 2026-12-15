@@ -15,6 +15,12 @@ import {
   setMemoryConsent,
   hasMemoryConsent,
 } from './services/ai/memoryService';
+import {
+  runPortfolioEvaluation,
+  listEvaluations,
+  createTrainingDatasetVersion,
+  listTrainingDatasets,
+} from './services/ai/evaluationService';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -3159,6 +3165,43 @@ async function startServer() {
     }
     setMemoryConsent(String(userId), granted);
     res.json({ success: true, userId, consentGranted: hasMemoryConsent(String(userId)) });
+  });
+
+  // Phase 5 & 7: Evaluation, Approved Training Datasets & Model Registry Routes
+  app.get('/api/admin/ai/evaluations', (_req: Request, res: Response) => {
+    res.json({ success: true, evaluations: listEvaluations() });
+  });
+
+  app.post('/api/admin/ai/evaluations/run', async (_req: Request, res: Response) => {
+    try {
+      const result = await runPortfolioEvaluation();
+      res.json({ success: true, result });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Evaluation run failed' });
+    }
+  });
+
+  app.get('/api/admin/ai/training/datasets', (_req: Request, res: Response) => {
+    res.json({ success: true, datasets: listTrainingDatasets() });
+  });
+
+  app.post('/api/admin/ai/training/datasets', async (req: Request, res: Response) => {
+    const versionTag = req.body?.versionTag ? String(req.body.versionTag) : undefined;
+    const dataset = await createTrainingDatasetVersion(versionTag);
+    res.json({ success: true, dataset });
+  });
+
+  app.get('/api/admin/ai/models', (_req: Request, res: Response) => {
+    res.json({
+      success: true,
+      primaryProvider: process.env.AI_PRIMARY_PROVIDER || 'openrouter',
+      fallbackProvider: process.env.AI_FALLBACK_PROVIDER || 'gemini',
+      ragEnabled: process.env.AI_RAG_ENABLED !== 'false',
+      memoryEnabled: process.env.AI_MEMORY_ENABLED !== 'false',
+      feedbackEnabled: process.env.AI_FEEDBACK_ENABLED !== 'false',
+      trainingEnabled: process.env.AI_TRAINING_ENABLED === 'true',
+      ragFlowNote: 'Optional external document parser (disabled on 8GB RAM local host)',
+    });
   });
 
   // LangSmith LLMOps Real-Time Traces (Admin)

@@ -65,6 +65,42 @@ export async function ensureAiTables(): Promise<{ ok: boolean; error?: string }>
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
+    await query(`
+      CREATE TABLE IF NOT EXISTS ai_feedback (
+        id VARCHAR(128) PRIMARY KEY,
+        session_key VARCHAR(128) NULL,
+        user_question TEXT NOT NULL,
+        bot_reply TEXT NOT NULL,
+        rating VARCHAR(16) NOT NULL,
+        correction_text TEXT NULL,
+        status VARCHAR(24) NOT NULL DEFAULT 'pending',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        reviewed_at TIMESTAMP NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
+    await query(`
+      CREATE TABLE IF NOT EXISTS ai_evaluations (
+        id VARCHAR(128) PRIMARY KEY,
+        total_cases INT NOT NULL,
+        passed_cases INT NOT NULL,
+        avg_score DECIMAL(5,4) NOT NULL,
+        avg_latency_ms INT NOT NULL,
+        details_json LONGTEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
+    await query(`
+      CREATE TABLE IF NOT EXISTS ai_training_datasets (
+        id VARCHAR(128) PRIMARY KEY,
+        version_tag VARCHAR(64) NOT NULL,
+        example_count INT NOT NULL DEFAULT 0,
+        format VARCHAR(32) NOT NULL DEFAULT 'llama-factory-sharegpt',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
     migrated = true;
     return { ok: true };
   } catch (err: any) {
