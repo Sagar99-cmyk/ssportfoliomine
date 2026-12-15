@@ -70,6 +70,7 @@ import {
 } from 'lucide-react';
 import { AdminChatbot } from './AdminChatbot';
 import { AdminAiControlCenter } from './AdminAiControlCenter';
+import { AdminAiManagement } from './AdminAiManagement';
 import { useTheme } from '../../context/ThemeContext';
 import {
   Profile,
@@ -3782,6 +3783,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onDataC
                 onNavigateTab={(tab) => setActiveTab(tab as TabType)}
               />
               </div>
+              <AdminAiManagement />
               {aiControlOpen && (
                 <AdminAiControlCenter
                   isDark={isDark}
