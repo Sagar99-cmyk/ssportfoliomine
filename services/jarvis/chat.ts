@@ -1,4 +1,5 @@
-import { completeChat, type ChatTurn } from '../ai/router';
+import { type ChatTurn } from '../ai/router';
+import { runJarvisLangGraph } from '../ai/langgraphWorkflow';
 import { buildProfessionalContext } from '../ai/documents';
 import {
   buildKnowledgeEvidence,
@@ -240,38 +241,34 @@ export async function answerVisitor(input: VisitorInput): Promise<VisitorReply> 
     historyTurns.pop();
   }
 
-  const turns: ChatTurn[] = [
-    {
-      role: 'system',
-      content: buildSystemPrompt({
-        intent,
-        context,
-        evidence: buildKnowledgeEvidence(sources),
-        languageName,
-        languageCode,
-        guidance: budget.guidance,
-      }),
-    },
-    ...historyTurns,
-    { role: 'user', content: message },
-  ];
+  const systemPromptText = buildSystemPrompt({
+    intent,
+    context,
+    evidence: buildKnowledgeEvidence(sources),
+    languageName,
+    languageCode,
+    guidance: budget.guidance,
+  });
 
   try {
-    const result = await completeChat({
-      messages: turns,
-      task: 'chat',
+    const result = await runJarvisLangGraph({
+      sessionKey,
+      message,
+      intent: intent === 'live' ? 'general' : intent,
+      systemPrompt: systemPromptText,
+      historyTurns,
       maxTokens: budget.maxTokens,
       temperature: budget.temperature,
     });
     if (intent === 'portfolio' || intent === 'general') {
       writeReplyCache(cacheKey, {
-        reply: result.text,
+        reply: result.reply,
         sources,
         provider: result.providerName,
         model: result.model,
       });
     }
-    return finish(result.text, sources, result.providerName, result.model, intent);
+    return finish(result.reply, sources, result.providerName, result.model, intent);
   } catch (error) {
     console.warn('[Jarvis] completion failed:', error instanceof Error ? error.message : error);
     return finish(fallbackReply(intent), sources, 'fallback', 'fallback', intent);
