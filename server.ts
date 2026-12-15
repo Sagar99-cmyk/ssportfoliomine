@@ -9,6 +9,12 @@ import { chatbotFeedbackService } from './src/services/chatbotFeedbackService';
 import { getDbFailoverSnapshot } from './database/failoverRouter';
 import { recordLangSmithTrace, getLangSmithSnapshot } from './src/services/langsmithTracer';
 import { syncPortfolioKnowledge, searchPortfolioKnowledge, getKnowledgeStatus } from './services/ai/knowledgeEngine';
+import {
+  listMemories,
+  deleteMemory,
+  setMemoryConsent,
+  hasMemoryConsent,
+} from './services/ai/memoryService';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -3131,6 +3137,28 @@ async function startServer() {
     const topK = Math.min(10, Math.max(1, Number(req.query.topK) || 4));
     const results = await searchPortfolioKnowledge(q, topK);
     res.json({ success: true, query: q, results });
+  });
+
+  // Phase 3: Mem0 User-Isolated Memory Routes
+  app.get('/api/admin/ai/memories', async (req: Request, res: Response) => {
+    const userId = req.query.userId ? String(req.query.userId) : undefined;
+    const memories = await listMemories(userId);
+    res.json({ success: true, count: memories.length, memories });
+  });
+
+  app.delete('/api/admin/ai/memories/:id', async (req: Request, res: Response) => {
+    const deleted = await deleteMemory(req.params.id);
+    res.json({ success: true, deleted });
+  });
+
+  app.post('/api/ai/memories/consent', (req: Request, res: Response) => {
+    const { userId, granted } = req.body || {};
+    if (!userId || typeof granted !== 'boolean') {
+      res.status(400).json({ success: false, error: 'userId and boolean granted are required.' });
+      return;
+    }
+    setMemoryConsent(String(userId), granted);
+    res.json({ success: true, userId, consentGranted: hasMemoryConsent(String(userId)) });
   });
 
   // LangSmith LLMOps Real-Time Traces (Admin)

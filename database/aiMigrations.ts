@@ -51,6 +51,20 @@ export async function ensureAiTables(): Promise<{ ok: boolean; error?: string }>
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
+    await query(`
+      CREATE TABLE IF NOT EXISTS ai_memories (
+        id VARCHAR(128) PRIMARY KEY,
+        user_id VARCHAR(128) NOT NULL,
+        memory_type VARCHAR(64) NOT NULL DEFAULT 'preference',
+        source VARCHAR(64) NOT NULL DEFAULT 'conversation',
+        content TEXT NOT NULL,
+        consent_granted BOOLEAN NOT NULL DEFAULT TRUE,
+        expires_at TIMESTAMP NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_user_expires (user_id, expires_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
     migrated = true;
     return { ok: true };
   } catch (err: any) {

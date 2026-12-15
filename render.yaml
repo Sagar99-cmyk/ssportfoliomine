@@ -83,6 +83,10 @@ services:
         value: sagar-portfolio-jarvis
       - key: LANGCHAIN_API_KEY
         sync: false
+      - key: MEM0_API_KEY
+        sync: false
+      - key: AI_MEMORY_ENABLED
+        value: "true"
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_SENDER_EMAIL
