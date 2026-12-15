@@ -233,32 +233,22 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
         : 'idle';
 
   // -------------------------------------------------------------------------
-  // Session bootstrap + SSE bridge to the admin console
-  // -------------------------------------------------------------------------
+  // Start a fresh visitor session on every page load/refresh
   useEffect(() => {
     let active = true;
-    const existing = readStored(SESSION_STORAGE_KEY, '');
-    if (existing) {
-      setSessionKey(existing);
-    }
-    api.createAssistantSession(existing || undefined)
+    api.createAssistantSession(undefined)
       .then((json) => {
         if (!active) return;
         const key = json?.sessionKey;
         if (typeof key === 'string' && key) {
           setSessionKey(key);
-          writeStored(SESSION_STORAGE_KEY, key);
-        } else if (!existing) {
-          const fallback = createLocalSessionKey();
-          setSessionKey(fallback);
-          writeStored(SESSION_STORAGE_KEY, fallback);
+        } else {
+          setSessionKey(createLocalSessionKey());
         }
       })
       .catch(() => {
         if (!active) return;
-        const fallback = existing || createLocalSessionKey();
-        setSessionKey(fallback);
-        writeStored(SESSION_STORAGE_KEY, fallback);
+        setSessionKey(createLocalSessionKey());
       });
     return () => {
       active = false;
@@ -659,6 +649,71 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
       setInterim('');
       stopSpeaking();
       setMessages((prev) => [...prev, { id: makeId(), role: 'user', content: text, at: new Date().toISOString() }]);
+
+      const pushBotReply = (botText: string) => {
+        const msgId = makeId();
+        setTypingMsgId(msgId);
+        setMessages((prev) => [
+          ...prev,
+          { id: msgId, role: 'assistant', content: botText, at: new Date().toISOString() },
+        ]);
+      };
+
+      // Guided step-by-step email automation (Name -> Email -> Subject -> Message)
+      if (emailFlow) {
+        if (/^(cancel|stop|exit|nevermind)$/i.test(text)) {
+          setEmailFlow(null);
+          pushBotReply('No problem—cancelled sending the email. What else can I help you with?');
+          return;
+        }
+        if (emailFlow.step === 'name') {
+          setEmailFlow({ ...emailFlow, step: 'email', name: text });
+          pushBotReply(`Nice to meet you, ${text}! What is your email address?`);
+          return;
+        }
+        if (emailFlow.step === 'email') {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+            pushBotReply('Please enter a valid email address (for example, name@example.com), or type "cancel".');
+            return;
+          }
+          setEmailFlow({ ...emailFlow, step: 'subject', email: text });
+          pushBotReply('Got it! What is the subject of your message?');
+          return;
+        }
+        if (emailFlow.step === 'subject') {
+          setEmailFlow({ ...emailFlow, step: 'message', subject: text });
+          pushBotReply('Great—what message would you like me to send to Sagar?');
+          return;
+        }
+        if (emailFlow.step === 'message') {
+          const payload = {
+            name: emailFlow.name || 'Portfolio Visitor',
+            email: emailFlow.email || '',
+            subject: emailFlow.subject || 'Portfolio Inquiry',
+            message: text,
+          };
+          setEmailFlow(null);
+          setSending(true);
+          setThinking(true);
+          try {
+            await api.sendContactMessage(payload);
+            pushBotReply(`Sent! Your email to Sagar ("${payload.subject}") has been delivered.`);
+          } catch {
+            pushBotReply('Sorry, I could not send the email right now. You can also use the Contact form below.');
+          } finally {
+            setSending(false);
+            setThinking(false);
+          }
+          return;
+        }
+      }
+
+      if (/\b(send|write|compose|drop)\b.*\b(mail|email|message)\b|\b(email|contact|message)\s+sagar\b/i.test(text)) {
+        setEmailFlow({ step: 'name' });
+        pushBotReply('Sure, I can send an email to Sagar for you! First, what is your name?');
+        return;
+      }
+
       setSending(true);
       setThinking(true);
 
@@ -770,6 +825,12 @@ const JarvisAssistant: React.FC<JarvisAssistantProps> = ({ isOpen, onClose }) =>
 
   const [feedbackSent, setFeedbackSent] = useState<Record<string, 'helpful' | 'unhelpful'>>({});
   const [typingMsgId, setTypingMsgId] = useState<string | null>(null);
+  const [emailFlow, setEmailFlow] = useState<{
+    step: 'name' | 'email' | 'subject' | 'message';
+    name?: string;
+    email?: string;
+    subject?: string;
+  } | null>(null);
 
   const submitFeedback = async (msgId: string, botReply: string, rating: 'helpful' | 'unhelpful') => {
     setFeedbackSent((prev) => ({ ...prev, [msgId]: rating }));
