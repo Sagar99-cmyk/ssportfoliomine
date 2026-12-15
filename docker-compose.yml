@@ -1,8 +1,25 @@
+networks:
+  portfolio_net:
+    name: sagar-portfolio-net
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: sagar-portfolio-mysql-data
+  redis_data:
+    name: sagar-portfolio-redis-data
+  sqlite_data:
+    name: sagar-portfolio-sqlite-data
+  uploads_data:
+    name: sagar-portfolio-uploads-data
+
 services:
   mysql:
     image: mysql:8.0
     container_name: sagar-portfolio-mysql
     restart: unless-stopped
+    networks:
+      - portfolio_net
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-sagar123}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-newport}
@@ -16,6 +33,23 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: sagar-portfolio-redis
+    restart: unless-stopped
+    networks:
+      - portfolio_net
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   app:
     build:
       context: .
@@ -23,6 +57,8 @@ services:
     image: sagar-portfolio:latest
     container_name: sagar-portfolio-app
     restart: unless-stopped
+    networks:
+      - portfolio_net
     ports:
       - "3000:3000"
     env_file:
@@ -32,14 +68,12 @@ services:
       PORT: 3000
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
+      REDIS_URL: redis://redis:6379
     volumes:
       - sqlite_data:/app/data
       - uploads_data:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
-
-volumes:
-  mysql_data:
-  sqlite_data:
-  uploads_data:
+      redis:
+        condition: service_healthy
