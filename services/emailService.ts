@@ -210,31 +210,6 @@ ${replyContent.trim()}
 </html>
   `.trim();
 
-  const brevoResult = await sendViaBrevoApi({
-    toEmail: to,
-    toName: recipientName,
-    senderName,
-    senderEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
-    replyToEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
-    subject,
-    htmlContent,
-  });
-  if (brevoResult?.success) {
-    return brevoResult;
-  }
-
-  const transporter = getMailTransporter();
-  if (!transporter) {
-    return (
-      brevoResult || {
-        success: false,
-        configured: false,
-        error: 'Email credentials missing. Set BREVO_API_KEY or SMTP_USER & SMTP_PASS.',
-      }
-    );
-  }
-
-  // Plain Text Fallback
   const textContent = `
 Hi ${recipientName || 'there'},
 
@@ -251,30 +226,40 @@ Web & AI Developer · Data Analytics
 Portfolio: https://sagarsingh.dev
   `.trim();
 
-  try {
-    const info = await transporter.sendMail({
-      from,
-      to,
-      subject,
-      text: textContent,
-      html: htmlContent,
-      replyTo: senderEmail,
-      headers: buildUnsubscribeHeaders(to),
-    });
-
-    return {
-      success: true,
-      configured: true,
-      messageId: info.messageId,
-    };
-  } catch (err: any) {
-    console.error('Nodemailer sendMail failed:', err);
-    return {
-      success: false,
-      configured: true,
-      error: err.message || 'Failed to transmit email via SMTP server.',
-    };
+  const transporter = getMailTransporter();
+  if (transporter) {
+    try {
+      const info = await transporter.sendMail({
+        from,
+        to,
+        subject,
+        text: textContent,
+        html: htmlContent,
+        replyTo: senderEmail,
+        headers: buildUnsubscribeHeaders(to),
+      });
+      return { success: true, configured: true, messageId: info.messageId };
+    } catch (err: any) {
+      console.warn('Nodemailer sendMail failed, falling back to Brevo API:', err?.message || err);
+    }
   }
+
+  const brevoResult = await sendViaBrevoApi({
+    toEmail: to,
+    toName: recipientName,
+    senderName,
+    senderEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
+    replyToEmail: process.env.BREVO_SENDER_EMAIL || senderEmail,
+    subject,
+    htmlContent,
+  });
+  if (brevoResult) return brevoResult;
+
+  return {
+    success: false,
+    configured: false,
+    error: 'Email credentials missing. Set SMTP_USER & SMTP_PASS or BREVO_API_KEY.',
+  };
 }
 
 /**
@@ -318,43 +303,83 @@ export async function sendNewInquiryNotificationToAdmin(inquiry: {
 </html>
   `.trim();
 
-  const brevoResult = await sendViaBrevoApi({
+  const sendWithFailover = async (mail: {
+    toEmail: string;
+    toName?: string;
+    replyToEmail: string;
+    mailSubject: string;
+    mailHtml: string;
+  }): Promise<SendEmailResult> => {
+    const transporter = getMailTransporter();
+    if (transporter) {
+      try {
+        const info = await transporter.sendMail({
+          from,
+          to: mail.toEmail,
+          subject: mail.mailSubject,
+          html: mail.mailHtml,
+          replyTo: mail.replyToEmail,
+          headers: buildUnsubscribeHeaders(mail.toEmail),
+        });
+        return { success: true, configured: true, messageId: info.messageId };
+      } catch (err: any) {
+        console.warn('Nodemailer failed, falling back to Brevo API:', err?.message || err);
+      }
+    }
+
+    const brevoResult = await sendViaBrevoApi({
+      toEmail: mail.toEmail,
+      toName: mail.toName,
+      senderName: 'Sagar Singh Portfolio',
+      senderEmail: process.env.BREVO_SENDER_EMAIL || adminRecipient,
+      replyToEmail: mail.replyToEmail,
+      subject: mail.mailSubject,
+      htmlContent: mail.mailHtml,
+    });
+    if (brevoResult) return brevoResult;
+
+    return {
+      success: false,
+      configured: false,
+      error: 'Email not configured (SMTP_USER & SMTP_PASS or BREVO_API_KEY needed).',
+    };
+  };
+
+  // 1. Send lead notification to Sagar's Gmail (sirroshan999@gmail.com)
+  const adminResult = await sendWithFailover({
     toEmail: adminRecipient,
     toName: 'Sagar Singh',
-    senderName: 'Sagar Portfolio Lead Bot',
-    senderEmail: process.env.BREVO_SENDER_EMAIL || adminRecipient,
     replyToEmail: inquiry.email,
-    subject,
-    htmlContent,
+    mailSubject: subject,
+    mailHtml: htmlContent,
   });
-  if (brevoResult?.success) {
-    return brevoResult;
-  }
 
-  const transporter = getMailTransporter();
-  if (!transporter) {
-    return (
-      brevoResult || {
-        success: false,
-        configured: false,
-        error: 'Email not configured in environment (BREVO_API_KEY or SMTP_USER & SMTP_PASS needed).',
-      }
-    );
-  }
+  // 2. Send confirmation copy to the visitor's entered email
+  if (inquiry.email && inquiry.email.includes('@')) {
+    const visitorHtml = `
+<!DOCTYPE html>
+<html>
+<body style="background:#080a10;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:24px;margin:0;">
+  <div style="max-width:560px;margin:0 auto;background:#0d101a;border:1px solid #27272a;border-radius:14px;padding:24px;">
+    <h2 style="margin:0 0 8px;color:#fff;font-size:18px;">Thanks for reaching out, ${inquiry.name}!</h2>
+    <p style="margin:0 0 14px;color:#d4d4d8;font-size:14px;line-height:1.6;">
+      I have received your message regarding <strong>${inquiry.subject || 'Portfolio Inquiry'}</strong> and will get back to you soon.
+    </p>
+    <div style="padding:14px;background:#141724;border-left:3px solid #e11d48;border-radius:8px;font-size:13px;color:#e4e4e7;white-space:pre-wrap;">${inquiry.message}</div>
+    <p style="margin:16px 0 0;font-size:12px;color:#a1a1aa;">— Sagar Singh (sirroshan999@gmail.com)</p>
+  </div>
+</body>
+</html>`.trim();
 
-  try {
-    const info = await transporter.sendMail({
-      from,
-      to: adminRecipient,
-      subject,
-      html: htmlContent,
-      replyTo: inquiry.email,
-      headers: buildUnsubscribeHeaders(adminRecipient),
+    void sendWithFailover({
+      toEmail: inquiry.email,
+      toName: inquiry.name,
+      replyToEmail: adminRecipient,
+      mailSubject: `We received your message: ${inquiry.subject || 'Portfolio Inquiry'}`,
+      mailHtml: visitorHtml,
     });
-    return { success: true, configured: true, messageId: info.messageId };
-  } catch (err: any) {
-    console.error('Failed to dispatch inquiry notification to admin email:', err.message);
-    return { success: false, configured: true, error: err.message };
   }
+
+  return adminResult;
 }
 
