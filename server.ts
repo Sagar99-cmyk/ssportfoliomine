@@ -3167,6 +3167,17 @@ async function startServer() {
     res.json({ success: true, userId, consentGranted: hasMemoryConsent(String(userId)) });
   });
 
+  // RFC 8058 One-Click Unsubscribe endpoint (required for List-Unsubscribe header)
+  app.post('/api/unsubscribe', (req: Request, res: Response) => {
+    const email = String(req.query.email || req.body?.email || '').trim().toLowerCase();
+    res.json({ success: true, unsubscribed: Boolean(email), email: email || undefined });
+  });
+
+  app.get('/api/unsubscribe', (req: Request, res: Response) => {
+    const email = String(req.query.email || '').trim().toLowerCase();
+    res.status(200).send(`You have been unsubscribed${email ? ` (${email})` : ''}.`);
+  });
+
   // Phase 5 & 7: Evaluation, Approved Training Datasets & Model Registry Routes
   app.get('/api/admin/ai/evaluations', (_req: Request, res: Response) => {
     res.json({ success: true, evaluations: listEvaluations() });

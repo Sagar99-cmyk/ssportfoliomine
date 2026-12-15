@@ -55,6 +55,16 @@ export function isEmailConfigured(): boolean {
   return Boolean(user && pass);
 }
 
+function buildUnsubscribeHeaders(recipientEmail: string): Record<string, string> {
+  const baseUrl = (process.env.APP_URL || 'https://ssportfoliomine-1.onrender.com').replace(/\/$/, '');
+  const adminEmail = process.env.ADMIN_ALERT_EMAIL || 'sirroshan999@gmail.com';
+  const unsubUrl = `${baseUrl}/api/unsubscribe?email=${encodeURIComponent(recipientEmail)}`;
+  return {
+    'List-Unsubscribe': `<${unsubUrl}>, <mailto:${adminEmail}?subject=unsubscribe>`,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  };
+}
+
 async function sendViaBrevoApi(params: {
   toEmail: string;
   toName?: string;
@@ -81,6 +91,7 @@ async function sendViaBrevoApi(params: {
         ...(params.replyToEmail ? { replyTo: { email: params.replyToEmail } } : {}),
         subject: params.subject,
         htmlContent: params.htmlContent,
+        headers: buildUnsubscribeHeaders(params.toEmail),
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -248,6 +259,7 @@ Portfolio: https://sagarsingh.dev
       text: textContent,
       html: htmlContent,
       replyTo: senderEmail,
+      headers: buildUnsubscribeHeaders(to),
     });
 
     return {
@@ -337,6 +349,7 @@ export async function sendNewInquiryNotificationToAdmin(inquiry: {
       subject,
       html: htmlContent,
       replyTo: inquiry.email,
+      headers: buildUnsubscribeHeaders(adminRecipient),
     });
     return { success: true, configured: true, messageId: info.messageId };
   } catch (err: any) {
