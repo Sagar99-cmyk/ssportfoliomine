@@ -1,0 +1,526 @@
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+Warning: React.jsx: type is invalid -- expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+    at UserProfile
+    at ClientPageRoot (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/client-page.js:14:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at body
+    at html
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at ReactDevOverlay (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/react-dev-overlay/app/ReactDevOverlay.js:87:9)
+    at HotReload (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:322:11)
+    at Router (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/app-router.js:202:11)
+    at ErrorBoundaryHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:112:9)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at AppRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/app-router.js:556:13)
+    at Lazy
+    at r1 (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:18608)
+    at r1 (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:18608)
+    at ServerInsertedHTMLProvider (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:24024)
+ ⨯ Internal error: Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:46775)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:46505)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:45321)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ac (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11400)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:14707)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42922)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+digest: "715311703"
+Warning: React.jsx: type is invalid -- expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+    at UserProfile
+    at ClientPageRoot (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/client-page.js:14:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at InnerLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:241:11)
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at NotFoundErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:76:9)
+    at NotFoundBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/not-found-boundary.js:84:11)
+    at LoadingBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:344:11)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at InnerScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:152:9)
+    at ScrollAndFocusHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:227:11)
+    at RenderFromTemplateContext (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/render-from-template-context.js:16:44)
+    at Lazy
+    at OuterLayoutRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/layout-router.js:364:11)
+    at Lazy
+    at body
+    at html
+    at RedirectErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:73:9)
+    at RedirectBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/redirect-boundary.js:81:11)
+    at ReactDevOverlay (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/react-dev-overlay/app/ReactDevOverlay.js:87:9)
+    at HotReload (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:322:11)
+    at Router (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/app-router.js:202:11)
+    at ErrorBoundaryHandler (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:112:9)
+    at ErrorBoundary (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/error-boundary.js:158:11)
+    at AppRouter (webpack-internal:///(ssr)/./node_modules/next/dist/client/components/app-router.js:556:13)
+    at Lazy
+    at r1 (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:18608)
+    at r1 (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:18608)
+    at ServerInsertedHTMLProvider (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:24024)
+ ⨯ Internal error: Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:46775)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42336
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42822)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:46505)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aj (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:53793)
+    at aC (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:52874)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:50095)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:45321)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ac (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11400)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:14707)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:42922)
+    at a_ (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:49776)
+    at ab (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:11808)
+    at C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16871
+    at aw (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:35:16908)
+digest: "715311703"
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+ ⚠ ./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./app/admin/dashboard/page.tsx
+
+./components/admin/AdminChatbot.tsx
+Attempted import error: 'Receiver' is not exported from '__barrel_optimize__?names=Bot,Loader2,Receiver,Send,X!=!lucide-react' (imported as 'Receiver').
+
+Import trace for requested module:
+./components/admin/AdminChatbot.tsx
+./components/admin/AdminDashboard.tsx
+./app/page.tsx
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+ ⨯ unhandledRejection: Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+ ⨯ unhandledRejection: Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+Error: ENOENT: no such file or directory, scandir 'C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\app'
+    at async Object.readdir (node:internal/fs/promises:1786:18)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:39:29
+    at async Promise.all (index 0)
+    at async recursiveReadDir (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\lib\recursive-readdir.js:32:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:71:25
+    at async Promise.all (index 0)
+    at async BatchedFileReader.load (C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:67:25)
+    at async C:\Users\sirro\Downloads\sagar-singh---data-analytics-portfolio-&-admin\frontend-next\node_modules\next\dist\server\future\route-matcher-providers\dev\helpers\file-reader\batched-file-reader.js:41:26 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'C:\\Users\\sirro\\Downloads\\sagar-singh---data-analytics-portfolio-&-admin\\frontend-next\\app'
+}
+(node:16228) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)

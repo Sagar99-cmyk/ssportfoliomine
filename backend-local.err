@@ -1,0 +1,7 @@
+[32m2026-12-09 11:44:57.645[0m | [1mINFO    [0m | [36mapp.core.database[0m:[36m_init_mysql[0m:[36m81[0m - [1mMySQL connection pool initialized[0m
+[32m2026-12-09 11:44:57.663[0m | [1mINFO    [0m | [36mapp.core.database[0m:[36m_init_sqlite[0m:[36m100[0m - [1mSQLite database initialized[0m
+INFO:     Started server process [30184]
+INFO:     Waiting for application startup.
+[32m2026-12-09 11:44:57.678[0m | [1mINFO    [0m | [36mapp.main[0m:[36mlifespan[0m:[36m336[0m - [1mStarting Sagar Singh Portfolio Backend...[0m
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
