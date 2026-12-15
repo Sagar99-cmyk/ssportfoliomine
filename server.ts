@@ -8,6 +8,7 @@ import { contentSyncService } from './src/services/contentSyncService';
 import { chatbotFeedbackService } from './src/services/chatbotFeedbackService';
 import { getDbFailoverSnapshot } from './database/failoverRouter';
 import { recordLangSmithTrace, getLangSmithSnapshot } from './src/services/langsmithTracer';
+import { syncPortfolioKnowledge, searchPortfolioKnowledge, getKnowledgeStatus } from './services/ai/knowledgeEngine';
 
 // Database Services & Auth (Self-Contained inside backend/database)
 import * as profileService from './database/services/profileService';
@@ -3104,6 +3105,32 @@ async function startServer() {
       database: 'MySQL 8.0 Active (Permanent Source of Truth)',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  // Phase 2: LlamaIndex Knowledge Engine Routes
+  app.post('/api/ai/knowledge/sync', async (req: Request, res: Response) => {
+    try {
+      const force = Boolean(req.body?.force);
+      const result = await syncPortfolioKnowledge(force);
+      res.json({ success: true, ...result });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err?.message || 'Knowledge sync failed' });
+    }
+  });
+
+  app.get('/api/ai/knowledge/status', (_req: Request, res: Response) => {
+    res.json({ success: true, ...getKnowledgeStatus() });
+  });
+
+  app.get('/api/ai/knowledge/search', async (req: Request, res: Response) => {
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      res.status(400).json({ success: false, error: 'Query parameter q is required.' });
+      return;
+    }
+    const topK = Math.min(10, Math.max(1, Number(req.query.topK) || 4));
+    const results = await searchPortfolioKnowledge(q, topK);
+    res.json({ success: true, query: q, results });
   });
 
   // LangSmith LLMOps Real-Time Traces (Admin)
