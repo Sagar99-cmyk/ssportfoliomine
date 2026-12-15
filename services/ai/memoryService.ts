@@ -120,7 +120,7 @@ export async function searchVisitorMemories(
   const client = getMem0Client();
   if (client) {
     try {
-      const res: any = await client.search(queryText, { filters: { user_id: userId }, top_k: limit });
+      const res: any = await client.search(queryText, { filters: { user_id: userId }, topK: limit });
       const items = Array.isArray(res) ? res : res?.results || [];
       return items.slice(0, limit).map((item: any, idx: number) => ({
         id: String(item.id || `mem0_${idx}`),
